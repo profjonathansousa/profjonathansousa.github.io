@@ -269,7 +269,7 @@ const LEITURAS_DEFAULT = [
 ];
 const CANDIDATURA_DEFAULT = [
   {id:"c1", t:"Alvos e fit", n:"A decisão não é do comitê, é dos docentes da área. Fit é correspondência concreta, não retórica.", subs:[
-    {id:"c1-1", t:"Montar lista de 5 a 8 alvos, marcando cada um como Polo A ou Polo B", st:0},
+    {id:"c1-1", t:"Montar lista de 5 a 8 alvos, marcando a linha de pesquisa de cada um", st:0},
     {id:"c1-2", t:"Identificar a área ou subcampo correto em cada programa", st:0},
     {id:"c1-3", t:"Listar 2 a 4 docentes por área e ler 2 a 3 textos recentes de cada", st:0},
     {id:"c1-4", t:"Identificar o tema transversal que clica com vários docentes ao mesmo tempo", st:0}
@@ -278,21 +278,21 @@ const CANDIDATURA_DEFAULT = [
     {id:"c2-1", t:"Reduzir a uma pergunta central nítida, no primeiro terço da carta", st:0},
     {id:"c2-2", t:"Reforçar o enquadramento \"expansão, não repetição\"", st:0},
     {id:"c2-3", t:"Garantir what + why para cada docente citado", st:0},
-    {id:"c2-4", t:"Decidir o caso Whitford (ler o livro ou rebaixar a menção)", st:0},
-    {id:"c2-5", t:"Derivar a segunda versão da SOP para o Polo B, mais analítica", st:0}
+    {id:"c2-4", t:"Revisar as menções a autores na carta", st:0},
+    {id:"c2-5", t:"Derivar a segunda versão da carta, para a outra linha de pesquisa", st:0}
   ]},
   {id:"c3", t:"Writing sample", n:"Quase tão decisivo quanto a SOP. Precisa tratar do mesmo tema da carta.", subs:[
-    {id:"c3-1", t:"Polo A: Christian Patriotism from Luther (coerente com a SOP da Baylor)", st:0},
-    {id:"c3-2", t:"Polo B: A consciência em Lutero e Spinoza (peça de agosto na esteira)", st:0},
+    {id:"c3-1", t:"Texto da primeira linha de pesquisa, coerente com a carta", st:0},
+    {id:"c3-2", t:"Texto da segunda linha de pesquisa", st:0},
     {id:"c3-3", t:"Revisão profissional nativa de inglês (eliminário na prática)", st:0}
   ]},
   {id:"c4", t:"Cartas de recomendação", n:"De quem pode avaliar capacidade de pesquisa, não vocação ministerial.", subs:[
-    {id:"c4-1", t:"Solicitar a Christine Helmer com antecedência (recomendante-chave)", st:0},
-    {id:"c4-2", t:"Selecionar mais 2 que atestem pesquisa (UFRJ e UERJ)", st:0},
+    {id:"c4-1", t:"Solicitar a carta principal com antecedência", st:0},
+    {id:"c4-2", t:"Selecionar mais 2 que atestem pesquisa", st:0},
     {id:"c4-3", t:"Evitar que o conjunto dependa de cartas eclesiásticas", st:0}
   ]},
   {id:"c5", t:"Contato prévio", n:"É você, candidato, quem toma a iniciativa de escrever.", subs:[
-    {id:"c5-1", t:"Escrever a docentes-alvo mencionando o vínculo com Helmer e o Logic & Luther", st:0},
+    {id:"c5-1", t:"Escrever a docentes-alvo mencionando os vínculos de pesquisa", st:0},
     {id:"c5-2", t:"Avaliar visita a campus onde for viável", st:0}
   ]},
   {id:"c6", t:"Itens formais", n:"Confirmar programa a programa. Nada aqui é genérico.", subs:[
@@ -300,9 +300,9 @@ const CANDIDATURA_DEFAULT = [
     {id:"c6-2", t:"Verificar CV, transcripts, número de cartas e taxas em cada portal", st:0},
     {id:"c6-3", t:"Revisão profissional final de todos os textos submetidos", st:0}
   ]},
-  {id:"c7", t:"Entrevista", n:"Três perguntas já pegaram você na Baylor. Falta formulação ensaiada, não conteúdo.", subs:[
-    {id:"c7-1", t:"Ensaiar em inglês a defesa do segundo doutorado, com a versão de uma frase", st:0},
-    {id:"c7-2", t:"Preparar 2 a 3 leituras para discutir a fundo (Asad ou Taylor; Chaves; Yadav)", st:0},
+  {id:"c7", t:"Entrevista", n:"Falta formulação ensaiada, não conteúdo.", subs:[
+    {id:"c7-1", t:"Ensaiar em inglês a defesa da candidatura, com a versão de uma frase", st:0},
+    {id:"c7-2", t:"Preparar 2 a 3 leituras para discutir a fundo", st:0},
     {id:"c7-3", t:"Formular o programa coerente que reúne artigo, pós-doc e Lutero–Spinoza", st:0},
     {id:"c7-4", t:"Preparar 2 a 3 perguntas para fazer aos entrevistadores", st:0}
   ]}
@@ -329,7 +329,7 @@ const CONCURSOS_DEFAULT = [
   ]}
 ];
 const POSDOC_DEFAULT = [
-  {id:"pd1", t:"FAPERJ · Pós-doutorado Nota 10 (PDR-10)", n:"Via principal. Chamada anual: em 2025 o lançamento foi em 10/12, com submissão até 19/01/26 e resultado final a partir de 21/05/26. Bolsa de R$ 6.500 mais R$ 1.000 de bancada, 12 meses renováveis. Seu vínculo temporário na SEEDUC está entre as exceções do edital, e os dois artigos publicados como primeiro autor cumprem a elegibilidade.", subs:[
+  {id:"pd1", t:"FAPERJ · Pós-doutorado Nota 10 (PDR-10)", n:"Via principal. Chamada anual: em 2025 o lançamento foi em 10/12, com submissão até 19/01/26 e resultado final a partir de 21/05/26. Bolsa de R$ 6.500 mais R$ 1.000 de bancada, 12 meses renováveis. Elegibilidade conferida no edital de 2025.", subs:[
     {id:"pd1-1", t:"Conferir o edital novo quando sair (dezembro): datas e limite de titulação", st:0},
     {id:"pd1-2", t:"Identificar supervisor elegível: vínculo no RJ, PPG conceito 4 a 7, e PQ 1, 2 ou Sênior do CNPq ou Cientista do Nosso Estado", st:0},
     {id:"pd1-3", t:"Fechar acordo com o supervisor (é ele quem submete no SisFAPERJ)", st:0},
@@ -338,7 +338,7 @@ const POSDOC_DEFAULT = [
     {id:"pd1-6", t:"Redigir o projeto no formato do edital: resumo, abstract, introdução, justificativa, objetivos, método, resultados esperados, bibliografia", st:0},
     {id:"pd1-7", t:"Carta de anuência do coordenador do PPG", st:0},
     {id:"pd1-8", t:"Termo de anuência do dirigente máximo da instituição (Anexo 4)", st:0},
-    {id:"pd1-9", t:"Declaração de responsabilidade (Anexo 3), marcando o vínculo docente temporário", st:0},
+    {id:"pd1-9", t:"Declaração de responsabilidade (Anexo 3), marcando o tipo de vínculo", st:0},
     {id:"pd1-10", t:"Cadastro no SisFAPERJ atualizado", st:0},
     {id:"pd1-11", t:"Ata de defesa ou diploma digitalizado", st:0},
     {id:"pd1-12", t:"Submeter dentro da janela", st:0}
@@ -351,13 +351,13 @@ const POSDOC_DEFAULT = [
     {id:"pd2-5", t:"Histórico escolar oficial do doutorado", st:0},
     {id:"pd2-6", t:"Plano de Gestão de Dados (até 2 páginas)", st:0},
     {id:"pd2-7", t:"Plano de desenvolvimento do pós-doutorado (modelo do SAGe)", st:0},
-    {id:"pd2-8", t:"Prever estágio BEPE no exterior (quesito positivo; casa com Helmer)", st:0},
+    {id:"pd2-8", t:"Prever estágio BEPE no exterior (quesito positivo)", st:0},
     {id:"pd2-9", t:"Cadastro no SAGe atualizado", st:0}
   ]},
   {id:"pd3", t:"Pós-doc no exterior", n:"Cresce do embrião de Gálatas, que é a peça de março de 2027 na esteira. Escreve-se o projeto uma vez e ele serve aos dois lados.", subs:[
     {id:"pd3-1", t:"Extrair o projeto do artigo de Gálatas (amor, lei e justiça)", st:0},
     {id:"pd3-2", t:"Mapear programas e supervisores em religious ethics", st:0},
-    {id:"pd3-3", t:"Alinhar aos interlocutores: Herdt, Stout e Schweiker", st:0},
+    {id:"pd3-3", t:"Alinhar aos interlocutores da área", st:0},
     {id:"pd3-4", t:"Confirmar o Journal of Religious Ethics como veículo do artigo", st:0}
   ]},
   {id:"pd4", t:"Documentos comuns", n:"Servem aos três caminhos e também ao memorial de concurso.", subs:[
