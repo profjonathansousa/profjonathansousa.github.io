@@ -2864,7 +2864,10 @@ no gerador do `entrada.json`) e no **Roadmap**.
 Cadeia: **coleta → validação da extração → classificação → triagem**.
 
 `scripts/coletor.py` roda toda segunda pelo `agentes-semanais.yml` e escreve em
-`dados/`, `eventos/` e `scripts/estado_coletor.json`.
+`dados/`, `eventos/` e `scripts/estado_coletor.json`. Desde 16/12/2026 quem
+aperta o botão é o pg_cron do Supabase, segunda às 05h03 de Brasília
+(`sql/cron_coleta.sql`). O `schedule` do GitHub ficou só como reserva, e o job
+`decidir` não o deixa repetir uma coleta de menos de 5 dias.
 
 Dois eixos, que não se confundem:
 
@@ -2934,9 +2937,59 @@ corpo elege (`nicho no corpo: …`); termo de **competência** só anota o porqu
 (`chamada brasileira; no corpo: …`) e sobe na fila de triagem, porque "ética" e
 "política" aparecem em qualquer descrição de revista.
 
-**O teto de sondas é por fonte** (`max_sondas` no critério): 360 no PhilEvents,
-que avançava exatamente +120 por semana e ficava cada vez mais atrasado, e 240
-no PhilJobs. Bater o teto vira aviso no batimento.
+**O teto de sondas é por fonte** (`max_sondas` no critério): 700 no PhilEvents
+e 240 no PhilJobs. Bater o teto vira aviso no batimento. Há também um relógio
+por fonte (`max_minutos`), e com o site lento a sondagem para por ele antes do
+timeout do job.
+
+### O que já foi lido não é lido de novo (16/12/2026)
+
+Foram medidos dois defeitos com a mesma cara, "o teto bate toda semana", e
+cada um tem a sua causa.
+
+**Nas fontes de lista** (ANPOF, FAPERJ, docentefederal, chamadas da ANPOF) o
+coletor **relia**. O item barrado não ficava em lugar nenhum que o coletor
+consultasse, e na semana seguinte era buscado de novo. Medido de outubro a
+dezembro: de 80 buscas semanais na ANPOF e na FAPERJ, 77 a 84 eram os mesmos
+barrados da semana anterior. A FAPERJ deu 1 item novo em 10 semanas.
+
+- **A memória de leitura** (`dados/*_lidos.json`) guarda o que cada fonte de
+  lista buscou e o filtro barrou. A rodada seguinte pula esses endereços.
+- **Não é só "já visto".** Toda rodada a memória passa de novo pelo filtro,
+  sem rede, com o critério do dia e o texto guardado. Se você acrescentar um
+  termo ao critério, o item barrado em outubro que agora passa volta como novo
+  (`resgatado_da_memoria`). Prazo vencido não tem o que rejulgar: fica só o id
+  (`so_id`), para não reler.
+- **Para quando chega ao que já viu.** A listagem põe o mais novo no topo.
+  Por isso, 40 links seguidos já lidos (`parar_apos_lidos`) encerram a busca,
+  porque dali para baixo é tudo mais velho. Sem isso a memória empurraria o teto
+  lista abaixo (a de chamadas tem 1.581 links) e traria como "novas" chamadas
+  de anos atrás.
+- **Esquece o que saiu do site.** O item que some da listagem sai da memória.
+  A listagem que não abriu não apaga nada.
+- **A moldura do site fica guardada** (`moldura` no `estado_coletor.json`).
+  A poda do menu e do rodapé compara as páginas da rodada e precisa de pelo
+  menos 3. Com a memória, a rodada típica busca 1 ou 2 páginas, e o rodapé da
+  ANPOF ("…Pós-Graduação em **Filosofia**") voltaria a fazer toda página
+  passar pela porta. A moldura é aprendida numa rodada de 10 páginas ou mais.
+  Se a guardada deixar de casar com o site, ele reaprende com páginas já lidas
+  da própria listagem.
+
+**No PhilEvents** o coletor **não relia nada: lia tarde.** A sonda anda por id
+e o cursor nunca volta. Mas andava o teto por semana, menos do que o site
+publica. Em 15/12 estava uns cinco meses atrás do presente: dos 37 anúncios
+lidos em novembro e dezembro, 32 chegaram com o prazo vencido, 100 a 160 dias
+antes da leitura. Aqui memória não resolve. O conserto é **ler primeiro o que é
+de hoje**, em três movimentos:
+
+1. **o salto**, só quando a rodada anterior terminou atrasada (`atrasada` no
+   estado). Ele acha o presente por galope e busca binária, em cerca de 150
+   sondas, e pula para lá. O trecho pulado vira **lacuna**, guardada no estado:
+   não é esquecido, fica para depois;
+2. **a frente**, que anda de um em um até o mais novo;
+3. **as lacunas**, com o que sobrar do orçamento, do id mais novo para o mais
+   velho. Quando 20 anúncios seguidos chegam com o prazo vencido, o resto da
+   lacuna é mais velho ainda e é abandonado, com aviso no batimento.
 
 **Diagnóstico sem gravar nada:** Actions → *Agentes semanais* → *Run workflow*
 com **diagnostico** marcado. Ele tenta também as fontes RSS desligadas por "NÃO

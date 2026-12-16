@@ -7,6 +7,7 @@
   "philevents": {
     "semente": 146200,
     "ultimo_id": 152077,
-    "ultima_sondagem": "2026-12-15T05:40:26.188886-03:00"
+    "ultima_sondagem": "2026-12-15T05:40:26.188886-03:00",
+    "atrasada": true
   }
 }

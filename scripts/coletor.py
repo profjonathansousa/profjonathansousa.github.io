@@ -3,8 +3,9 @@
 """
 Coletor semanal — VAGAS e CHAMADAS.  v2, Passo 3b da reforma do Portal.
 
-Roda no GitHub Actions, segunda 11:00 UTC (= 08:00 America/Sao_Paulo; o Brasil
-nao tem horario de verao, entao o horario e estavel o ano inteiro).
+Roda no GitHub Actions, segunda 05:03 de Sao Paulo, disparado pelo pg_cron do
+Supabase (sql/cron_coleta.sql). O `schedule` do proprio Actions (segunda 11:00
+UTC) ficou de reserva, porque atrasava ate um dia.
 
     python scripts/coletor.py vagas
     python scripts/coletor.py chamadas
@@ -41,7 +42,8 @@ PRINCIPIOS — cada um destes ja custou um defeito
 2. SILENCIO SIGNIFICA FALHA. Todo run grava o batimento com o que rodou e o que
    quebrou. Se o arquivo nao mudar, algo esta errado — e da para ver.
 3. NAO DESCARTA. Vencido vai para o historico. Barrado vai para os rejeitados,
-   com a razao. Nada some calado.
+   com a razao — e, se veio de fonte de lista, para a memoria de leitura
+   (dados/*_lidos.json), que o rejulga toda semana. Nada some calado.
 4. NAO MENTE SOBRE O QUE NAO LEU. Prazo ilegivel nao vira "aberto"; area nao
    lida nao vira "sem filosofia". As duas coisas saem marcadas.
 5. RESPEITA O robots.txt. O PhilJobs so proibe /ajax/. As paginas /job/show/ e
@@ -70,7 +72,10 @@ TIMEOUT = 20
 PAUSA = 1.2           # segundos entre requisicoes: educacao com o servidor
 MAX_SONDAS = 120      # teto de ids sondados por execucao
 MAX_VAZIOS = 25       # para de sondar apos N ids seguidos inexistentes
+MAX_MINUTOS_SONDA = 25  # relogio por fonte de sonda: site lento para aqui, nao no timeout do job
 MAX_ITENS_LISTA = 40  # teto de itens novos buscados por fonte de lista
+PARAR_APOS_LIDOS = 40 # fonte de lista: N links seguidos ja lidos = chegou ao que ja foi visto
+APRENDER_MOLDURA = 10 # paginas para (re)aprender a moldura de um site
 
 SP = timezone(timedelta(hours=-3))
 
@@ -232,7 +237,22 @@ def _linha_de_rotulo(linha):
                 or re.match(r"^\s*%s\b[^\n:]{0,30}?:" % ROTULOS, linha, re.IGNORECASE))
 
 
-def podar_repetido(corpos, limiar=0.6, min_paginas=3):
+def linhas_de_moldura(corpos, limiar=0.6, min_paginas=3):
+    """As linhas que se repetem em pelo menos `limiar` das paginas — a moldura
+    do site. Separada do podar_repetido para poder ser GUARDADA: ver la."""
+    corpos = list(corpos)
+    if len(corpos) < min_paginas:
+        return set()
+    frequencia = {}
+    for corpo in corpos:
+        for linha in {l.strip() for l in corpo.split("\n") if l.strip()}:
+            frequencia[linha] = frequencia.get(linha, 0) + 1
+    corte = max(min_paginas, int(len(corpos) * limiar))
+    return {l for l, n in frequencia.items()
+            if n >= corte and not _linha_de_rotulo(l)}
+
+
+def podar_repetido(corpos, limiar=0.6, min_paginas=3, moldura=None):
     """Tira de cada pagina as linhas que se repetem NAS OUTRAS paginas da mesma
     fonte, na mesma rodada. Menu, rodape, barra lateral e aviso de cookie.
 
@@ -257,17 +277,16 @@ def podar_repetido(corpos, limiar=0.6, min_paginas=3):
     DEGRADA, NAO TRAVA (principio 1): com menos de min_paginas paginas nao ha
     o que comparar, e devolve tudo intacto. Fonte de uma pagina so nunca perde
     conteudo por causa disto.
+
+    A MOLDURA GUARDADA (2026-12-16). Com a memoria de leitura, a rodada tipica
+    de uma fonte de lista passa a buscar 0, 1 ou 2 paginas — e com menos de 3
+    esta funcao nao poda nada, e o rodape da ANPOF volta a fazer toda pagina
+    'falar de filosofia'. Por isso a moldura aprendida numa rodada grande fica
+    guardada no estado_coletor.json e chega aqui por `moldura`: a poda usa a
+    guardada MAIS a medida agora, e funciona com uma pagina so.
     """
     corpos = list(corpos)
-    if len(corpos) < min_paginas:
-        return corpos
-    frequencia = {}
-    for corpo in corpos:
-        for linha in {l.strip() for l in corpo.split("\n") if l.strip()}:
-            frequencia[linha] = frequencia.get(linha, 0) + 1
-    corte = max(min_paginas, int(len(corpos) * limiar))
-    comuns = {l for l, n in frequencia.items()
-              if n >= corte and not _linha_de_rotulo(l)}
+    comuns = linhas_de_moldura(corpos, limiar, min_paginas) | set(moldura or ())
     if not comuns:
         return corpos
     podados = []
@@ -988,13 +1007,125 @@ def _partir_titulo(bruto):
     return (", ".join(partes[:-1]), partes[-1], "")
 
 
+class _SemOrcamento(Exception):
+    """O teto de sondas da rodada acabou. Nao e erro: e o fim do orcamento."""
+
+
+# Quantos ids seguidos olhar para dizer "ainda ha anuncio aqui". O mesmo numero
+# que ja dizia "acabou" na frente: medido no PhilEvents, so os ids impares sao
+# anuncio, e entre os impares um em cada dois existe — 25 vazios seguidos
+# dentro da faixa viva tem chance da ordem de 1 em 10 mil.
+JANELA_EXISTE = MAX_VAZIOS
+PRECISAO_SALTO = 200      # a busca do presente para quando o intervalo cabe nisto
+ABANDONAR_LACUNA = 20     # anuncios seguidos ja vencidos: abaixo daqui e mais velho ainda
+
+
+def _ler_anuncio(sessao, cfg, ident, batimento):
+    """Le UM id da familia PhilPapers. Devolve o item, ou None se o id nao e
+    anuncio. Uma requisicao e uma pausa — quem conta o orcamento e quem chama."""
+    rotulo = cfg["nome"]
+    url = "%s%s%d" % (cfg["base"], cfg["caminho"], ident)
+    try:
+        r = sessao.get(url, timeout=TIMEOUT, allow_redirects=False)
+    except Exception as e:
+        batimento["avisos"].append("%s id %d: %s" % (rotulo, ident, e.__class__.__name__))
+        time.sleep(PAUSA)
+        return None
+    time.sleep(PAUSA)
+    if r.status_code != 200 or "show" not in r.url:
+        return None
+    tt = re.search(r"(?is)<title>(.*?)</title>", r.text)
+    bruto = htmllib.unescape(tt.group(1)).strip() if tt else ""
+    bruto = re.sub(r"\s*[-–]\s*Phil(Jobs|Events).*$", "", bruto).strip()
+    if not bruto:
+        return None
+    corpo = texto_limpo(r.text)
+    titulo, instituicao, cidade = _partir_titulo(bruto)
+    prazo, brando = parse_data(campo(corpo, ["Deadline", "Application deadline",
+                                             "Submission deadline", "Closing date"],
+                                     frouxo=True))
+    pub, _ = parse_data(campo(corpo, ["Posted", "Published", "Announced"], frouxo=True))
+    return {
+        "id": "%s-%d" % (rotulo, ident),
+        "fonte": rotulo,
+        "url": url,
+        "titulo": titulo,
+        "instituicao": instituicao,
+        "aos": campo(corpo, ROTULOS_DO_CABECA["sonda_id"]["aos"]),
+        "aoc": campo(corpo, ROTULOS_DO_CABECA["sonda_id"]["aoc"]),
+        "local": campo(corpo, ["Location", "Localidade", "City"]) or cidade,
+        "categoria": campo(corpo, ["Job category", "Categoria", "Category"]),
+        "contrato": campo(corpo, ["Contract type", "Type"]),
+        "prazo": prazo,
+        "prazo_brando": brando,
+        "publicado": pub,
+        "texto": corpo[:1200],
+        "visto_em": hoje().isoformat(),
+    }
+
+
+def _achar_presente(ler, desde):
+    """Onde esta o anuncio mais novo? Galope e busca binaria a partir de `desde`.
+
+    Galope: olha desde+500, +1000, +2000... enquanto houver anuncio por perto.
+    O primeiro salto que cai no vazio passou do presente. Dai a busca binaria
+    aperta o intervalo ate PRECISAO_SALTO ids. Custa da ordem de 100 sondas
+    para achar um presente milhares de ids a frente — contra as semanas que a
+    caminhada de um em um levaria.
+
+    Devolve um id que EXISTE e esta no maximo PRECISAO_SALTO atras do mais
+    novo; a frente, que anda dali para a frente, cobre o resto. Se o orcamento
+    acabar no meio, devolve o melhor que achou."""
+    def perto(i):
+        for k in range(i, i + JANELA_EXISTE):
+            if ler(k):
+                return k
+        return None
+    lo = desde
+    try:
+        passo = 500
+        while True:
+            achado = perto(lo + passo)
+            if achado is None:
+                hi = lo + passo
+                break
+            lo, passo = achado, passo * 2
+        while hi - lo > PRECISAO_SALTO:
+            meio = (lo + hi) // 2
+            achado = perto(meio)
+            if achado is not None and achado < hi:
+                lo = achado
+            else:
+                hi = meio
+    except _SemOrcamento:
+        pass
+    return lo
+
+
 def _sondar_familia_philpapers(sessao, cfg, estado_fonte, batimento):
     """PhilJobs e PhilEvents sao a mesma plataforma. O anuncio individual e
     publico e permitido; a LISTA vem por /ajax/, que o robots.txt (regra unica
     do site) pede para nao acessar. Entao avancamos por id, que e sequencial
-    por data de publicacao."""
+    por data de publicacao.
+
+    TRES MOVIMENTOS, NESTA ORDEM (2026-12-16):
+
+      1. O SALTO — so quando a rodada anterior terminou atrasada. Acha o
+         presente (_achar_presente) e pula para ele. O trecho pulado vira
+         LACUNA, guardada no estado: nada e esquecido, so fica para depois.
+      2. A FRENTE — anda de um em um a partir do ultimo lido, ate MAX_VAZIOS
+         vazios seguidos (chegou ao presente) ou ate o orcamento acabar.
+      3. AS LACUNAS — com o que sobrou do orcamento, do id mais NOVO para o
+         mais VELHO. Quando ABANDONAR_LACUNA anuncios seguidos ja chegam com o
+         prazo vencido, o resto da lacuna e mais velho ainda e e abandonado.
+
+    POR QUE: MEDIDO em 15/12/2026, a caminhada de um em um estava cerca de
+    cinco meses atras do presente. O teto subia (120, depois 360) e a fonte
+    avancava exatamente o teto por semana — e dos 37 anuncios lidos em
+    novembro e dezembro, 32 chegaram com o prazo ja vencido, 100 a 160 dias
+    antes da leitura. O PhilEvents nao relia nada: ele lia TARDE. O conserto
+    nao e ler mais, e ler primeiro o que e de hoje."""
     rotulo = cfg["nome"]
-    base, caminho = cfg["base"], cfg["caminho"]
     ultimo = int(estado_fonte.get("ultimo_id") or 0) or int(cfg.get("semente") or 31580)
     # O TETO E POR FONTE (2026-10-11). Com 120 para todas, o PhilEvents bateu
     # o teto em todas as rodadas desde 10/09 — avancava exatamente +120 por
@@ -1002,67 +1133,98 @@ def _sondar_familia_philpapers(sessao, cfg, estado_fonte, batimento):
     # atrasado. O criterio de cada fonte diz o seu; sem nada, vale o global.
     teto = int(cfg.get("max_sondas") or MAX_SONDAS)
 
-    novos, vazios, sondados, ident = [], 0, 0, ultimo
-    while vazios < MAX_VAZIOS and sondados < teto:
-        ident += 1
-        sondados += 1
-        url = "%s%s%d" % (base, caminho, ident)
-        try:
-            r = sessao.get(url, timeout=TIMEOUT, allow_redirects=False)
-        except Exception as e:
-            batimento["avisos"].append("%s id %d: %s" % (rotulo, ident, e.__class__.__name__))
-            vazios += 1
-            time.sleep(PAUSA)
-            continue
+    # O RELOGIO E PARTE DO ORCAMENTO. 700 sondas sao ~16 minutos com o site
+    # respondendo rapido; com o site lento seriam o dobro, e o timeout do job
+    # mataria a rodada INTEIRA — vagas inclusive, que ja estariam colhidas.
+    # Parar pelo relogio e parar como pelo teto: o que foi lido fica.
+    prazo_fim = time.monotonic() + 60 * float(cfg.get("max_minutos") or MAX_MINUTOS_SONDA)
 
-        if r.status_code != 200 or "show" not in r.url:
-            vazios += 1
-            time.sleep(PAUSA)
-            continue
+    lidos = {}                                   # id -> item ou None; 1 requisicao cada
+    soltos = set(estado_fonte.get("lidos_soltos") or [])   # ja lidos dentro das lacunas
 
-        tt = re.search(r"(?is)<title>(.*?)</title>", r.text)
-        bruto = htmllib.unescape(tt.group(1)).strip() if tt else ""
-        bruto = re.sub(r"\s*[-–]\s*Phil(Jobs|Events).*$", "", bruto).strip()
-        if not bruto:
-            vazios += 1
-            time.sleep(PAUSA)
-            continue
+    def ler(ident):
+        if ident in lidos:
+            return lidos[ident]
+        if len(lidos) >= teto or time.monotonic() > prazo_fim:
+            raise _SemOrcamento()
+        lidos[ident] = _ler_anuncio(sessao, cfg, ident, batimento)
+        return lidos[ident]
 
-        vazios = 0
-        corpo = texto_limpo(r.text)
-        titulo, instituicao, cidade = _partir_titulo(bruto)
-        prazo, brando = parse_data(campo(corpo, ["Deadline", "Application deadline",
-                                                 "Submission deadline", "Closing date"],
-                                         frouxo=True))
-        pub, _ = parse_data(campo(corpo, ["Posted", "Published", "Announced"],
-                                  frouxo=True))
-        novos.append({
-            "id": "%s-%d" % (rotulo, ident),
-            "fonte": rotulo,
-            "url": url,
-            "titulo": titulo,
-            "instituicao": instituicao,
-            "aos": campo(corpo, ROTULOS_DO_CABECA["sonda_id"]["aos"]),
-            "aoc": campo(corpo, ROTULOS_DO_CABECA["sonda_id"]["aoc"]),
-            "local": campo(corpo, ["Location", "Localidade", "City"]) or cidade,
-            "categoria": campo(corpo, ["Job category", "Categoria", "Category"]),
-            "contrato": campo(corpo, ["Contract type", "Type"]),
-            "prazo": prazo,
-            "prazo_brando": brando,
-            "publicado": pub,
-            "texto": corpo[:1200],
-            "visto_em": hoje().isoformat(),
-        })
-        time.sleep(PAUSA)
+    lacunas = [[int(a), int(b)] for a, b in (estado_fonte.get("lacunas") or [])]
 
+    # ---- 1. O SALTO ----
+    saltou = ""
+    if estado_fonte.get("atrasada"):
+        presente = _achar_presente(ler, ultimo)
+        if presente > ultimo + 1:
+            lacunas.append([ultimo + 1, presente - 1])
+            saltou = " · saltou %d ids, de %d para %d" % (presente - ultimo, ultimo, presente)
+            ultimo = presente - 1              # a frente comeca lendo o proprio presente
+
+    # ---- 2. A FRENTE ----
+    vazios, ident, chegou = 0, ultimo, False
+    try:
+        while vazios < MAX_VAZIOS:
+            ident += 1
+            vazios = vazios + 1 if ler(ident) is None else 0
+        chegou = True
+    except _SemOrcamento:
+        ident -= 1                             # o id que estourou nao foi lido
     estado_fonte["ultimo_id"] = ident - vazios
     estado_fonte["ultima_sondagem"] = agora_sp().isoformat()
-    batimento["fontes"][rotulo] = "ok · %d sondados · %d novos" % (sondados, len(novos))
     # Parar pelo TETO, e nao pelos vazios, quer dizer que a fonte tinha mais.
-    # Isto ficou mudo por um mes; agora sai no batimento e no log do Actions.
-    if sondados >= teto and vazios < MAX_VAZIOS:
-        batimento["avisos"].append("%s: teto de %d sondas atingido — ha mais anuncios "
-                                   "do que esta rodada leu" % (rotulo, teto))
+    # Isto ficou mudo por um mes; agora sai no batimento — e a proxima rodada
+    # comeca pelo salto.
+    # Rodada sem um anuncio sequer (site fora do ar) nao prova que a fonte
+    # alcancou o presente: quem estava atrasada continua atrasada.
+    estado_fonte["atrasada"] = (not chegou) or bool(
+        estado_fonte.get("atrasada") and not any(lidos.values()))
+    if not chegou:
+        batimento["avisos"].append("%s: %s — ha mais anuncios do que esta rodada leu; "
+                                   "a proxima comeca pelo presente" % (
+                                       rotulo, "teto de %d sondas atingido" % teto
+                                       if len(lidos) >= teto else
+                                       "relogio de %s minutos esgotado" % (
+                                           cfg.get("max_minutos") or MAX_MINUTOS_SONDA)))
+
+    # ---- 3. AS LACUNAS, do mais novo para o mais velho ----
+    hoje_iso = hoje().isoformat()
+    restantes, sem_orcamento = [], not chegou
+    for a, b in sorted(lacunas, key=lambda x: -x[1]):
+        if a > b:
+            continue
+        if sem_orcamento:
+            restantes.append([a, b])
+            continue
+        k, vencidos = b, 0
+        try:
+            while k >= a:
+                item = None if k in soltos else ler(k)
+                if item and item.get("prazo"):
+                    vencidos = vencidos + 1 if item["prazo"] < hoje_iso else 0
+                if vencidos >= ABANDONAR_LACUNA:
+                    batimento["avisos"].append(
+                        "%s: lacuna %d–%d abandonada abaixo de %d — %d anuncios seguidos "
+                        "ja vencidos; o resto e mais velho ainda" % (rotulo, a, b, k, vencidos))
+                    break
+                k -= 1
+        except _SemOrcamento:
+            sem_orcamento = True
+            restantes.append([a, k])
+    if restantes:
+        estado_fonte["lacunas"] = restantes
+        # O que ja foi lido DENTRO do que falta (sondas do salto, sobretudo)
+        # nao precisa ser lido de novo na proxima rodada.
+        dentro = lambda i: any(a <= i <= b for a, b in restantes)
+        estado_fonte["lidos_soltos"] = sorted(i for i in (soltos | set(lidos)) if dentro(i))
+        batimento["avisos"].append("%s: %d ids em lacuna ficam para a proxima rodada"
+                                   % (rotulo, sum(b - a + 1 for a, b in restantes)))
+    else:
+        estado_fonte.pop("lacunas", None)
+        estado_fonte.pop("lidos_soltos", None)
+
+    novos = [lidos[i] for i in sorted(lidos) if lidos[i]]
+    batimento["fontes"][rotulo] = "ok · %d sondados · %d novos%s" % (len(lidos), len(novos), saltou)
     return novos
 
 
@@ -1163,8 +1325,81 @@ def fonte_manual(cfg, batimento):
     return saida
 
 
-def fonte_lista_html(sessao, cfg, conhecidos, batimento, diagnostico=False):
-    """Fontes brasileiras: uma pagina de listagem, um item por link."""
+def _buscar_corpo(sessao, url, rotulo, batimento):
+    """Uma pagina de item, ja em texto limpo. Vazio se nao veio."""
+    try:
+        ri = sessao.get(url, timeout=TIMEOUT)
+        corpo = texto_limpo(ri.text) if ri.status_code == 200 else ""
+        if ri.status_code != 200:
+            batimento["avisos"].append("%s: HTTP %d em %s"
+                                       % (rotulo, ri.status_code, url[:70]))
+    except Exception as e:
+        batimento["avisos"].append("%s: %s em %s" % (rotulo, e.__class__.__name__, url[:60]))
+        corpo = ""
+    time.sleep(PAUSA)
+    return corpo
+
+
+def _moldura_da_fonte(sessao, rotulo, corpos, referencias, estado_fonte, batimento):
+    """A moldura do site com que se poda esta rodada — e a que fica guardada.
+
+    Rodada grande (APRENDER_MOLDURA paginas ou mais): aprende de novo, e a
+    nova substitui a guardada — o site pode ter mudado de tema.
+
+    Rodada pequena, que com a memoria de leitura e a normal: usa a guardada.
+    Mas so se ela ainda CASA com o site. Se nenhuma linha da guardada aparece
+    nas paginas de hoje (o site mudou, ou nunca se aprendeu), busca algumas
+    paginas JA LIDAS da propria listagem — `referencias` — so para comparar,
+    e aprende ali. Custa ate APRENDER_MOLDURA requisicoes, e so quando falta.
+    """
+    com_corpo = [c for c in corpos if c]
+    if not com_corpo:
+        return estado_fonte.get("moldura") or []
+    if len(com_corpo) >= APRENDER_MOLDURA:
+        aprendida = linhas_de_moldura(com_corpo)
+    else:
+        guardada = set(estado_fonte.get("moldura") or [])
+        if guardada and any(l.strip() in guardada for c in com_corpo for l in c.split("\n")):
+            return sorted(guardada)
+        amostra = [c for c in (_buscar_corpo(sessao, u, rotulo, batimento)
+                               for u in referencias[:APRENDER_MOLDURA - len(com_corpo)]) if c]
+        aprendida = linhas_de_moldura(com_corpo + amostra)
+        batimento["avisos"].append("%s: moldura %s com %d paginas ja lidas de referencia"
+                                   % (rotulo, "reaprendida" if guardada else "aprendida",
+                                      len(amostra)))
+    if aprendida:
+        estado_fonte["moldura"] = sorted(aprendida)
+        estado_fonte["moldura_aprendida_em"] = hoje().isoformat()
+    return estado_fonte.get("moldura") or []
+
+
+def _ident_lista(rotulo, url):
+    return "%s-%s" % (rotulo, re.sub(r"\W+", "-", urlparse(url).path).strip("-")[-60:])
+
+
+def fonte_lista_html(sessao, cfg, conhecidos, batimento, diagnostico=False,
+                     estado_fonte=None, ids_na_lista=None):
+    """Fontes brasileiras: uma pagina de listagem, um item por link.
+
+    O QUE JA FOI LIDO NAO E LIDO DE NOVO (2026-12-16). `conhecidos` traz o que
+    esta vivo, o historico E a memoria de leitura (dados/*_lidos.json) — os
+    itens que esta fonte ja buscou e o filtro barrou. Antes deles nao entrarem
+    aqui, MEDIDO de outubro a dezembro: de 80 buscas semanais na ANPOF e na
+    FAPERJ, 77 a 84 eram os mesmos itens barrados na semana anterior, e o teto
+    de 40 acabava antes de chegar a qualquer coisa nova.
+
+    E PARA QUANDO CHEGA AO QUE JA VIU: a listagem poe o mais novo no topo, entao
+    PARAR_APOS_LIDOS links seguidos ja lidos querem dizer que dali para baixo
+    tudo e mais velho. Sem isto, a memoria faria o teto descer a lista inteira
+    — 1.581 links na de chamadas — e despejar no Cronograma, como 'novas',
+    chamadas de anos atras.
+
+    estado_fonte guarda a MOLDURA aprendida do site (ver podar_repetido);
+    ids_na_lista recebe todos os ids que a listagem mostra hoje, para a
+    memoria esquecer o que saiu dela.
+    """
+    if estado_fonte is None:
+        estado_fonte = {}
     rotulo = cfg["nome"]
     try:
         r = sessao.get(cfg["url"], timeout=TIMEOUT)
@@ -1206,34 +1441,43 @@ def fonte_lista_html(sessao, cfg, conhecidos, batimento, diagnostico=False):
             % (rotulo, cfg.get("link_padrao")))
         return []
 
+    if ids_na_lista is not None:
+        ids_na_lista.update(_ident_lista(rotulo, u) for u, _ in links)
+
     # DUAS PASSADAS, e a razao esta no podar_repetido: so da para saber o que e
     # moldura do site depois de ter as paginas todas na mao. A primeira passada
     # so BUSCA; a segunda EXTRAI, ja com o menu e o rodape fora do caminho.
-    brutos, buscados, vazios = [], 0, 0
+    teto = int(cfg.get("max_itens") or MAX_ITENS_LISTA)
+    parar = int(cfg.get("parar_apos_lidos") or PARAR_APOS_LIDOS)
+    brutos, buscados, vazios, pulados, seguidos = [], 0, 0, 0, 0
+    referencias, parou = [], ""
     for url, rotulo_link in links:
-        ident = "%s-%s" % (rotulo, re.sub(r"\W+", "-", urlparse(url).path).strip("-")[-60:])
+        ident = _ident_lista(rotulo, url)
         if ident in conhecidos:
-            continue                      # ja visto: nao gasta requisicao
-        if buscados >= MAX_ITENS_LISTA:
+            pulados += 1                  # ja lido: nao gasta requisicao
+            seguidos += 1
+            if len(referencias) < APRENDER_MOLDURA:
+                referencias.append(url)
+            if seguidos >= parar:
+                parou = " · parou apos %d ja lidos seguidos" % seguidos
+                break
+            continue
+        seguidos = 0
+        if buscados >= teto:
             batimento["avisos"].append("%s: teto de %d itens novos atingido"
-                                       % (rotulo, MAX_ITENS_LISTA))
+                                       % (rotulo, teto))
             break
         buscados += 1
-        try:
-            ri = sessao.get(url, timeout=TIMEOUT)
-            corpo = texto_limpo(ri.text) if ri.status_code == 200 else ""
-            if ri.status_code != 200:
-                batimento["avisos"].append("%s: HTTP %d em %s"
-                                           % (rotulo, ri.status_code, url[:70]))
-        except Exception as e:
-            batimento["avisos"].append("%s: %s em %s" % (rotulo, e.__class__.__name__, url[:60]))
-            corpo = ""
+        corpo = _buscar_corpo(sessao, url, rotulo, batimento)
         if not corpo:
             vazios += 1
-        time.sleep(PAUSA)
         brutos.append((ident, url, rotulo_link, corpo))
 
-    corpos = podar_repetido([b[3] for b in brutos])
+    batimento["fontes"][rotulo] += " · %d buscados · %d ja lidos pulados%s" % (
+        buscados, pulados, parou)
+    moldura = _moldura_da_fonte(sessao, rotulo, [b[3] for b in brutos], referencias,
+                                estado_fonte, batimento)
+    corpos = podar_repetido([b[3] for b in brutos], moldura=moldura)
     encolheu = sum(len(b[3]) for b in brutos) - sum(len(c) for c in corpos)
     if encolheu > 0:
         batimento["fontes"][rotulo] += " · moldura podada: %d chars" % encolheu
@@ -1444,6 +1688,71 @@ def ordenar(itens):
     ))
 
 
+# O que a memoria guarda de um item barrado: o que a fonte LEU, nao o que o
+# filtro concluiu. Relevancia, bloco, marcas e veredicto sao refeitos a cada
+# rodada — guarda-los so faria o arquivo mudar toda semana sem mudar nada.
+CAMPOS_LIDOS = ("id", "fonte", "url", "titulo", "instituicao", "aos", "aoc", "local",
+                "categoria", "contrato", "pais", "prazo", "prazo_brando", "publicado",
+                "texto", "visto_em")
+
+
+def lembrar(item):
+    """O registro de memoria de um item barrado. Prazo ja vencido nao tem
+    o que rejulgar: guarda so o bastante para nao reler (so_id)."""
+    base = {"lembrado_em": hoje().isoformat(),
+            "motivo_saida": item.get("motivo_saida", "")}
+    if item.get("prazo") and item["prazo"] < hoje().isoformat():
+        base.update({k: item.get(k, "") for k in ("id", "fonte", "url", "titulo", "prazo")})
+        base["so_id"] = True
+        return base
+    base.update({k: item[k] for k in CAMPOS_LIDOS if k in item})
+    return base
+
+
+def rejulgar_memoria(lidos, cfg_por_fonte, criterios):
+    """Passa a memoria pelo filtro de hoje, sem rede. Mexe em `lidos` no lugar:
+    o que venceu vira so_id, o motivo e atualizado se mudou, e o que PASSOU
+    sai da memoria e e devolvido, classificado, para entrar como novo.
+
+    A porta do edital (resolver_area) roda tambem, mas com orcamento zero: le
+    so o texto guardado, que ja inclui o edital seguido na rodada original."""
+    resgatados = []
+    for ident, it in list(lidos.items()):
+        if it.get("so_id"):
+            continue
+        cfg = cfg_por_fonte.get(it.get("fonte")) or {}
+        # Fonte desligada nao fala: o que ela leu fica guardado, mas nao volta.
+        if cfg.get("metodo") != "lista_html" or not cfg.get("ligada"):
+            continue
+        unidade = cfg.get("unidade", "vaga")
+        item = {k: it[k] for k in CAMPOS_LIDOS if k in it}
+        reextrair_cabeca(item, item.get("texto", ""), "lista_html")
+        validar_extracao(item, criterios)
+        morreu = (descarte_barato(item, criterios)
+                  or descarte_pelo_corpo(item, criterios))
+        if not morreu and unidade == "edital":
+            resolver_area(None, item, criterios, {"avisos": []}, {"restante": 0},
+                          cfg.get("porta", "filosofia"))
+        classificar(item, criterios, unidade)
+        veredicto(item, criterios)
+        if item.get("descartado"):
+            it["motivo_saida"] = item.get("motivo_saida", it.get("motivo_saida", ""))
+            # O classificar para cedo no descartado e nao calcula dias_ate_prazo,
+            # entao o vencido() aqui diria sempre que nao. O prazo diz direto.
+            if item.get("prazo") and item["prazo"] < hoje().isoformat():
+                lidos[ident] = dict(lembrar(dict(item, motivo_saida=it["motivo_saida"])),
+                                    lembrado_em=it.get("lembrado_em") or hoje().isoformat())
+            continue
+        if vencido(item):
+            # Passaria, mas ja venceu: nao ha o que mostrar. Fica so para nao reler.
+            lidos[ident] = dict(lembrar(dict(item, motivo_saida="passaria hoje, mas venceu")),
+                                lembrado_em=it.get("lembrado_em") or hoje().isoformat())
+            continue
+        del lidos[ident]
+        resgatados.append(item)
+    return resgatados
+
+
 def executar(modo, diagnostico=False):
     criterios = ler_json(os.path.join(RAIZ, "criterios_%s.json" % modo), {})
     if not criterios:
@@ -1459,9 +1768,14 @@ def executar(modo, diagnostico=False):
     arq_saida = os.path.join(DIR_DADOS, "%s.json" % modo)
     anterior = ler_json(arq_saida, {"itens": []})
     por_id = {i["id"]: i for i in anterior.get("itens", [])}
-    conhecidos = set(por_id) | {i["id"] for i in
-                                ler_json(os.path.join(DIR_DADOS, "%s_historico.json" % modo),
-                                         {"itens": []}).get("itens", [])}
+    # A MEMORIA DE LEITURA entra no que e conhecido: e isso que faz a fonte de
+    # lista pular o que ja leu e barrou. Ver lembrar() e o fim deste executar.
+    arq_lidos = os.path.join(DIR_DADOS, "%s_lidos.json" % modo)
+    lidos = {i["id"]: i for i in ler_json(arq_lidos, {"itens": []}).get("itens", [])}
+    conhecidos = set(por_id) | set(lidos) | {
+        i["id"] for i in ler_json(os.path.join(DIR_DADOS, "%s_historico.json" % modo),
+                                  {"itens": []}).get("itens", [])}
+    ids_na_lista = {}
 
     coletados, unidade_de, porta_de = [], {}, {}
     for cfg in (criterios.get("fontes") or []):
@@ -1484,7 +1798,11 @@ def executar(modo, diagnostico=False):
                 itens = _sondar_familia_philpapers(
                     sessao, cfg, estado.setdefault(nome, {"semente": cfg.get("semente")}), batimento)
             elif metodo == "lista_html":
-                itens = fonte_lista_html(sessao, cfg, conhecidos, batimento, diagnostico)
+                na_lista = set()
+                itens = fonte_lista_html(sessao, cfg, conhecidos, batimento, diagnostico,
+                                         estado.setdefault(nome, {}), na_lista)
+                if na_lista:
+                    ids_na_lista[nome] = na_lista
             elif metodo == "rss":
                 itens = fonte_rss(sessao, cfg, batimento)
                 if not cfg.get("ligada"):
@@ -1561,6 +1879,8 @@ def executar(modo, diagnostico=False):
     # nao mexer nele para que a garantia valha.
     cfg_por_fonte = {f.get("nome"): f for f in (criterios.get("fontes") or [])}
     novos_ids = {i["id"] for i in coletados}
+    moldura_de = {nome: (estado.get(nome) or {}).get("moldura")
+                  for nome, f in cfg_por_fonte.items() if f.get("metodo") == "lista_html"}
     antigos = [i for i in por_id.values() if i.get("id") not in novos_ids]
 
     # Por FONTE, porque a poda so sabe o que e moldura comparando as paginas de
@@ -1576,7 +1896,7 @@ def executar(modo, diagnostico=False):
         metodo = cfg.get("metodo")
         corpos = [i.get("texto", "") for i in itens_da_fonte]
         if metodo == "lista_html":
-            corpos = podar_repetido(corpos)
+            corpos = podar_repetido(corpos, moldura=moldura_de.get(fonte))
         for item, corpo in zip(itens_da_fonte, corpos):
             item["texto"] = corpo[:2500]
             reextrair_cabeca(item, corpo, metodo)
@@ -1591,6 +1911,31 @@ def executar(modo, diagnostico=False):
     if refeitos:
         batimento["avisos"].append(
             "%d itens ja vivos reclassificados (sem rede, sem remocao)" % refeitos)
+
+    # ---- A MEMORIA DE LEITURA, REJULGADA SEM REDE (2026-12-16) ----
+    # O que a fonte de lista leu e o filtro barrou nao e buscado de novo — mas
+    # tambem nao e esquecido calado. Toda rodada, o que esta na memoria passa
+    # outra vez pelo filtro, com o criterio DO DIA e o texto guardado. Se voce
+    # acrescentar um termo ao criterio, o item barrado em outubro que agora
+    # passa volta como novo, sem uma requisicao. E o que distingue a memoria
+    # de um simples 'ja visto'.
+    esquecidos = 0
+    for ident, it in list(lidos.items()):
+        fonte = it.get("fonte")
+        # Saiu da listagem do site: nao volta mais, pode sair da memoria.
+        # So vale para a fonte cuja listagem veio nesta rodada — fonte que
+        # falhou nao diz nada sobre o que saiu dela.
+        if fonte in ids_na_lista and ident not in ids_na_lista[fonte]:
+            del lidos[ident]
+            esquecidos += 1
+    resgatados = rejulgar_memoria(lidos, cfg_por_fonte, criterios)
+    for item in resgatados:
+        item["resgatado_da_memoria"] = True
+        coletados.append(item)
+    if resgatados:
+        batimento["avisos"].append(
+            "%d itens da memoria passaram no criterio de hoje e voltaram como novos: %s"
+            % (len(resgatados), "; ".join(i.get("titulo", "")[:50] for i in resgatados[:3])))
 
     # A ORDEM DESTAS PENEIRAS IMPORTA, e cada uma ja custou um defeito:
     #   descartado -> veto, tipo discente, ou sem aderencia no cabeca
@@ -1653,6 +1998,26 @@ def executar(modo, diagnostico=False):
         "itens": (linhas + rej_ant.get("itens", []))[:200],
     })
 
+    # Lembrar o que se leu e se barrou AGORA. So das fontes de lista — a sonda
+    # por id nunca rele, o cursor ja anda — e so o que veio com corpo: pagina
+    # que nao abriu deve ser tentada de novo, nao lembrada vazia.
+    for item in rejeitados:
+        cfg = cfg_por_fonte.get(item.get("fonte")) or {}
+        if cfg.get("metodo") == "lista_html" and (item.get("texto") or "").strip():
+            lidos[item["id"]] = lembrar(item)
+    escrever_json(arq_lidos, {
+        "_o_que_e": "Memoria de leitura das fontes de LISTA: o que ja foi buscado, "
+                    "lido e barrado. A rodada seguinte PULA estes enderecos e os "
+                    "rejulga sem rede, com o criterio do dia; o que passar volta "
+                    "como novo. Sai daqui o que sumiu da listagem do site. Item "
+                    "com 'so_id' ja venceu: nao e rejulgado, so evita a releitura.",
+        "_quantos": len(lidos),
+        "itens": [lidos[k] for k in sorted(lidos)],
+    })
+    if esquecidos:
+        batimento["avisos"].append("memoria: %d itens sairam da listagem do site e foram "
+                                   "esquecidos" % esquecidos)
+
     contagem = {}
     for i in vivos:
         chave = i.get("bloco") or i.get("forma") or "?"
@@ -1661,9 +2026,9 @@ def executar(modo, diagnostico=False):
     urgentes = sum(1 for i in vivos if i.get("urgente"))
     batimento["resumo"] = (
         "%d vivos (%s) · %d urgentes · %d novos · "
-        "%d arquivados por prazo · %d barrados" % (
+        "%d arquivados por prazo · %d barrados · %d na memoria" % (
             len(vivos), grupos or "vazio", urgentes, len(novos),
-            len(expirados), len(rejeitados)))
+            len(expirados), len(rejeitados), len(lidos)))
 
     escrever_json(arq_saida, {
         "_gerado_em": batimento["quando"],
@@ -1675,6 +2040,11 @@ def executar(modo, diagnostico=False):
     if novos:
         escrever_json(os.path.join(DIR_EVENTOS, "%s_%s.json" % (modo, hoje().isoformat())),
                       {"quando": batimento["quando"], "itens": novos})
+    # Quando cada modo rodou de verdade. E o que o agentes-semanais.yml le para
+    # o disparo de reserva do GitHub nao repetir a coleta que o Supabase ja fez.
+    estado.setdefault("_coletado_em", {})[modo] = batimento["quando"]
+    # Fonte de lista que ainda nao aprendeu moldura nao precisa de linha vazia.
+    estado = {k: v for k, v in estado.items() if v != {}}
     escrever_json(ARQ_ESTADO, estado)
 
     print("=== BATIMENTO · %s ===" % modo)

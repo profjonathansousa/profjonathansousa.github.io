@@ -835,9 +835,230 @@ try:
 finally:
     C.PAUSA = _pausa
 crit_v2 = C.ler_json(os.path.join(C.RAIZ, "criterios_vagas.json"), {})
-ok([f for f in crit_c["fontes"] if f["nome"] == "philevents"][0].get("max_sondas") == 360 and
+ok([f for f in crit_c["fontes"] if f["nome"] == "philevents"][0].get("max_sondas") == 700 and
    [f for f in crit_v2["fontes"] if f["nome"] == "philjobs"][0].get("max_sondas") == 240,
-   "PhilEvents le 360 por rodada, PhilJobs 240")
+   "PhilEvents le 700 por rodada (salto + frente + lacunas), PhilJobs 240")
+ok(est.get("atrasada") is True and sess2.n == C.MAX_SONDAS,
+   "parar pelo teto marca a fonte como atrasada: a proxima rodada comeca pelo salto",
+   est.get("atrasada"))
+
+print("\n=== 29. Fonte de lista: o que ja foi lido nao e lido de novo (2026-12-16) ===")
+class _RespL:
+    headers = {}
+    def __init__(self, url, text, status): self.url, self.text, self.status_code = url, text, status
+    def raise_for_status(self):
+        if self.status_code != 200: raise IOError("HTTP %d" % self.status_code)
+class _SessaoLista:
+    def __init__(self, paginas): self.paginas, self.pedidos, self.headers = paginas, [], {}
+    def get(self, url, **k):
+        self.pedidos.append(url)
+        return _RespL(url, self.paginas.get(url, ""), 200 if url in self.paginas else 404)
+
+LISTA = "https://anpof.org.br/agenda/concursos-e-selecoes"
+CFG_L = {"nome": "anpof", "metodo": "lista_html", "ligada": True, "url": LISTA,
+         "link_padrao": "/concursos-e-selecoes/", "base_item": LISTA + "/",
+         "porta": "filosofia", "unidade": "edital", "pais_padrao": "Brasil"}
+# A moldura que envenenava a ANPOF: o nome da associacao diz 'Filosofia', entao
+# sem poda TODA pagina do site passa pela porta 'filosofia'.
+MOLDURA_HTML = ("<div>Histórico da ANPOF</div><div>Podcast Anpof</div>"
+                "<div>ANPOF - Associação Nacional de Pós-Graduação em Filosofia</div>")
+# O corpo VARIA de pagina para pagina, como num site de verdade: linha que se
+# repete em todas as paginas e moldura por definicao, e a poda a levaria.
+def pag_item(sl, corpo):
+    n = sum(map(ord, sl)) % 27 + 1
+    enchimento = ("O candidato do edital %s devera apresentar os documentos exigidos. " % sl) * 7
+    return "<html>%s<p>%s</p><p>Inscrições até %02d/03/2027</p><p>%s</p>%s</html>" % (
+        MOLDURA_HTML, corpo, n, enchimento, MOLDURA_HTML)
+def listagem(slugs):
+    return "<html>%s%s</html>" % (MOLDURA_HTML, "".join(
+        '<a href="/agenda/concursos-e-selecoes/%s">Concurso publico %s da universidade</a>'
+        % (sl, sl) for sl in slugs))
+def site(slugs, corpos=None):
+    corpos = corpos or {}
+    paginas = {LISTA: listagem(slugs)}
+    for sl in slugs:
+        paginas[LISTA + "/" + sl] = pag_item(sl, corpos.get(sl, "Concurso para Professor de Quimica " + sl))
+    return paginas
+SLUGS = ["quimica-%02d" % n for n in range(1, 13)]
+_pausa = C.PAUSA; C.PAUSA = 0
+try:
+    # Rodada 1: nada conhecido. Le as 12, e com 12 paginas APRENDE a moldura.
+    sess = _SessaoLista(site(SLUGS)); bat = {"fontes": {}, "avisos": []}; est_l = {}; na_lista = set()
+    r1 = C.fonte_lista_html(sess, CFG_L, set(), bat, False, est_l, na_lista)
+    ok(len(sess.pedidos) == 13 and len(r1) == 12, "rodada 1: a listagem e as 12 paginas", len(sess.pedidos))
+    ok("Podcast Anpof" in est_l.get("moldura", []), "e a moldura do site fica guardada", est_l.get("moldura"))
+    ok(len(na_lista) == 12, "e os ids da listagem saem para a memoria saber o que sumiu", len(na_lista))
+    ok(all("Filosofia" not in i["texto"] for i in r1), "a poda tira o 'Filosofia' do rodape")
+
+    # Rodada 2: um item novo no topo; os 12 ja foram lidos.
+    sess = _SessaoLista(site(["novo-01"] + SLUGS)); bat = {"fontes": {}, "avisos": []}
+    r2 = C.fonte_lista_html(sess, CFG_L, {i["id"] for i in r1}, bat, False, est_l, set())
+    ok(len(sess.pedidos) == 2 and [i["id"] for i in r2] == ["anpof-agenda-concursos-e-selecoes-novo-01"],
+       "rodada 2: so a listagem e o item novo — os 12 lidos sao pulados", sess.pedidos)
+    ok("12 ja lidos pulados" in bat["fontes"]["anpof"], "e o batimento conta os pulados", bat["fontes"]["anpof"])
+    ok("Filosofia" not in r2[0]["texto"] and "Podcast" not in r2[0]["texto"],
+       "UMA pagina so, e a moldura guardada ainda poda", r2[0]["texto"][:120])
+
+    # Sem moldura guardada e com uma pagina so: aprende com paginas ja lidas.
+    sess = _SessaoLista(site(["novo-01"] + SLUGS)); bat = {"fontes": {}, "avisos": []}; est_v = {}
+    r2b = C.fonte_lista_html(sess, CFG_L, {i["id"] for i in r1}, bat, False, est_v, set())
+    ok("Podcast Anpof" in est_v.get("moldura", []) and "Filosofia" not in r2b[0]["texto"],
+       "sem moldura guardada, busca paginas ja lidas so para aprende-la", (len(sess.pedidos), bat["avisos"]))
+    ok(len(sess.pedidos) <= 2 + C.APRENDER_MOLDURA, "e isso custa no maximo %d requisicoes" % C.APRENDER_MOLDURA,
+       len(sess.pedidos))
+
+    # Para quando chega ao que ja viu: 45 lidos seguidos e um desconhecido embaixo.
+    muitos = ["velho-%02d" % n for n in range(45)]
+    sess = _SessaoLista(site(muitos + ["fundo-01"])); bat = {"fontes": {}, "avisos": []}
+    conhec = {C._ident_lista("anpof", LISTA + "/" + sl) for sl in muitos}
+    r3 = C.fonte_lista_html(sess, CFG_L, conhec, bat, False, dict(est_l), set())
+    ok(r3 == [] and len(sess.pedidos) == 1 and "parou apos 40" in bat["fontes"]["anpof"],
+       "40 ja lidos seguidos: dali para baixo e mais velho, e a busca para", bat["fontes"]["anpof"])
+finally:
+    C.PAUSA = _pausa
+
+print("\n=== 30. A memoria rejulga sem rede, com o criterio do dia ===")
+import copy
+def cascata(item, crit, cfg):
+    C.validar_extracao(item, crit)
+    morreu = C.descarte_barato(item, crit) or C.descarte_pelo_corpo(item, crit)
+    if not morreu:
+        C.resolver_area(None, item, crit, {"avisos": []}, {"restante": 0}, cfg["porta"])
+    C.classificar(item, crit, cfg["unidade"]); C.veredicto(item, crit)
+    return item
+barrado = cascata(dict(r2[0]), CRIT, CFG_L)
+ok(barrado.get("descartado") and "sem filosofia" in barrado.get("motivo_saida", ""),
+   "concurso de Quimica, ja sem o rodape, e barrado pela porta", barrado.get("motivo_saida"))
+mem = C.lembrar(barrado)
+ok(mem.get("texto") and not mem.get("so_id") and "relevancia" not in mem,
+   "prazo aberto: a memoria guarda o que foi LIDO, nao o que o filtro concluiu", sorted(mem))
+venc = C.lembrar(dict(barrado, prazo="2020-01-01"))
+ok(venc.get("so_id") and "texto" not in venc, "prazo vencido: guarda so o bastante para nao reler", sorted(venc))
+lidos = {mem["id"]: mem}
+ok(C.rejulgar_memoria(lidos, {"anpof": CFG_L}, CRIT) == [] and mem["id"] in lidos,
+   "rejulgar com o MESMO criterio nao ressuscita nada (nao ha falso 'novo')")
+crit_novo = copy.deepcopy(CRIT)
+crit_novo["resolucao_de_area"]["termos"].append("quimica")
+ok(C.rejulgar_memoria(lidos, {"anpof": dict(CFG_L, ligada=False)}, crit_novo) == [] and mem["id"] in lidos,
+   "fonte desligada nao ressuscita nada, nem com criterio novo")
+venc_mem = dict(mem, prazo="2020-01-01", lembrado_em="2026-10-05")
+lidos_v = {venc_mem["id"]: venc_mem}
+C.rejulgar_memoria(lidos_v, {"anpof": CFG_L}, CRIT)
+ok(lidos_v[venc_mem["id"]].get("so_id") and lidos_v[venc_mem["id"]]["lembrado_em"] == "2026-10-05",
+   "o que venceu na memoria vira so_id, e guarda a data em que foi lembrado", lidos_v)
+volta = C.rejulgar_memoria(lidos, {"anpof": CFG_L}, crit_novo)
+ok(len(volta) == 1 and not volta[0].get("descartado") and mem["id"] not in lidos,
+   "criterio novo: o barrado passa, sai da memoria e volta para entrar como novo",
+   [(i["id"], i.get("veredicto")) for i in volta])
+
+print("\n=== 31. PhilEvents: salto ao presente, frente e lacunas (2026-12-16) ===")
+class _RespE:
+    def __init__(self, url, text, status): self.url, self.text, self.status_code = url, text, status
+class _SessaoEsparsa:
+    """Anuncio so nos ids impares, ate PRESENTE. Abaixo de VELHO, prazo vencido."""
+    def __init__(self, presente, velho): self.presente, self.velho, self.ids = presente, velho, []
+    def get(self, url, **k):
+        i = int(url.rsplit("/", 1)[1]); self.ids.append(i)
+        if i % 2 == 0 or i > self.presente:
+            return _RespE(url, "", 404)
+        prazo = "2026-01-15" if i < self.velho else "2027-06-01"
+        return _RespE(url, "<title>Workshop %d - PhilEvents</title><div>Deadline: %s</div>" % (i, prazo), 200)
+CFG_E = {"nome": "philevents", "base": "https://philevents.org", "caminho": "/event/show/"}
+_pausa = C.PAUSA; C.PAUSA = 0
+try:
+    sess = _SessaoEsparsa(9001, 8601); bat = {"fontes": {}, "avisos": []}
+    est_e = {"ultimo_id": 1001, "atrasada": True}
+    lidos_e = C._sondar_familia_philpapers(sess, dict(CFG_E, max_sondas=700), est_e, bat)
+    ok(est_e["ultimo_id"] == 9001 and est_e["atrasada"] is False,
+       "8.000 ids atras: salta, le o presente e chega ao fim da frente", est_e)
+    ok(len(sess.ids) <= 700 and len(set(sess.ids)) == len(sess.ids),
+       "dentro do orcamento, e nenhum id lido duas vezes na rodada", (len(sess.ids), len(set(sess.ids))))
+    ok("saltou" in bat["fontes"]["philevents"], "o salto aparece no batimento", bat["fontes"]["philevents"])
+    ids_lidos = {int(i["id"].split("-")[1]) for i in lidos_e}
+    ok({9001, 8999, 8601} <= ids_lidos, "o de hoje e lido primeiro, e a lacuna desce do mais novo")
+    ok("lacunas" not in est_e and any("abandonada" in a for a in bat["avisos"]),
+       "20 anuncios seguidos ja vencidos: o resto da lacuna e abandonado", bat["avisos"])
+    miolo = sorted(i for i in ids_lidos if 2000 < i < 8500)
+    ok(len(miolo) <= 3, "e o miolo velho (2.000 a 8.500) so ve as sondas do galope", miolo)
+
+    # Orcamento curto: a lacuna fica guardada, e o que o galope ja leu nao e relido.
+    sess = _SessaoEsparsa(3001, 0); bat = {"fontes": {}, "avisos": []}
+    est_e = {"ultimo_id": 1001, "atrasada": True}
+    C._sondar_familia_philpapers(sess, dict(CFG_E, max_sondas=400), est_e, bat)
+    lac = est_e.get("lacunas") or [[0, 0]]
+    ok(len(lac) == 1 and lac[0][0] == 1002 and lac[0][1] < 3000 and est_e["ultimo_id"] == 3001,
+       "orcamento acabou na lacuna: o que falta fica guardado", est_e)
+    soltos = est_e.get("lidos_soltos") or []
+    ok(soltos and all(lac[0][0] <= i <= lac[0][1] for i in soltos),
+       "e as sondas do galope dentro dela ficam anotadas", soltos)
+    sess2 = _SessaoEsparsa(3001, 0); bat = {"fontes": {}, "avisos": []}
+    C._sondar_familia_philpapers(sess2, dict(CFG_E, max_sondas=3000), est_e, bat)
+    ok("lacunas" not in est_e and "lidos_soltos" not in est_e,
+       "a rodada seguinte termina a lacuna", est_e)
+    ok(not set(soltos) & set(sess2.ids), "sem reler o que o galope ja tinha lido", set(soltos) & set(sess2.ids))
+
+    # Sem atraso, nada muda: a frente anda do ultimo lido, sem galope.
+    sess = _SessaoEsparsa(1101, 0); bat = {"fontes": {}, "avisos": []}; est_e = {"ultimo_id": 1001}
+    C._sondar_familia_philpapers(sess, dict(CFG_E, max_sondas=700), est_e, bat)
+    ok(est_e["ultimo_id"] == 1101 and min(sess.ids) == 1002 and max(sess.ids) == 1126,
+       "fonte em dia: a mesma caminhada de sempre", (est_e, min(sess.ids), max(sess.ids)))
+finally:
+    C.PAUSA = _pausa
+
+print("\n=== 32. De ponta a ponta: seis rodadas do executar, numa pasta de rascunho ===")
+# Nada aqui toca a rede nem os arquivos do repositorio: RAIZ, dados/, eventos/
+# e o estado sao redirecionados para uma pasta temporaria, e a sessao e falsa.
+import tempfile, contextlib, io
+_orig = (C.RAIZ, C.DIR_DADOS, C.DIR_EVENTOS, C.ARQ_ESTADO, C.requests.Session, C.PAUSA)
+tmp = tempfile.mkdtemp(prefix="coletor-teste-")
+try:
+    C.RAIZ, C.DIR_DADOS, C.DIR_EVENTOS = tmp, os.path.join(tmp, "dados"), os.path.join(tmp, "eventos")
+    C.ARQ_ESTADO, C.PAUSA = os.path.join(tmp, "estado.json"), 0
+    os.makedirs(C.DIR_DADOS); os.makedirs(C.DIR_EVENTOS)
+    def criterio(c):
+        c = copy.deepcopy(c); c["fontes"] = [CFG_L]
+        json.dump(c, open(os.path.join(tmp, "criterios_vagas.json"), "w"))
+    def rodada(paginas):
+        sess = _SessaoLista(paginas); C.requests.Session = lambda: sess
+        with contextlib.redirect_stdout(io.StringIO()):
+            C.executar("vagas")
+        lidos = {i["id"]: i for i in json.load(open(os.path.join(C.DIR_DADOS, "vagas_lidos.json")))["itens"]}
+        vivos = {i["id"]: i for i in json.load(open(os.path.join(C.DIR_DADOS, "vagas.json")))["itens"]}
+        return sess, lidos, vivos
+    FILO = {"filosofia-01": "Concurso para Professor Efetivo de Filosofia - area de Etica"}
+    criterio(CRIT)
+    sess, lidos, vivos = rodada(site(SLUGS + ["filosofia-01"], FILO))
+    ok(len(lidos) == 12 and len(vivos) == 1, "rodada 1: 12 barrados vao para a memoria, 1 entra",
+       (len(lidos), len(vivos)))
+    ok("Podcast Anpof" in json.load(open(C.ARQ_ESTADO))["anpof"]["moldura"],
+       "e a moldura aprendida fica no estado")
+    sess, lidos, vivos = rodada(site(["nova-01"] + SLUGS + ["filosofia-01"], FILO))
+    ok(len(sess.pedidos) == 2 and len(lidos) == 13,
+       "rodada 2: so o item novo e buscado; os 13 conhecidos, nao", sess.pedidos)
+    crit_novo = copy.deepcopy(CRIT); crit_novo["resolucao_de_area"]["termos"].append("quimica")
+    criterio(crit_novo)
+    sess, lidos, vivos = rodada(site(["nova-01"] + SLUGS + ["filosofia-01"], FILO))
+    voltaram = [i for i in vivos.values() if i.get("resgatado_da_memoria")]
+    ok(len(voltaram) == 13 and all(i.get("novo") for i in voltaram) and len(lidos) == 0
+       and len(sess.pedidos) == 1,
+       "rodada 3, criterio novo: os 13 voltam como novos, sem UMA requisicao a mais",
+       (len(voltaram), len(lidos), len(sess.pedidos)))
+    criterio(CRIT)
+    sess, lidos, vivos = rodada(site(SLUGS[:5] + ["outra-01"]))
+    ok(set(lidos) == {C._ident_lista("anpof", LISTA + "/outra-01")},
+       "rodada 4: o barrado novo entra na memoria", sorted(lidos))
+    sess, lidos, vivos = rodada(site(SLUGS[:5]))
+    ok(lidos == {}, "rodada 5: ele sumiu da listagem do site, e sai da memoria", sorted(lidos))
+    sess = _SessaoLista({}); C.requests.Session = lambda: sess
+    json.dump({"itens": [{"id": "anpof-x", "fonte": "anpof", "so_id": True}]},
+              open(os.path.join(C.DIR_DADOS, "vagas_lidos.json"), "w"))
+    with contextlib.redirect_stdout(io.StringIO()):
+        C.executar("vagas")
+    ok([i["id"] for i in json.load(open(os.path.join(C.DIR_DADOS, "vagas_lidos.json")))["itens"]] == ["anpof-x"],
+       "mas listagem que nao abriu nao apaga memoria nenhuma")
+finally:
+    C.RAIZ, C.DIR_DADOS, C.DIR_EVENTOS, C.ARQ_ESTADO, C.requests.Session, C.PAUSA = _orig
+    import shutil; shutil.rmtree(tmp, ignore_errors=True)
 
 print("\n" + ("=" * 62))
 print("FALHAS: %d" % len(falhas))

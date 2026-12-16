@@ -5,6 +5,16 @@ name: Agentes semanais — VAGAS e CHAMADAS
 # Verificado no scripts/coletor.py: ele so escreve (nao apaga nada), e as
 # constantes DIR_DADOS, DIR_EVENTOS e ARQ_ESTADO sao os unicos destinos.
 
+# QUEM APERTA O BOTAO (2026-12-16). O `schedule` do Actions atrasa: a coleta
+# marcada para segunda 08h00 saiu na TERCA 05h26 em 15/12, quase um dia
+# depois. Desde 16/12 quem dispara e o pg_cron do Supabase, segunda 05h03 de
+# Brasilia, por workflow_dispatch (sql/cron_coleta.sql) — antes do resumo das
+# 06h30, que ja sai com as novidades.
+#
+# O `schedule` abaixo FICA, como reserva: se o disparo do Supabase falhar
+# (token vencido, banco pausado), a coleta ainda acontece, tarde. E para ele
+# nao repetir a coleta que o Supabase ja fez, o job `decidir` olha quando ela
+# rodou pela ultima vez e, se foi ha menos de 5 dias, a reserva nao faz nada.
 on:
   schedule:
     - cron: '0 11 * * 1'
@@ -23,12 +33,59 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  coletar:
+  decidir:
     runs-on: ubuntu-latest
-    # 25 bastava com 120 sondas por fonte. Com o teto por fonte (360 no
-    # PhilEvents, 240 no PhilJobs, ver os criterios) a coleta sobe para perto
-    # de 20 minutos; 45 deixa folga sem deixar um job travado correr solto.
-    timeout-minutes: 45
+    timeout-minutes: 5
+    outputs:
+      coletar: ${{ steps.d.outputs.coletar }}
+    steps:
+      - name: Ler so o estado do coletor
+        uses: actions/checkout@v5
+        with:
+          sparse-checkout: scripts/estado_coletor.json
+          sparse-checkout-cone-mode: false
+
+      - name: A coleta desta semana ja rodou?
+        id: d
+        env:
+          EVENTO: ${{ github.event_name }}
+        run: |
+          # Disparo a mao ou pelo Supabase: coleta sempre.
+          if [ "$EVENTO" != "schedule" ]; then
+            echo "coletar=sim" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          estado = json.load(open("scripts/estado_coletor.json"))
+          quando = list((estado.get("_coletado_em") or {}).values()) or [
+              f.get("ultima_sondagem") for f in estado.values()
+              if isinstance(f, dict) and f.get("ultima_sondagem")]
+          # A MAIS ANTIGA dos dois modos: se um deles nao rodou, coleta.
+          mais_velha = min(datetime.fromisoformat(q) for q in quando) if quando else None
+          dias = (datetime.now(timezone.utc) - mais_velha).total_seconds() / 86400 if mais_velha else 99
+          coletar = "sim" if dias >= 5 else "nao"
+          print("ultima coleta: %s (%.1f dias) -> coletar=%s" % (mais_velha, dias, coletar))
+          if coletar == "nao":
+              print("::notice title=Reserva sem trabalho::A coleta desta semana ja rodou, "
+                    "ha %.1f dias; o schedule do GitHub nao repete." % dias)
+          else:
+              print("::warning title=Coleta pela reserva::O disparo do Supabase nao rodou "
+                    "esta semana; quem coleta e o schedule do GitHub. Confira o token do Vault "
+                    "(sql/cron_coleta.sql).")
+          open(os.environ["GITHUB_OUTPUT"], "a").write("coletar=%s\n" % coletar)
+          PY
+
+  coletar:
+    needs: decidir
+    if: needs.decidir.outputs.coletar == 'sim'
+    runs-on: ubuntu-latest
+    # 25 bastava com 120 sondas por fonte; 45 com o teto por fonte. Com 700
+    # sondas no PhilEvents (salto + frente + lacunas) a rodada tipica fica
+    # perto de 30 minutos. As sondas param sozinhas pelo relogio (max_minutos,
+    # MAX_MINUTOS_SONDA) antes disto; o timeout e so para o job travado.
+    timeout-minutes: 75
 
     steps:
       - name: Baixar o repositorio
