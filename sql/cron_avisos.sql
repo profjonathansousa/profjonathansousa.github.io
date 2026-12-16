@@ -54,9 +54,13 @@ revoke all on schema cron_interno from public, anon, authenticated;
 
 -- O TOKEN MORA NO VAULT, nunca neste arquivo e nunca no repositório. É um
 -- fine-grained token do GitHub com UMA permissão — "Actions: Read and write" —
--- e UM repositório. Para guardá-lo, e também para TROCÁ-LO quando vencer, o
--- mesmo bloco serve (SQL Editor do Supabase): ele cria se não existe, atualiza
--- se existe, e se recusa a rodar sem o token colado.
+-- e, desde 16/12/2026, DOIS repositórios: este e o profjonathansousa/contas-casa,
+-- cujo aviso das contas o mesmo token dispara (cron_interno.disparar_avisos_contas,
+-- no sql/22_disparo_pelo_supabase.sql de lá). Ao refazer o token, os dois
+-- repositórios — senão o Cronograma volta e o aviso das contas para calado. Para
+-- guardá-lo, e também para TROCÁ-LO quando vencer, o mesmo bloco serve (SQL
+-- Editor do Supabase): ele cria se não existe, atualiza se existe, e se recusa
+-- a rodar sem o token colado.
 --
 --     do $$
 --     declare
