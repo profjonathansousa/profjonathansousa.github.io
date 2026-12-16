@@ -5969,6 +5969,47 @@
       "veredicto": "revisar",
       "porque_veredicto": "extracao suspeita",
       "motivo_saida": "prazo vencido"
+    },
+    {
+      "id": "philevents-157197",
+      "fonte": "philevents",
+      "url": "https://philevents.org/event/show/157197",
+      "titulo": "SEFI Ethics SIG 8th Spring Symposium 2027 - Human, Nature",
+      "instituicao": "Artificial: Rethinking Relationships and Responsibilities in an Engineering World",
+      "aos": "areas",
+      "aoc": "",
+      "local": "",
+      "categoria": "",
+      "contrato": "",
+      "prazo": "2026-12-14",
+      "prazo_brando": false,
+      "publicado": "",
+      "texto": "SEFI Ethics SIG 8th Spring Symposium 2027 - Human, Nature, Artificial: Rethinking Relationships and Responsibilities in an Engineering World\n - PhilEvents \n SEFI Ethics SIG 8th Spring Symposium 2027 - Human, Nature, Artificial: Rethinking Relationships and Responsibilities in an Engineering World\n The event requested has been deleted or is unavailable.\n PhilPapers \n PhilPeople \n PhilArchive \n PhilEvents \n PhilJobs \n Sign in \n Upcoming events \n Recently added \n Online seminars \n Search \n Browse \n Submit an event \n My events \n Widgets \n Help \n More   \n Sign in \n Upcoming events \n Recently added \n Online seminars \n Search \n Browse \n Submit an event \n My events \n Widgets \n Help \n PhilPapers \n PhilPeople \n PhilArchive \n PhilJobs \n Edit this event \n SEFI Ethics SIG 8th Spring Symposium 2027 - Human, Nature, Artificial: Rethinking Relationships and Responsibilities in an Engineering World\n May 10, 2027 - May 13, 2027\n University of Minho, Portugal \n Guimarães\nPortugal\n Organisers:\n SEFI Ethics SIG SEFI Ethics SIG \n (unaffiliated) \n Topic areas\n Applied Ethics \n Meta-Ethics \n Normative Ethics \n Talks at this conference\n Add a talk \n Details\n We warmly invite you to express your interest in",
+      "visto_em": "2026-12-16",
+      "avisos_extracao": [
+        "pais nao lido"
+      ],
+      "extracao": "suspeita",
+      "tipo": "congresso",
+      "porque": "competencia: ethics",
+      "relevancia": "competencia",
+      "pais": "",
+      "uf": "",
+      "forma": "evento",
+      "bloco": null,
+      "esforco": "",
+      "elegibilidade": "Aberto",
+      "idioma": "EN",
+      "dias_ate_prazo": -2,
+      "urgente": false,
+      "descartado": false,
+      "marcas": [
+        "pais nao lido"
+      ],
+      "veredicto": "revisar",
+      "porque_veredicto": "extracao suspeita",
+      "motivo_saida": "prazo vencido",
+      "vencida": true
     }
   ],
   "_nota": "Itens que sairam da lista viva por prazo. Preservados, nunca apagados.",

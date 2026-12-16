@@ -1,8 +1,1100 @@
 {
   "_o_que_e": "O que o filtro barrou, com a razao. Serve para afinar criterios_chamadas.json com evidencia em vez de palpite.",
   "_teto": 200,
-  "_barrados_nesta_rodada": 116,
+  "_barrados_nesta_rodada": 156,
   "itens": [
+    {
+      "id": "philevents-152577",
+      "titulo": "CFP: \n\t\"Apocalypse now what? Capitalism and the end of the world\"",
+      "url": "https://philevents.org/event/show/152577",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-153577",
+      "titulo": "Eingriffskraft unter Druck. Intentionalität und Wirkung der Künste/Encroachment Under Pressure – Intentionality and Effect of the Arts",
+      "url": "https://philevents.org/event/show/153577",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-155577",
+      "titulo": "Ulrich Arnswald (University of Innsbruck)\n\n   \n\tDie Innovations- und Fortschrittsthese der „Tech-Bros“ und ihr philosophischer Hintergrund. Gedanken zum Mythos der Innovationsstagnation und der vermeintlichen Notwendigkeit einer Disruption",
+      "url": "https://philevents.org/event/show/155577",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157089",
+      "titulo": "UTD Undergraduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/157089",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157093",
+      "titulo": "Levi Spectre (Open University of Israel)\n\n   \n\tParadoxes and proof: Newcombe",
+      "url": "https://philevents.org/event/show/157093",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157097",
+      "titulo": "Lewis Gordon (University of Connecticut)\n\n   \n\tPhilosophy & Political Commitment",
+      "url": "https://philevents.org/event/show/157097",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157101",
+      "titulo": "Zagreb Applied Ethics Conference (ZAEC) 2027: Artificial Intelligence",
+      "url": "https://philevents.org/event/show/157101",
+      "motivo_saida": "veto no cabeca: artificial intelligence",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157105",
+      "titulo": "CFP: \n\tZagreb Applied Ethics Conference (ZAEC) 2027: Artificial Intelligence",
+      "url": "https://philevents.org/event/show/157105",
+      "motivo_saida": "veto no cabeca: artificial intelligence",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157117",
+      "titulo": "Réparation et Formes de vie. Devenir de l’irréparable",
+      "url": "https://philevents.org/event/show/157117",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157121",
+      "titulo": "Beyond Belief: Reasons",
+      "url": "https://philevents.org/event/show/157121",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157125",
+      "titulo": "CFP: \n\tBeyond Belief: Reasons",
+      "url": "https://philevents.org/event/show/157125",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157129",
+      "titulo": "18th International Balkan Education Science Congress: New Perspectives in Educational Science",
+      "url": "https://philevents.org/event/show/157129",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157133",
+      "titulo": "CFP: \n\t 18th International Balkan Education Science Congress: New Perspectives in Educational Science",
+      "url": "https://philevents.org/event/show/157133",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157141",
+      "titulo": "CFP: \n\tModes of Appearing — Metodo",
+      "url": "https://philevents.org/event/show/157141",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157145",
+      "titulo": "7th International Conference on Philosophy of Mind: Artificial Intelligence (7ICPH)",
+      "url": "https://philevents.org/event/show/157145",
+      "motivo_saida": "veto no cabeca: artificial intelligence",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157149",
+      "titulo": "CFP: \n\t7th International Conference on Philosophy of Mind: Artificial Intelligence (7ICPH)",
+      "url": "https://philevents.org/event/show/157149",
+      "motivo_saida": "veto no cabeca: artificial intelligence",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157153",
+      "titulo": "Knowledge-Making in Chinese Traditions (A History of Philosophy of Science Event)",
+      "url": "https://philevents.org/event/show/157153",
+      "motivo_saida": "veto no cabeca: philosophy of science",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157157",
+      "titulo": "CFP: \n\tKnowledge-Making in Chinese Traditions (A History of Philosophy of Science Event)",
+      "url": "https://philevents.org/event/show/157157",
+      "motivo_saida": "veto no cabeca: philosophy of science",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157169",
+      "titulo": "AI and Philosophy 2027: Philosophers Reflecting on AI",
+      "url": "https://philevents.org/event/show/157169",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157173",
+      "titulo": "CFP: \n\tAI and Philosophy 2027: Philosophers Reflecting on AI",
+      "url": "https://philevents.org/event/show/157173",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157177",
+      "titulo": "What Does Science Do? Knowledge, Values",
+      "url": "https://philevents.org/event/show/157177",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157181",
+      "titulo": "Minds Without Bodies? Bridging Perception, Semiosis, and Intelligence: Humans, Animals",
+      "url": "https://philevents.org/event/show/157181",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157185",
+      "titulo": "CFP: \n\tWhat Does Science Do? Knowledge, Values",
+      "url": "https://philevents.org/event/show/157185",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157189",
+      "titulo": "Jennifer Saul (University of Waterloo)\n\n   \n\tWhistles",
+      "url": "https://philevents.org/event/show/157189",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157193",
+      "titulo": "Ives Radrizzani (LMU Munich), Maurizio Maria Malimpensa (Palacky University)",
+      "url": "https://philevents.org/event/show/157193",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157201",
+      "titulo": "CFP: \n\tSchema and Process: On Form and the Geometry of Feeling",
+      "url": "https://philevents.org/event/show/157201",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157213",
+      "titulo": "Beate Krickel (Technische Universität Berlin)\n\n   \n\tHow Should We Carve Up the Mind? Mechanisms",
+      "url": "https://philevents.org/event/show/157213",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157217",
+      "titulo": "CFP: \n\tIdealism(s) before Idealism",
+      "url": "https://philevents.org/event/show/157217",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157221",
+      "titulo": "Filosofía y Desarrollo: Celebración del Día Mundial de la Filosofía 2026 en América Latina y el Caribe",
+      "url": "https://philevents.org/event/show/157221",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157225",
+      "titulo": "Kathryn Petrozzo (Illinois Institute of Technology)\n\n   \n\tUnlicensed and Unregulated: The Concerning Role of AI in Mental Healthcare",
+      "url": "https://philevents.org/event/show/157225",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157229",
+      "titulo": "Katherine Bassil \n\n   \n\tMe, My therapist",
+      "url": "https://philevents.org/event/show/157229",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157233",
+      "titulo": "IX Jornadas Novatores: \"Confianza epistémica y autoridad científica\"",
+      "url": "https://philevents.org/event/show/157233",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157245",
+      "titulo": "2027 MAP-Penn Conference on Solidarity and Social Movements",
+      "url": "https://philevents.org/event/show/157245",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157249",
+      "titulo": "CFP: \n\t2027 MAP-Penn Conference on Solidarity and Social Movements",
+      "url": "https://philevents.org/event/show/157249",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157253",
+      "titulo": "2027 Pacific University Undergraduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/157253",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157257",
+      "titulo": "CFP: \n\t2027 Pacific University Undergraduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/157257",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157261",
+      "titulo": "CFP: \n\tICDC: Integrating Civil Discourse into the Curriculum",
+      "url": "https://philevents.org/event/show/157261",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157273",
+      "titulo": "Neoplatonism and Islamicate Philosophy",
+      "url": "https://philevents.org/event/show/157273",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157277",
+      "titulo": "CFP: \n\tNeoplatonism and Islamicate Philosophy",
+      "url": "https://philevents.org/event/show/157277",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157281",
+      "titulo": "Online Bayle Seminar 2027",
+      "url": "https://philevents.org/event/show/157281",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157285",
+      "titulo": "CFP: \n\tDon’t represent me that way!  The science and ethics of social prediction in machine learning",
+      "url": "https://philevents.org/event/show/157285",
+      "motivo_saida": "veto no cabeca: machine learning",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157289",
+      "titulo": "Philosophy of Psychiatry & Lived Experience 2027",
+      "url": "https://philevents.org/event/show/157289",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157293",
+      "titulo": "CFP: \n\tPhilosophy of Psychiatry & Lived Experience 2027",
+      "url": "https://philevents.org/event/show/157293",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157305",
+      "titulo": "Reflexiones filosóficas sobre el desarrollo: un diálogo interdisciplinario",
+      "url": "https://philevents.org/event/show/157305",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157309",
+      "titulo": "15th Annual Mid-Hudson Valley Undergraduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/157309",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157313",
+      "titulo": "CFP: \n\t15th Annual Mid-Hudson Valley Undergraduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/157313",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157317",
+      "titulo": "Valencia Philosophy Lab Summer School: Experiences and Knowledge",
+      "url": "https://philevents.org/event/show/157317",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157321",
+      "titulo": "CFP: \n\tValencia Philosophy Lab Summer School: Experiences and Knowledge",
+      "url": "https://philevents.org/event/show/157321",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157325",
+      "titulo": "Normative Pluralism and Its Discontents",
+      "url": "https://philevents.org/event/show/157325",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157329",
+      "titulo": "CFP: \n\tNormative Pluralism and Its Discontents",
+      "url": "https://philevents.org/event/show/157329",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157333",
+      "titulo": "2nd Time Workshop",
+      "url": "https://philevents.org/event/show/157333",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157337",
+      "titulo": "Summer School in AI & Philosophy 2027: Agency",
+      "url": "https://philevents.org/event/show/157337",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157341",
+      "titulo": "Summer School in AI & Philosophy 2027: Agency",
+      "url": "https://philevents.org/event/show/157341",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157345",
+      "titulo": "Testimony in Aesthetics, Understanding",
+      "url": "https://philevents.org/event/show/157345",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157353",
+      "titulo": "Radek Stefanski \n\n   \n\tNine Centuries of Cultural Change",
+      "url": "https://philevents.org/event/show/157353",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157357",
+      "titulo": "Natural Philosophy Symposium 2027",
+      "url": "https://philevents.org/event/show/157357",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157361",
+      "titulo": "Canadian Society of Christian Philosophers 2027",
+      "url": "https://philevents.org/event/show/157361",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157365",
+      "titulo": "CFP: \n\tCanadian Society of Christian Philosophers 2027",
+      "url": "https://philevents.org/event/show/157365",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157369",
+      "titulo": "Scientific Explanation: 34th Annual University of Waterloo Graduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/157369",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157373",
+      "titulo": "CFP: \n\tScientific Explanation: 34th Annual University of Waterloo Graduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/157373",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157377",
+      "titulo": "Anoush Moazzeni (McGill University)\n\n   \n\tParalogics - Session I: The Genesis of Relevance",
+      "url": "https://philevents.org/event/show/157377",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157381",
+      "titulo": "CFP: \n\tPhilosophical Counselor",
+      "url": "https://philevents.org/event/show/157381",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157385",
+      "titulo": "CFP: \n\tPhilosophical Councelor: Ecophilosophy and the Philosophy of Earth, Land, Wildlife",
+      "url": "https://philevents.org/event/show/157385",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157389",
+      "titulo": "CFP: \n\tNesir: Journal of Literary Studies – Theoretical Inquiries",
+      "url": "https://philevents.org/event/show/157389",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157397",
+      "titulo": "CFP: \n\tPrometheus Undergraduate Philosophy Journal",
+      "url": "https://philevents.org/event/show/157397",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157401",
+      "titulo": "UMass Boston 4th Annual Undergraduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/157401",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157405",
+      "titulo": "CFP: \n\tUMass Boston 4th Annual Undergraduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/157405",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157409",
+      "titulo": "Workshop: Governing the Planetary Commons",
+      "url": "https://philevents.org/event/show/157409",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157413",
+      "titulo": "Max Hellrigel-Holderbaum (Universität Erlangen-Nürnberg)\n\n   \n\tWhich Goals Lead to Instrumental Convergence?",
+      "url": "https://philevents.org/event/show/157413",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157417",
+      "titulo": "Vanessa Triviño (Universidad Rey Juan Carlos)\n\n   \n\tBeyond Construction and Biology: An Emergentist Account of Sex-Gender Classes",
+      "url": "https://philevents.org/event/show/157417",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157421",
+      "titulo": "Consensual Nonconsent Workshop",
+      "url": "https://philevents.org/event/show/157421",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157425",
+      "titulo": "Political Theory North - 10-11 June 2027",
+      "url": "https://philevents.org/event/show/157425",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157429",
+      "titulo": "CFP: \n\tPolitical Theory North - 10-11 June 2027",
+      "url": "https://philevents.org/event/show/157429",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157433",
+      "titulo": "IV CONFERÊNCIA INTERNACIONAL \"LIVRE-ARBÍTRIO: INTELIGÊNCIA ARTIFICIAL",
+      "url": "https://philevents.org/event/show/157433",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157437",
+      "titulo": "New Directions in Philosophy, Politics",
+      "url": "https://philevents.org/event/show/157437",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157441",
+      "titulo": "CFP: \n\tNew Directions in Philosophy, Politics",
+      "url": "https://philevents.org/event/show/157441",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157445",
+      "titulo": "The Gadfly Symposium - Navigating the Algorithmic Agora",
+      "url": "https://philevents.org/event/show/157445",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157449",
+      "titulo": "2027 Berkeley Graduate Conference in Political Theory",
+      "url": "https://philevents.org/event/show/157449",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157453",
+      "titulo": "CFP: \n\t2027 Berkeley Graduate Conference in Political Theory",
+      "url": "https://philevents.org/event/show/157453",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157457",
+      "titulo": "II Jornadas Personalistas",
+      "url": "https://philevents.org/event/show/157457",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157461",
+      "titulo": "CFP: \n\tPsychiatria Danubina  Forum: Post-COVID: Mental Health",
+      "url": "https://philevents.org/event/show/157461",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157465",
+      "titulo": "ECogS 2027: Revisiting 4E theories of consciousness",
+      "url": "https://philevents.org/event/show/157465",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157469",
+      "titulo": "CFP: \n\tQualia Structure Summer School 2027 (Call for Applications)",
+      "url": "https://philevents.org/event/show/157469",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157473",
+      "titulo": "Tolerance: Between Right and Virtue",
+      "url": "https://philevents.org/event/show/157473",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157477",
+      "titulo": "CFP: \n\tTolerance: Between Right and Virtue",
+      "url": "https://philevents.org/event/show/157477",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157481",
+      "titulo": "CFP: \n\tÜberschrift – Zeitschrift für studentische Philosophie",
+      "url": "https://philevents.org/event/show/157481",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157485",
+      "titulo": "UCSD Philosophy Graduate Conference 2027",
+      "url": "https://philevents.org/event/show/157485",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157489",
+      "titulo": "CFP: \n\tUCSD Philosophy Graduate Conference 2027",
+      "url": "https://philevents.org/event/show/157489",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157493",
+      "titulo": "Online reading group: AI minds",
+      "url": "https://philevents.org/event/show/157493",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157497",
+      "titulo": "Inquiry Network WIP Talks (Spring 2027)",
+      "url": "https://philevents.org/event/show/157497",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157501",
+      "titulo": "CFP: \n\tInquiry Network WIP Talks (Spring 2027)",
+      "url": "https://philevents.org/event/show/157501",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157505",
+      "titulo": "CFP: \n\tThe Gadfly Symposium - Navigating the Algorithmic Agora",
+      "url": "https://philevents.org/event/show/157505",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157517",
+      "titulo": "Emilio Méndez Pinto (National Autonomous University of Mexico)\n\n   \n\tLa teoría política de Kant en el debate contractualismo/contractarianismo",
+      "url": "https://philevents.org/event/show/157517",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157521",
+      "titulo": "Emilio Méndez Pinto (National Autonomous University of Mexico)\n\n   \n\tPeirce",
+      "url": "https://philevents.org/event/show/157521",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157525",
+      "titulo": "Emilio Méndez Pinto (National Autonomous University of Mexico)\n\n   \n\tConsecuencialismo e instrumentalismo epistémicos",
+      "url": "https://philevents.org/event/show/157525",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157529",
+      "titulo": "Emilio Méndez Pinto (National Autonomous University of Mexico)\n\n   \n\t¿Hay deberes epistémicos positivos?",
+      "url": "https://philevents.org/event/show/157529",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157533",
+      "titulo": "Emilio Méndez Pinto (National Autonomous University of Mexico)\n\n   \n\tConocimiento y estado de naturaleza",
+      "url": "https://philevents.org/event/show/157533",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157537",
+      "titulo": "Emilio Méndez Pinto (National Autonomous University of Mexico)\n\n   \n\tKornblith's Epistemic Normativity",
+      "url": "https://philevents.org/event/show/157537",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157541",
+      "titulo": "Emilio Méndez Pinto (National Autonomous University of Mexico)\n\n   \n\tLewis' Languages and Language (1975)",
+      "url": "https://philevents.org/event/show/157541",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157553",
+      "titulo": "Vivien Jiaqian Zhu (Stanford University)\n\n   \n\tAnnotating the Unstable Text: A Digital Humanities Pedagogy for Recension-Aware Reading of Premodern Chinese Fiction",
+      "url": "https://philevents.org/event/show/157553",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157557",
+      "titulo": "Phenomenology East and West Summer School",
+      "url": "https://philevents.org/event/show/157557",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157561",
+      "titulo": "Meaning in Life and Contemporary Challenges",
+      "url": "https://philevents.org/event/show/157561",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157565",
+      "titulo": "CFP: \n\tMeaning in Life and Contemporary Challenges",
+      "url": "https://philevents.org/event/show/157565",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157569",
+      "titulo": "PPET Speaker Series | Technofascism – Prof. Mark Coeckelbergh",
+      "url": "https://philevents.org/event/show/157569",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157573",
+      "titulo": "34th Annual Meeting of the European Society for Philosophy and Psychology (ESPP)",
+      "url": "https://philevents.org/event/show/157573",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157581",
+      "titulo": "2027 Hamilton College Summer Program in Philosophy (HCSPiP)",
+      "url": "https://philevents.org/event/show/157581",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157585",
+      "titulo": "CFP: \n\t2027 Hamilton College Summer Program in Philosophy (HCSPiP)",
+      "url": "https://philevents.org/event/show/157585",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157589",
+      "titulo": "Belief Updating Outside our Research Bubbles",
+      "url": "https://philevents.org/event/show/157589",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157593",
+      "titulo": "Platonism: Historical and Contemporary Perspectives",
+      "url": "https://philevents.org/event/show/157593",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157597",
+      "titulo": "CFP: \n\tPlatonism: Historical and Contemporary Perspectives",
+      "url": "https://philevents.org/event/show/157597",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157609",
+      "titulo": "CFP 7th Biennial Conference on the Philosophy of Artificial Intelligence (PhAI 2027)",
+      "url": "https://philevents.org/event/show/157609",
+      "motivo_saida": "veto no cabeca: artificial intelligence",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157613",
+      "titulo": "The 17th European Workshop on Ecological Psychology",
+      "url": "https://philevents.org/event/show/157613",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157617",
+      "titulo": "CFP: \n\tThe 17th European Workshop on Ecological Psychology",
+      "url": "https://philevents.org/event/show/157617",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157621",
+      "titulo": "Foundations of thermodynamics between the classical and the quantum regime",
+      "url": "https://philevents.org/event/show/157621",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157625",
+      "titulo": "CFP: \n\tFoundations of thermodynamics between the classical and the quantum regime",
+      "url": "https://philevents.org/event/show/157625",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157629",
+      "titulo": "CFP: \n\tCall for Collaborators: Beliefs About Suffering",
+      "url": "https://philevents.org/event/show/157629",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "philevents-157633",
+      "titulo": "MANCEPT Workshops 2027",
+      "url": "https://philevents.org/event/show/157633",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-o-novo-numero-da-guairaca-revista-de-filosofia-v-42-n-1-2026",
+      "titulo": "Lançamento do novo número da Guairacá - Revista de Filosofia (v. 42, n. 1, 2026)",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-novo-numero-da-guairaca--revista-de-filosofia-v-42-n-1-2026",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-ntos-e-chamadas-de-revistas-lancamento-da-revista-ideacao-54",
+      "titulo": "Lançamento da Revista Ideação 54",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-ideacao-54",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-ecial-de-2026-da-revista-archai-platao-fedon-ou-sobre-a-alma",
+      "titulo": "Lançamento do Suplemento especial de 2026 da Revista Archai: Platão. Fédon ou Sobre a alma",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-suplemento-especial-de-2026-da-revista-archai-platao-fedon-ou-sobre-a-alma",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-entos-e-chamadas-de-revistas-lancamento-da-revista-catholica",
+      "titulo": "Lançamento da revista Catholica",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-catholica",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-os-e-chamadas-de-revistas-lancamento-da-revista-ver-o-pensar",
+      "titulo": "Lançamento da revista Ver-O-Pensar",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-ver-o-pensar",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-istas-lancamento-de-periodico-ensaios-filosoficos-n-33-20262",
+      "titulo": "Lançamento de periódico: Ensaios Filosóficos, nº 33, 2026.1",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-de-periodico-ensaios-filosoficos-n-33-20262",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-dossie-a-filosofia-de-norberto-bobbio-ii-revista-quero-saber",
+      "titulo": "Lançamento do Dossiê 'A Filosofia de Norberto Bobbio II' - Revista Quero Saber",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-dossie-a-filosofia-de-norberto-bobbio-ii--revista-quero-saber",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-madas-de-revistas-novo-numero-dos-cadernos-espinosanos-no-ar",
+      "titulo": "Novo número dos Cadernos Espinosanos no ar",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/novo-numero-dos-cadernos-espinosanos-no-ar",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas--revistas-prisma-revista-de-filosofia-lancamento-do-v-8-2026",
+      "titulo": "PRISMA - Revista de Filosofia, lançamento do v. 8, 2026",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/prisma--revista-de-filosofia-lancamento-do-v-8-2026",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-stas-novo-numero-voluntas-revista-internacional-de-filosofia",
+      "titulo": "Novo número - Voluntas: Revista Internacional de Filosofia",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/novo-numero--voluntas-revista-internacional-de-filosofia",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-e-rancire-30-anos-de-o-desentendimento-v2-n1-2026-unicampufc",
+      "titulo": "Lançamento da Revista: SIMBÓLICA - Revista de Filosofia da Cultura e Estudos Interdisciplinares - DOSSIÊ: Rancière - 30 anos de 'O desentendimento' - V.2, N.1 (2026) - (UNICAMP/UFC)",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-simbolica--revista-de-filosofia-da-cultura-e-estudos-interdisciplinares--dossie-rancire--30-anos-de-o-desentendimento--v2-n1-2026--unicampufc",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-filosofia-da-cultura-e-estudos-interdisciplinares-v2-n1-2026",
+      "titulo": "Lançamento de Dossiê: Rancière - 30 anos de 'O desentendimento' - Simbólica: Revista de Filosofia da Cultura e Estudos Interdisciplinares - V.2, N.1 (2026)",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-de-dossie-rancire--30-anos-de-o-desentendimento--simbolica-revista-de-filosofia-da-cultura-e-estudos-interdisciplinares--v2-n1-2026",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-tas-lancamento-da-edicao-inaugural-da-neokrisis-v-1-n-1-2026",
+      "titulo": "Lançamento da edição inaugural da NeoKrísis v. 1, n. 1 (2026)",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-edicao-inaugural-da-neokrisis-v-1-n-1-2026",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-ntos-e-chamadas-de-revistas-lancamento-da-revista-ideacao-53",
+      "titulo": "Lançamento da Revista Ideação 53",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-ideacao-53",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-etheus-v-18-n-50-2026-dossie-reler-o-manual-de-epicteto-hoje",
+      "titulo": "Lançamento: PROMETHEUS v. 18 n. 50 (2026): Dossiê (Re)ler o Manual de Epicteto hoje",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-prometheus-v-18-n-50-2026-dossie-reler-o-manual-de-epicteto-hoje",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-tigos-na-revista-cadernos-de-historia-e-filosofia-da-ciencia",
+      "titulo": "Chamada para submissão de artigos na Revista Cadernos de História e Filosofia da Ciência",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/chamada-para-submissao-de-artigos-na-revista-cadernos-de-historia-e-filosofia-da-ciencia",
+      "motivo_saida": "veto no cabeca: filosofia da ciencia",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-filosofia-da-cultura-e-estudos-interdisciplinares-unicampufc",
+      "titulo": "Lançamento da Revista: Simbólica - Revista de Filosofia da Cultura e Estudos Interdisciplinares (UNICAMP/UFC)",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-simbolica--revista-de-filosofia-da-cultura-e-estudos-interdisciplinares-unicampufc",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-encias-entre-filosofia-e-raca-desvelando-as-mascaras-brancas",
+      "titulo": "Lançamento do DOSSIÊ GT FILOSOFIA E RAÇA - CONFLUÊNCIAS ENTRE FILOSOFIA E RAÇA: DESVELANDO AS MÁSCARAS BRANCAS",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-dossie-gt-filosofia-e-raca--confluencias-entre-filosofia-e-raca-desvelando-as-mascaras-brancas",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-ncamentos-e-chamadas-de-revistas-lancamento-cadernos-do-nefi",
+      "titulo": "Lançamento Cadernos do NEFI",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-cadernos-do-nefi",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-ancamento-dossie-entrelacar-tessituras-filosofico-literarias",
+      "titulo": "Lançamento Dossiê Entrelaçar: tessituras filosófico-literárias",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-dossie-entrelacar-tessituras-filosofico-literarias",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-sta-o-que-nos-faz-pensar-n-56-dossie-sobre-as-leis-de-platao",
+      "titulo": "Lançamento da revista 'O que nos faz pensar', n. 56 - Dossiê sobre as 'Leis' de Platão",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-o-que-nos-faz-pensar-n-56--dossie-sobre-as-leis-de-platao",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-istas-novo-numero-anansi-estudos-contemporaneos-de-filosofia",
+      "titulo": "Novo Número - Anãnsi: Estudos Contemporâneos de Filosofia",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/novo-numero--anansi-estudos-contemporaneos-de-filosofia",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-enda-lancamentos-e-chamadas-de-revistas-lancamento-read-2026",
+      "titulo": "Lançamento READ - 2026",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-read--2026",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas--de-revistas-lancamento-da-magazine-virtualia-vol-3-n-1-2026",
+      "titulo": "Lançamento da magazine Virtualia, vol. 3, n. 1, 2026",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-magazine-virtualia-vol-3-n-1-2026",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-extensao-de-prazo-do-dossie-conhecimento-na-filosofia-antiga",
+      "titulo": "Extensão de prazo do Dossiê Conhecimento na Filosofia Antiga",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/extensao-de-prazo-do-dossie-conhecimento-na-filosofia-antiga",
+      "motivo_saida": "veto no cabeca: filosofia antiga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-ista-perspectiva-filosofica-conhecimento-na-filosofia-antiga",
+      "titulo": "Revista Perspectiva Filosófica - Conhecimento na Filosofia Antiga",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/revista-perspectiva-filosofica--conhecimento-na-filosofia-antiga",
+      "motivo_saida": "veto no cabeca: filosofia antiga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-cacao-de-novo-numero-cadernos-de-filosofia-alema-v30-n3-2025",
+      "titulo": "Publicação de novo número - Cadernos de filosofia alemã V30 N3 (2025)",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/publicacao-de-novo-numero--cadernos-de-filosofia-alema-v30-n3-2025",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas--de-revistas-artefilosofia-divulga-lancamento-de-novo-numero",
+      "titulo": "ARTEFILOSOFIA divulga lançamento de novo número.",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/artefilosofia-divulga-lancamento-de-novo-numero",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-istas-lancamento-de-periodico-ensaios-filosoficos-n-32-20252",
+      "titulo": "Lançamento de periódico: Ensaios Filosóficos, nº 32, 2025.2",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-de-periodico-ensaios-filosoficos-n-32-20252",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-s-publicacao-de-novo-numero-da-pensando-revista-de-filosofia",
+      "titulo": "Publicação de novo número da PENSANDO - REVISTA DE FILOSOFIA",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/publicacao-de-novo-numero-da-pensando--revista-de-filosofia",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-icao-v-30-n-2-2025-da-revista-philosophos-120-anos-de-sartre",
+      "titulo": "Lançamento da edição v. 30, n. 2 (2025) da revista Philósophos: 120 anos de Sartre",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-edicao-v-30-n-2-2025-da-revista-philosophos-120-anos-de-sartre",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-chamadas-de-revistas-lancamento-da-revista-ideacao-edicao-52",
+      "titulo": "Lançamento da Revista Ideação edição 52",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-ideacao-edicao-52",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-revistas-lancamento-do-dossie-de-tema-livre-da-revista-itaca",
+      "titulo": "Lançamento do Dossiê de Tema Livre da Revista Ítaca",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-dossie-de-tema-livre-da-revista-itaca",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-ancamentos-e-chamadas-de-revistas-lancamento-da-revista-nos2",
+      "titulo": "Lançamento da Revista NÓS",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-nos2",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-a-edicao-da-read-revista-de-estudos-anarquista-e-decoloniais",
+      "titulo": "Lançamento da Nova Edição da READ - Revista de Estudos Anarquista e Decoloniais",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-nova-edicao-da-read--revista-de-estudos-anarquista-e-decoloniais",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-camento-da-tarka-revista-de-filosofia-intercultural-da-alafi",
+      "titulo": "Lançamento da TARKA - Revista de Filosofia Intercultural da ALAFI",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-tarka--revista-de-filosofia-intercultural-da-alafi",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-mero-da-inquietude-revista-de-estudantes-de-filosofia-da-ufg",
+      "titulo": "Novo Número da Inquietude - Revista de Estudantes de Filosofia da UFG",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/novo-numero-da-inquietude--revista-de-estudantes-de-filosofia-da-ufg",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-ublicacao-de-novo-numero-cadernos-de-filosofia-alema-v30-n02",
+      "titulo": "Publicação de novo número - Cadernos de filosofia alemã V30 N02",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/publicacao-de-novo-numero--cadernos-de-filosofia-alema-v30-n02",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
+    {
+      "id": "anpof-chamadas-amento-do-mais-recente-numero-da-prisma-revista-de-filosofia",
+      "titulo": "Lançamento do mais recente número da PRISMA - Revista de Filosofia",
+      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-mais-recente-numero-da-prisma--revista-de-filosofia",
+      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
+      "visto_em": "2026-12-16"
+    },
     {
       "id": "philevents-151721",
       "titulo": "Michael Schmidt, Avigail Ferdman (Technion, Israel Institute of Technology)",
@@ -310,1098 +1402,6 @@
       "url": "https://philevents.org/event/show/151929",
       "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
       "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151933",
-      "titulo": "Cognition, Memory, Place",
-      "url": "https://philevents.org/event/show/151933",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151937",
-      "titulo": "CFP: \n\tClinical Pragmatics and the Cognitive Sciences",
-      "url": "https://philevents.org/event/show/151937",
-      "motivo_saida": "veto no cabeca: cognitive science",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151941",
-      "titulo": "Transmortale XVI – Neue Forschungen zu Sterben",
-      "url": "https://philevents.org/event/show/151941",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151945",
-      "titulo": "CFP: \n\tTransmortale XVI – Neue Forschungen zu Sterben",
-      "url": "https://philevents.org/event/show/151945",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151949",
-      "titulo": "CFP: \n\tPublic Affairs Quarterly",
-      "url": "https://philevents.org/event/show/151949",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151953",
-      "titulo": "Tara Strahl \n\n   \n\tKarl Popper Discussion Group #2",
-      "url": "https://philevents.org/event/show/151953",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151957",
-      "titulo": "Charter 77 at 50: Transnational Human Rights, Social Imagination",
-      "url": "https://philevents.org/event/show/151957",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151961",
-      "titulo": "CFP: \n\tCharter 77 at 50: Transnational Human Rights, Social Imagination",
-      "url": "https://philevents.org/event/show/151961",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151965",
-      "titulo": "The 2027 Annual Meeting of the American Comparative Literature Association",
-      "url": "https://philevents.org/event/show/151965",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151969",
-      "titulo": "The 2027 Annual Meeting of the American Comparative Literature Association",
-      "url": "https://philevents.org/event/show/151969",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151973",
-      "titulo": "CFP: \n\tThe 2027 Annual Meeting of the American Comparative Literature Association",
-      "url": "https://philevents.org/event/show/151973",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151977",
-      "titulo": "Mamory",
-      "url": "https://philevents.org/event/show/151977",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151981",
-      "titulo": "\"Ricœur, Dead or Alive?\" Fonds Ricœur Monthly Seminar (ENS",
-      "url": "https://philevents.org/event/show/151981",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151985",
-      "titulo": "CFP: \n\t\"Ricœur, Dead or Alive?\" Fonds Ricœur Monthly Seminar (ENS",
-      "url": "https://philevents.org/event/show/151985",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151989",
-      "titulo": "CLMPST 2027: The 18th edition of the International Congress of Logic",
-      "url": "https://philevents.org/event/show/151989",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151993",
-      "titulo": "CFP: \n\tCLMPST 2027: The 18th edition of the International Congress of Logic",
-      "url": "https://philevents.org/event/show/151993",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151997",
-      "titulo": "Simposio Internacional MemoriEs 2026",
-      "url": "https://philevents.org/event/show/151997",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152001",
-      "titulo": "Rethinking Agency under Non-Ideal Conditions",
-      "url": "https://philevents.org/event/show/152001",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152005",
-      "titulo": "CFP: \n\tRethinking Agency under Non-Ideal Conditions",
-      "url": "https://philevents.org/event/show/152005",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152017",
-      "titulo": "Michael Marder (University of the Basque Country), Artemy Magun",
-      "url": "https://philevents.org/event/show/152017",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152021",
-      "titulo": "MindGrad 2027",
-      "url": "https://philevents.org/event/show/152021",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152025",
-      "titulo": "Covert Consciousness",
-      "url": "https://philevents.org/event/show/152025",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152029",
-      "titulo": "2026 Latinx Philosophy Conference",
-      "url": "https://philevents.org/event/show/152029",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152033",
-      "titulo": "CFP: \n\t2026 Latinx Philosophy Conference",
-      "url": "https://philevents.org/event/show/152033",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152037",
-      "titulo": "CFP: \n\tAssociation for Informal Logic and Critical Thinking [AILACT] Essay Prize",
-      "url": "https://philevents.org/event/show/152037",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152041",
-      "titulo": "2026 ICNAP XVII: Phenomenology and Social Critique",
-      "url": "https://philevents.org/event/show/152041",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152045",
-      "titulo": "Can \"One Health\" be more than a slogan?",
-      "url": "https://philevents.org/event/show/152045",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152049",
-      "titulo": "Causation, Grounding",
-      "url": "https://philevents.org/event/show/152049",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152053",
-      "titulo": "Ned Block (New York University)\n\n   \n\tAre AI Models Conscious?",
-      "url": "https://philevents.org/event/show/152053",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152057",
-      "titulo": "Hanna Pickard (Johns Hopkins University)\n\n   \n\tWhat Would You Do Alone in a Cage with Nothing but Cocaine? A Philosophy of Addiction",
-      "url": "https://philevents.org/event/show/152057",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152061",
-      "titulo": "2027 Central APA-AAPT Teaching Hub",
-      "url": "https://philevents.org/event/show/152061",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152065",
-      "titulo": "CFP: \n\t2027 Central APA-AAPT Teaching Hub",
-      "url": "https://philevents.org/event/show/152065",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152069",
-      "titulo": "2027 Central APA-AAPT Teaching Hub",
-      "url": "https://philevents.org/event/show/152069",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152073",
-      "titulo": "CFP: \n\t2027 Central APA-AAPT Teaching Hub",
-      "url": "https://philevents.org/event/show/152073",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-152077",
-      "titulo": "CFP: \n\tKant on Violence, War",
-      "url": "https://philevents.org/event/show/152077",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-o-novo-numero-da-guairaca-revista-de-filosofia-v-42-n-1-2026",
-      "titulo": "Lançamento do novo número da Guairacá - Revista de Filosofia (v. 42, n. 1, 2026)",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-novo-numero-da-guairaca--revista-de-filosofia-v-42-n-1-2026",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-ntos-e-chamadas-de-revistas-lancamento-da-revista-ideacao-54",
-      "titulo": "Lançamento da Revista Ideação 54",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-ideacao-54",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-ecial-de-2026-da-revista-archai-platao-fedon-ou-sobre-a-alma",
-      "titulo": "Lançamento do Suplemento especial de 2026 da Revista Archai: Platão. Fédon ou Sobre a alma",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-suplemento-especial-de-2026-da-revista-archai-platao-fedon-ou-sobre-a-alma",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-entos-e-chamadas-de-revistas-lancamento-da-revista-catholica",
-      "titulo": "Lançamento da revista Catholica",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-catholica",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-os-e-chamadas-de-revistas-lancamento-da-revista-ver-o-pensar",
-      "titulo": "Lançamento da revista Ver-O-Pensar",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-ver-o-pensar",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-istas-lancamento-de-periodico-ensaios-filosoficos-n-33-20262",
-      "titulo": "Lançamento de periódico: Ensaios Filosóficos, nº 33, 2026.1",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-de-periodico-ensaios-filosoficos-n-33-20262",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-dossie-a-filosofia-de-norberto-bobbio-ii-revista-quero-saber",
-      "titulo": "Lançamento do Dossiê 'A Filosofia de Norberto Bobbio II' - Revista Quero Saber",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-dossie-a-filosofia-de-norberto-bobbio-ii--revista-quero-saber",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-madas-de-revistas-novo-numero-dos-cadernos-espinosanos-no-ar",
-      "titulo": "Novo número dos Cadernos Espinosanos no ar",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/novo-numero-dos-cadernos-espinosanos-no-ar",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas--revistas-prisma-revista-de-filosofia-lancamento-do-v-8-2026",
-      "titulo": "PRISMA - Revista de Filosofia, lançamento do v. 8, 2026",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/prisma--revista-de-filosofia-lancamento-do-v-8-2026",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-stas-novo-numero-voluntas-revista-internacional-de-filosofia",
-      "titulo": "Novo número - Voluntas: Revista Internacional de Filosofia",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/novo-numero--voluntas-revista-internacional-de-filosofia",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-e-rancire-30-anos-de-o-desentendimento-v2-n1-2026-unicampufc",
-      "titulo": "Lançamento da Revista: SIMBÓLICA - Revista de Filosofia da Cultura e Estudos Interdisciplinares - DOSSIÊ: Rancière - 30 anos de 'O desentendimento' - V.2, N.1 (2026) - (UNICAMP/UFC)",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-simbolica--revista-de-filosofia-da-cultura-e-estudos-interdisciplinares--dossie-rancire--30-anos-de-o-desentendimento--v2-n1-2026--unicampufc",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-filosofia-da-cultura-e-estudos-interdisciplinares-v2-n1-2026",
-      "titulo": "Lançamento de Dossiê: Rancière - 30 anos de 'O desentendimento' - Simbólica: Revista de Filosofia da Cultura e Estudos Interdisciplinares - V.2, N.1 (2026)",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-de-dossie-rancire--30-anos-de-o-desentendimento--simbolica-revista-de-filosofia-da-cultura-e-estudos-interdisciplinares--v2-n1-2026",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-tas-lancamento-da-edicao-inaugural-da-neokrisis-v-1-n-1-2026",
-      "titulo": "Lançamento da edição inaugural da NeoKrísis v. 1, n. 1 (2026)",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-edicao-inaugural-da-neokrisis-v-1-n-1-2026",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-ntos-e-chamadas-de-revistas-lancamento-da-revista-ideacao-53",
-      "titulo": "Lançamento da Revista Ideação 53",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-ideacao-53",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-etheus-v-18-n-50-2026-dossie-reler-o-manual-de-epicteto-hoje",
-      "titulo": "Lançamento: PROMETHEUS v. 18 n. 50 (2026): Dossiê (Re)ler o Manual de Epicteto hoje",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-prometheus-v-18-n-50-2026-dossie-reler-o-manual-de-epicteto-hoje",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-tigos-na-revista-cadernos-de-historia-e-filosofia-da-ciencia",
-      "titulo": "Chamada para submissão de artigos na Revista Cadernos de História e Filosofia da Ciência",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/chamada-para-submissao-de-artigos-na-revista-cadernos-de-historia-e-filosofia-da-ciencia",
-      "motivo_saida": "veto no cabeca: filosofia da ciencia",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-filosofia-da-cultura-e-estudos-interdisciplinares-unicampufc",
-      "titulo": "Lançamento da Revista: Simbólica - Revista de Filosofia da Cultura e Estudos Interdisciplinares (UNICAMP/UFC)",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-simbolica--revista-de-filosofia-da-cultura-e-estudos-interdisciplinares-unicampufc",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-encias-entre-filosofia-e-raca-desvelando-as-mascaras-brancas",
-      "titulo": "Lançamento do DOSSIÊ GT FILOSOFIA E RAÇA - CONFLUÊNCIAS ENTRE FILOSOFIA E RAÇA: DESVELANDO AS MÁSCARAS BRANCAS",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-dossie-gt-filosofia-e-raca--confluencias-entre-filosofia-e-raca-desvelando-as-mascaras-brancas",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-ncamentos-e-chamadas-de-revistas-lancamento-cadernos-do-nefi",
-      "titulo": "Lançamento Cadernos do NEFI",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-cadernos-do-nefi",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-ancamento-dossie-entrelacar-tessituras-filosofico-literarias",
-      "titulo": "Lançamento Dossiê Entrelaçar: tessituras filosófico-literárias",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-dossie-entrelacar-tessituras-filosofico-literarias",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-sta-o-que-nos-faz-pensar-n-56-dossie-sobre-as-leis-de-platao",
-      "titulo": "Lançamento da revista 'O que nos faz pensar', n. 56 - Dossiê sobre as 'Leis' de Platão",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-o-que-nos-faz-pensar-n-56--dossie-sobre-as-leis-de-platao",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-istas-novo-numero-anansi-estudos-contemporaneos-de-filosofia",
-      "titulo": "Novo Número - Anãnsi: Estudos Contemporâneos de Filosofia",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/novo-numero--anansi-estudos-contemporaneos-de-filosofia",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-enda-lancamentos-e-chamadas-de-revistas-lancamento-read-2026",
-      "titulo": "Lançamento READ - 2026",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-read--2026",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas--de-revistas-lancamento-da-magazine-virtualia-vol-3-n-1-2026",
-      "titulo": "Lançamento da magazine Virtualia, vol. 3, n. 1, 2026",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-magazine-virtualia-vol-3-n-1-2026",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-extensao-de-prazo-do-dossie-conhecimento-na-filosofia-antiga",
-      "titulo": "Extensão de prazo do Dossiê Conhecimento na Filosofia Antiga",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/extensao-de-prazo-do-dossie-conhecimento-na-filosofia-antiga",
-      "motivo_saida": "veto no cabeca: filosofia antiga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-ista-perspectiva-filosofica-conhecimento-na-filosofia-antiga",
-      "titulo": "Revista Perspectiva Filosófica - Conhecimento na Filosofia Antiga",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/revista-perspectiva-filosofica--conhecimento-na-filosofia-antiga",
-      "motivo_saida": "veto no cabeca: filosofia antiga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-cacao-de-novo-numero-cadernos-de-filosofia-alema-v30-n3-2025",
-      "titulo": "Publicação de novo número - Cadernos de filosofia alemã V30 N3 (2025)",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/publicacao-de-novo-numero--cadernos-de-filosofia-alema-v30-n3-2025",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas--de-revistas-artefilosofia-divulga-lancamento-de-novo-numero",
-      "titulo": "ARTEFILOSOFIA divulga lançamento de novo número.",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/artefilosofia-divulga-lancamento-de-novo-numero",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-istas-lancamento-de-periodico-ensaios-filosoficos-n-32-20252",
-      "titulo": "Lançamento de periódico: Ensaios Filosóficos, nº 32, 2025.2",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-de-periodico-ensaios-filosoficos-n-32-20252",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-s-publicacao-de-novo-numero-da-pensando-revista-de-filosofia",
-      "titulo": "Publicação de novo número da PENSANDO - REVISTA DE FILOSOFIA",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/publicacao-de-novo-numero-da-pensando--revista-de-filosofia",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-icao-v-30-n-2-2025-da-revista-philosophos-120-anos-de-sartre",
-      "titulo": "Lançamento da edição v. 30, n. 2 (2025) da revista Philósophos: 120 anos de Sartre",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-edicao-v-30-n-2-2025-da-revista-philosophos-120-anos-de-sartre",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-chamadas-de-revistas-lancamento-da-revista-ideacao-edicao-52",
-      "titulo": "Lançamento da Revista Ideação edição 52",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-ideacao-edicao-52",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-revistas-lancamento-do-dossie-de-tema-livre-da-revista-itaca",
-      "titulo": "Lançamento do Dossiê de Tema Livre da Revista Ítaca",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-dossie-de-tema-livre-da-revista-itaca",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-ancamentos-e-chamadas-de-revistas-lancamento-da-revista-nos2",
-      "titulo": "Lançamento da Revista NÓS",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-nos2",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-a-edicao-da-read-revista-de-estudos-anarquista-e-decoloniais",
-      "titulo": "Lançamento da Nova Edição da READ - Revista de Estudos Anarquista e Decoloniais",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-nova-edicao-da-read--revista-de-estudos-anarquista-e-decoloniais",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-camento-da-tarka-revista-de-filosofia-intercultural-da-alafi",
-      "titulo": "Lançamento da TARKA - Revista de Filosofia Intercultural da ALAFI",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-tarka--revista-de-filosofia-intercultural-da-alafi",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "anpof-chamadas-mero-da-inquietude-revista-de-estudantes-de-filosofia-da-ufg",
-      "titulo": "Novo Número da Inquietude - Revista de Estudantes de Filosofia da UFG",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/novo-numero-da-inquietude--revista-de-estudantes-de-filosofia-da-ufg",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-15"
-    },
-    {
-      "id": "philevents-151361",
-      "titulo": "11th De La Salle University Undergraduate Conference",
-      "url": "https://philevents.org/event/show/151361",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151365",
-      "titulo": "CFP: \n\t11th De La Salle University Undergraduate Conference",
-      "url": "https://philevents.org/event/show/151365",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151369",
-      "titulo": "AvataResponsibility 2026: Virtues without borders: humans",
-      "url": "https://philevents.org/event/show/151369",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151373",
-      "titulo": "CFP: \n\tAvataResponsibility 2026: Virtues without borders: humans",
-      "url": "https://philevents.org/event/show/151373",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151377",
-      "titulo": "Workshop: Knowledge on Nature and the Nature of Knowledge",
-      "url": "https://philevents.org/event/show/151377",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151381",
-      "titulo": "CFP: \n\tWorkshop: Knowledge on Nature and the Nature of Knowledge",
-      "url": "https://philevents.org/event/show/151381",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151385",
-      "titulo": "Knowing One Another: The Sociality of Self-Knowledge",
-      "url": "https://philevents.org/event/show/151385",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151389",
-      "titulo": "Philosophy and Rugby Tackling Emotions",
-      "url": "https://philevents.org/event/show/151389",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151393",
-      "titulo": "CFP: \n\tPhilosophy and Rugby Tackling Emotions",
-      "url": "https://philevents.org/event/show/151393",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151397",
-      "titulo": "2027 APA Eastern Division Meeting: Poster Session",
-      "url": "https://philevents.org/event/show/151397",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151401",
-      "titulo": "Fall 2026 Tulane German Philosophy Workshop Series",
-      "url": "https://philevents.org/event/show/151401",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151405",
-      "titulo": "CFP: \n\tFall 2026 Tulane German Philosophy Workshop Series",
-      "url": "https://philevents.org/event/show/151405",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151409",
-      "titulo": "Dave Hilbert Retirement Conference",
-      "url": "https://philevents.org/event/show/151409",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151413",
-      "titulo": "3. Stuttgarter Author-Meets-Critics Workshop: Andrea Kern – Wahrnehmung",
-      "url": "https://philevents.org/event/show/151413",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151417",
-      "titulo": "Deprived Health: the Collaborative Pursuit of Health Capability in Contexts of Socioeconomic Deprivation",
-      "url": "https://philevents.org/event/show/151417",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151421",
-      "titulo": "CFP: \n\tDeprived Health: the Collaborative Pursuit of Health Capability in Contexts of Socioeconomic Deprivation",
-      "url": "https://philevents.org/event/show/151421",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151441",
-      "titulo": "Intercultural Academic Exchange Symposium: Understanding Across Cultures",
-      "url": "https://philevents.org/event/show/151441",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151445",
-      "titulo": "The 30th Annual Meeting of the Philosophy and Religion Society of Thailand",
-      "url": "https://philevents.org/event/show/151445",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151449",
-      "titulo": "CFP: \n\tThe 30th Annual Meeting of the Philosophy and Religion Society of Thailand",
-      "url": "https://philevents.org/event/show/151449",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151461",
-      "titulo": "CFP: \n\tSpecial Issue on Displacement in the Journal Metodo. International Studies in Phenomenology and Philosophy",
-      "url": "https://philevents.org/event/show/151461",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151469",
-      "titulo": "USYD-NYU Philosophy Workshop",
-      "url": "https://philevents.org/event/show/151469",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151473",
-      "titulo": "CFP: \n\tCFP: Legal Research & Analysis (volume 3 issue 2",
-      "url": "https://philevents.org/event/show/151473",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151477",
-      "titulo": "CFP: \n\tTrends in Intellectual Property Research (volume 3 issue 3",
-      "url": "https://philevents.org/event/show/151477",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151481",
-      "titulo": "CFP: \n\tSocial lens (Volume 3, issue 2",
-      "url": "https://philevents.org/event/show/151481",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151485",
-      "titulo": "CFP: \n\tDigital Social Sciences",
-      "url": "https://philevents.org/event/show/151485",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151493",
-      "titulo": "38th ESPMH Conference on \"The Dynamics of Medical Transformations: Society, Technology",
-      "url": "https://philevents.org/event/show/151493",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151497",
-      "titulo": "REPARATORY PRACTICES Coexistence",
-      "url": "https://philevents.org/event/show/151497",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151501",
-      "titulo": "From Logic to Language: New Takes on Philosophy of AI",
-      "url": "https://philevents.org/event/show/151501",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151505",
-      "titulo": "CFP: \n\tFrom Logic to Language: New Takes on Philosophy of AI",
-      "url": "https://philevents.org/event/show/151505",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151509",
-      "titulo": "Tim Crane (Central European University)\n\n   \n\tAgainst Intelligence",
-      "url": "https://philevents.org/event/show/151509",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151513",
-      "titulo": "The Right of War in Grotius and Hobbes",
-      "url": "https://philevents.org/event/show/151513",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151517",
-      "titulo": "CFP: \n\tThe Right of War in Grotius and Hobbes",
-      "url": "https://philevents.org/event/show/151517",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151521",
-      "titulo": "University of Utah Graduate Philosophy Conference",
-      "url": "https://philevents.org/event/show/151521",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151525",
-      "titulo": "CFP: \n\tUniversity of Utah Graduate Philosophy Conference",
-      "url": "https://philevents.org/event/show/151525",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151533",
-      "titulo": "CFP: \n\tUniversity of Chicago Philosophy Review (Justice)",
-      "url": "https://philevents.org/event/show/151533",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151537",
-      "titulo": "CFP: \n\tUniversity of Chicago Philosophy Review (Form)",
-      "url": "https://philevents.org/event/show/151537",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151541",
-      "titulo": "Rethinking Humanity in the Age of AI",
-      "url": "https://philevents.org/event/show/151541",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151545",
-      "titulo": "Laurie Paul \n\n   \n\tAcquaintance Network Online Seminar: L.A. Paul on “Value by Acquaintance”",
-      "url": "https://philevents.org/event/show/151545",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151549",
-      "titulo": "CFP: \n\tCFP for publication: “The Cinema of Democracy – Event and Reinvention of the Mass”",
-      "url": "https://philevents.org/event/show/151549",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151557",
-      "titulo": "MAiD at Ten: Lessons from Canada’s First Decade",
-      "url": "https://philevents.org/event/show/151557",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151561",
-      "titulo": "CFP: \n\tMAiD at Ten: Lessons from Canada’s First Decade",
-      "url": "https://philevents.org/event/show/151561",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151565",
-      "titulo": "CFP: \n\t10th Annual SPEL Philosophy Graduate Conference",
-      "url": "https://philevents.org/event/show/151565",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151569",
-      "titulo": "Interdisciplinary approaches to space and place",
-      "url": "https://philevents.org/event/show/151569",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151577",
-      "titulo": "Praxis-Based Logic and Virtue: Jainism, Sikhism",
-      "url": "https://philevents.org/event/show/151577",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151581",
-      "titulo": "CFP: \n\tPraxis-Based Logic and Virtue: Jainism, Sikhism",
-      "url": "https://philevents.org/event/show/151581",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151585",
-      "titulo": "Kyrgyz Culture between Myth, Episteme",
-      "url": "https://philevents.org/event/show/151585",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151589",
-      "titulo": "Kyrgyz Culture between Myth, Episteme",
-      "url": "https://philevents.org/event/show/151589",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151593",
-      "titulo": "CFP: \n\tFood and Memory - 5th International Interdisciplinary Conference",
-      "url": "https://philevents.org/event/show/151593",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151597",
-      "titulo": "Freedom and Authenticity - 8th International Interdisciplinary Conference",
-      "url": "https://philevents.org/event/show/151597",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151609",
-      "titulo": "Normative Perspectives on the Armed Forces and Civil–Military Relations",
-      "url": "https://philevents.org/event/show/151609",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151613",
-      "titulo": "CFP: \n\tNormative Perspectives on the Armed Forces and Civil–Military Relations",
-      "url": "https://philevents.org/event/show/151613",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151617",
-      "titulo": "CFP: \n\tCFP: Fate and Narrative Identity",
-      "url": "https://philevents.org/event/show/151617",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151621",
-      "titulo": "Giovanbattista Tusa (Universidade Nova de Lisboa)\n\n   \n\tUnkwown Planets: Cosmic Communism",
-      "url": "https://philevents.org/event/show/151621",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151629",
-      "titulo": "Pablo Sar (Universidade de Santiago de Compostela)",
-      "url": "https://philevents.org/event/show/151629",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151633",
-      "titulo": "CFP: \n\tInternet Studies: A Multidisciplinary Approach",
-      "url": "https://philevents.org/event/show/151633",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151637",
-      "titulo": "CFP: \n\tInternational Berkeley Society at the 2027 Central APA",
-      "url": "https://philevents.org/event/show/151637",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151641",
-      "titulo": "The 1st Workshop on History and Philosophy of Science in the East",
-      "url": "https://philevents.org/event/show/151641",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151645",
-      "titulo": "CFP: \n\tThe 1st Workshop on History and Philosophy of Science in the East",
-      "url": "https://philevents.org/event/show/151645",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151649",
-      "titulo": "17th INTERNATIONAL CONFERENCE – WORLD PHILOSOPHY DAY",
-      "url": "https://philevents.org/event/show/151649",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151653",
-      "titulo": "CFP: \n\t17th INTERNATIONAL CONFERENCE – WORLD PHILOSOPHY DAY",
-      "url": "https://philevents.org/event/show/151653",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151657",
-      "titulo": "Workshop: Attention in Ancient Philosophy",
-      "url": "https://philevents.org/event/show/151657",
-      "motivo_saida": "veto no cabeca: ancient philosophy",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151661",
-      "titulo": "Elan Barenholtz (Florida Atlantic University), Wasalu \"Lupe Fiasco\" Jaco (Massachusetts Institute of Technology)",
-      "url": "https://philevents.org/event/show/151661",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151665",
-      "titulo": "The Space of All Possible Rhythms Hackathon at MIT",
-      "url": "https://philevents.org/event/show/151665",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151669",
-      "titulo": "36th International Hegel Congress",
-      "url": "https://philevents.org/event/show/151669",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151673",
-      "titulo": "Epiphany Philosophers",
-      "url": "https://philevents.org/event/show/151673",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151677",
-      "titulo": "Waters Joshua, Anna Halafoff \n\n   \n\tSpirituality and Nature Connection in Australia: Wellness",
-      "url": "https://philevents.org/event/show/151677",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151681",
-      "titulo": "CFP: \n\tDecentering Design: Technology Through the Maintenance Lens",
-      "url": "https://philevents.org/event/show/151681",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151685",
-      "titulo": "3rd International Workshop on Formal Ethical Agents and Robots (FEAR 2026)",
-      "url": "https://philevents.org/event/show/151685",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151689",
-      "titulo": "CFP: \n\t3rd International Workshop on Formal Ethical Agents and Robots (FEAR 2026)",
-      "url": "https://philevents.org/event/show/151689",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151693",
-      "titulo": "alexis karpouzos (International Philosophy Center In Athens)\n\n   \n\tDa Totalidade Aberta à Infraestrutura Material: O Fluxo de Neutrinos Cósmicos como o Hardware de Registro do Ser",
-      "url": "https://philevents.org/event/show/151693",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151697",
-      "titulo": "North American Kant Society Eastern Division Study Group",
-      "url": "https://philevents.org/event/show/151697",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151705",
-      "titulo": "CFP: \n\tBrolly. Journal of Social Sciences (London",
-      "url": "https://philevents.org/event/show/151705",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151709",
-      "titulo": "4th ISPSM Online Conference",
-      "url": "https://philevents.org/event/show/151709",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "philevents-151713",
-      "titulo": "CFP: \n\t4th ISPSM Online Conference",
-      "url": "https://philevents.org/event/show/151713",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-chamadas-entos-e-chamadas-de-revistas-lancamento-da-revista-catholica",
-      "titulo": "Lançamento da revista Catholica",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-catholica",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-chamadas-os-e-chamadas-de-revistas-lancamento-da-revista-ver-o-pensar",
-      "titulo": "Lançamento da revista Ver-O-Pensar",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-ver-o-pensar",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-chamadas-istas-lancamento-de-periodico-ensaios-filosoficos-n-33-20262",
-      "titulo": "Lançamento de periódico: Ensaios Filosóficos, nº 33, 2026.1",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-de-periodico-ensaios-filosoficos-n-33-20262",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-chamadas-dossie-a-filosofia-de-norberto-bobbio-ii-revista-quero-saber",
-      "titulo": "Lançamento do Dossiê 'A Filosofia de Norberto Bobbio II' - Revista Quero Saber",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-do-dossie-a-filosofia-de-norberto-bobbio-ii--revista-quero-saber",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-chamadas-madas-de-revistas-novo-numero-dos-cadernos-espinosanos-no-ar",
-      "titulo": "Novo número dos Cadernos Espinosanos no ar",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/novo-numero-dos-cadernos-espinosanos-no-ar",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-chamadas--revistas-prisma-revista-de-filosofia-lancamento-do-v-8-2026",
-      "titulo": "PRISMA - Revista de Filosofia, lançamento do v. 8, 2026",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/prisma--revista-de-filosofia-lancamento-do-v-8-2026",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-chamadas-stas-novo-numero-voluntas-revista-internacional-de-filosofia",
-      "titulo": "Novo número - Voluntas: Revista Internacional de Filosofia",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/novo-numero--voluntas-revista-internacional-de-filosofia",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-chamadas-e-rancire-30-anos-de-o-desentendimento-v2-n1-2026-unicampufc",
-      "titulo": "Lançamento da Revista: SIMBÓLICA - Revista de Filosofia da Cultura e Estudos Interdisciplinares - DOSSIÊ: Rancière - 30 anos de 'O desentendimento' - V.2, N.1 (2026) - (UNICAMP/UFC)",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-revista-simbolica--revista-de-filosofia-da-cultura-e-estudos-interdisciplinares--dossie-rancire--30-anos-de-o-desentendimento--v2-n1-2026--unicampufc",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-chamadas-filosofia-da-cultura-e-estudos-interdisciplinares-v2-n1-2026",
-      "titulo": "Lançamento de Dossiê: Rancière - 30 anos de 'O desentendimento' - Simbólica: Revista de Filosofia da Cultura e Estudos Interdisciplinares - V.2, N.1 (2026)",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-de-dossie-rancire--30-anos-de-o-desentendimento--simbolica-revista-de-filosofia-da-cultura-e-estudos-interdisciplinares--v2-n1-2026",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-chamadas-tas-lancamento-da-edicao-inaugural-da-neokrisis-v-1-n-1-2026",
-      "titulo": "Lançamento da edição inaugural da NeoKrísis v. 1, n. 1 (2026)",
-      "url": "https://anpof.org.br/agenda/lancamentos-e-chamadas-de-revistas/lancamento-da-edicao-inaugural-da-neokrisis-v-1-n-1-2026",
-      "motivo_saida": "tipo 'anuncio de numero' nao e vaga",
-      "visto_em": "2026-12-07"
     }
   ]
 }
