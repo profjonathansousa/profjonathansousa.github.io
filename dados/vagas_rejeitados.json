@@ -1,8 +1,43 @@
 {
   "_o_que_e": "O que o filtro barrou, com a razao. Serve para afinar criterios_vagas.json com evidencia em vez de palpite.",
   "_teto": 200,
-  "_barrados_nesta_rodada": 85,
+  "_barrados_nesta_rodada": 5,
   "itens": [
+    {
+      "id": "philjobs-33233",
+      "titulo": "Lecturer, Philosophy",
+      "url": "https://philjobs.org/job/show/33233",
+      "motivo_saida": "veto no cabeca: philosophy of science, artificial intelligence",
+      "visto_em": "2026-12-21"
+    },
+    {
+      "id": "philjobs-33241",
+      "titulo": "Assistant Professor - Tenure System",
+      "url": "https://philjobs.org/job/show/33241",
+      "motivo_saida": "veto no cabeca: philosophy of science, environmental philosophy",
+      "visto_em": "2026-12-21"
+    },
+    {
+      "id": "philjobs-33245",
+      "titulo": "Assistant Professor",
+      "url": "https://philjobs.org/job/show/33245",
+      "motivo_saida": "veto no cabeca: ancient philosophy",
+      "visto_em": "2026-12-21"
+    },
+    {
+      "id": "philjobs-33249",
+      "titulo": "Visiting Fellow",
+      "url": "https://philjobs.org/job/show/33249",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-21"
+    },
+    {
+      "id": "philjobs-33253",
+      "titulo": "Visiting Assistant Professor and Murray Bacik Chair in Catholic Studies",
+      "url": "https://philjobs.org/job/show/33253",
+      "motivo_saida": "veto no cabeca: philosophy of science",
+      "visto_em": "2026-12-21"
+    },
     {
       "id": "anpof-o-para-mestrado-academico-em-filosofia-com-ingresso-em-20272",
       "titulo": "UFT abre seleção para Mestrado Acadêmico em Filosofia com ingresso em 2027/2",
@@ -1365,41 +1400,6 @@
       "id": "anpof-gfilufes-abre-selecao-para-doutorado-em-filosofia-turma-2027",
       "titulo": "PPGFIL/UFES abre seleção para Doutorado em Filosofia - Turma 2027",
       "url": "https://anpof.org.br/agenda/concursos-e-selecoes/ppgfilufes-abre-selecao-para-doutorado-em-filosofia--turma-2027",
-      "motivo_saida": "tipo 'discente' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-ocesso-seletivo-mestrado-e-doutorado-em-filosofia-ppgfil-unb",
-      "titulo": "Processo Seletivo - Mestrado e Doutorado em Filosofia (PPGFIL-UnB)",
-      "url": "https://anpof.org.br/agenda/concursos-e-selecoes/processo-seletivo--mestrado-e-doutorado-em-filosofia-ppgfil-unb",
-      "motivo_saida": "tipo 'discente' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-da-concursos-e-selecoes-selecao-mestrado-academico-filosofia",
-      "titulo": "Seleção Mestrado Acadêmico Filosofia",
-      "url": "https://anpof.org.br/agenda/concursos-e-selecoes/selecao-mestrado-academico-filosofia",
-      "motivo_saida": "tipo 'discente' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-losofia-do-ppgf-ufam-edital-exclusivo-para-pessoas-indigenas",
-      "titulo": "Seleção do Mestrado em Filosofia do PPGF-UFAM - Edital exclusivo para pessoas indígenas",
-      "url": "https://anpof.org.br/agenda/concursos-e-selecoes/selecao-do-mestrado-em-filosofia-do-ppgf-ufam--edital-exclusivo-para-pessoas-indigenas",
-      "motivo_saida": "tipo 'discente' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-enda-concursos-e-selecoes-selecao-doutorado-em-filosofia-ufg",
-      "titulo": "Seleção Doutorado em Filosofia UFG",
-      "url": "https://anpof.org.br/agenda/concursos-e-selecoes/selecao-doutorado-em-filosofia-ufg",
-      "motivo_saida": "tipo 'discente' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-genda-concursos-e-selecoes-selecao-mestrado-em-filosofia-ufg",
-      "titulo": "Seleção Mestrado em Filosofia UFG",
-      "url": "https://anpof.org.br/agenda/concursos-e-selecoes/selecao-mestrado-em-filosofia-ufg",
       "motivo_saida": "tipo 'discente' nao e vaga",
       "visto_em": "2026-12-07"
     }

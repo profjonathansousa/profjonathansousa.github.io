@@ -1,19 +1,19 @@
 {
   "philjobs": {
     "semente": 31580,
-    "ultimo_id": 33229,
-    "ultima_sondagem": "2026-12-16T12:33:45.769688-03:00",
+    "ultimo_id": 33253,
+    "ultima_sondagem": "2026-12-21T05:05:02.582996-03:00",
     "atrasada": false
   },
   "philevents": {
     "semente": 146200,
-    "ultimo_id": 157633,
-    "ultima_sondagem": "2026-12-16T12:41:28.463148-03:00",
+    "ultimo_id": 157881,
+    "ultima_sondagem": "2026-12-21T05:11:30.050839-03:00",
     "atrasada": false,
     "lacunas": [
       [
         152078,
-        157086
+        156659
       ]
     ],
     "lidos_soltos": [
@@ -215,8 +215,8 @@
     "moldura_aprendida_em": "2026-12-16"
   },
   "_coletado_em": {
-    "vagas": "2026-12-16T12:32:53.677498-03:00",
-    "chamadas": "2026-12-16T12:37:04.956544-03:00"
+    "vagas": "2026-12-21T05:04:01.201195-03:00",
+    "chamadas": "2026-12-21T05:05:45.422731-03:00"
   },
   "anpof-chamadas": {
     "moldura": [
