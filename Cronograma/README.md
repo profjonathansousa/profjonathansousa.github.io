@@ -111,6 +111,20 @@ Duas regras duras:
   *em qual projeto*. Um painel com mais de um projeto ativo nunca tem estágio
   escolhido automaticamente (`trilhoSemEscolha`).
 
+**A semana de 2027 (27/12/2026).** Escrever na segunda e na terça; ler na
+quarta, na quinta e nas noites de sábado e domingo. Em semana apertada cai
+primeiro a leitura de quinta, depois a de quarta; segunda e terça ficam. Se a
+grade de aulas mudar os dias, a regra é: ler em dia de aula ou de preparo,
+escrever em dia livre. Dois campos novos da rotina servem a isso:
+
+- **`depois`** — o painel que assume quando não sobra o que ler no do `link`. A
+  leitura de quarta e quinta aponta para a lista do artigo e, quando ela acaba,
+  para o religious studies. Quem decide é `painelDaRotina(t)`, e o Hoje e o motor
+  de prioridades perguntam a ela, nunca ao `link` direto.
+- **`desde`** — o dia em que a rotina passa a contar. Antes dele ela aparece no
+  Hoje e se marca, mas a revisão de domingo não a cobra. As leituras contam a
+  partir de 08/01/2027.
+
 #### Rotinas não marcadas — fora da tela
 
 Havia aqui um `<details>` recolhido com as rotinas dos últimos sete dias que
@@ -370,6 +384,19 @@ subitem não concluído, pulando "não se aplica".
 
 **O Hoje nunca inventa o estágio de um projeto.** O texto exibido é o do
 subitem, verbatim. Nunca "trabalhar no artigo".
+
+**Na lista de leitura, o adiado não tranca a fila (27/12/2026).** Os painéis com
+`leitura: true` (as leituras da filosofia e as de religious studies) não são uma
+sequência de etapas: se o texto da vez não está à mão, lê-se o seguinte. O item
+adiado e o abandonado passam a vez, e o adiado a retoma quando chega a data de
+voltar. Se só resta o que foi adiado, ele aparece com o selo, e nunca um
+"concluído". Na esteira nada mudou: a etapa adiada segura as seguintes.
+
+**As leituras da filosofia são uma lista por artigo.** O bloco leva o id da peça
+na esteira (`a13`, a politeia), e o id da leitura é `<peça>-l<n>`, para não se
+confundir com o da etapa. Em 2027 só a lista da politeia fica aberta; as outras
+entram no `FILOSOFIA_DEFAULT` quando a peça abrir. A lista diz o que ler, e não o
+que falta obter.
 
 ### Conclusão automática
 
@@ -2269,6 +2296,40 @@ Testes: `teste_sync.js`, seção 80 (dois aparelhos). As travas que diziam "a
 estrutura não entrou" — a lista de domínios com aplicador, no `teste_sync.js`,
 no `teste_hoje.js` e na `prova_dupla_escrita.js`, e o "arquivar projeto não
 viaja" da seção 69 — passam a dizer que ela entrou, e por onde.
+
+#### A publicação diz a ordem e tira o mês, e a marca adiantada não se perde (2026-12-27)
+
+Três acertos no `mesclarEntrada()`, publicados **antes** de a esteira precisar
+deles, pela regra de sempre: o código novo primeiro nos dois aparelhos, a
+publicação depois.
+
+**`mes: ""` tira o mês.** Só tem mês a peça com data marcada; as outras valem
+pela ordem. O mês vazio passa pela mesma regra de três vias dos outros campos, e
+o campo ausente continua dizendo outra coisa: "esta publicação não fala do mês".
+
+**`ordem: {painel: [ids]}` diz a ordem das peças.** Com peça sem mês, o mês já
+não diz quem vem antes. As citadas vêm primeiro, na ordem dada; as que a
+publicação não cita (os itens feitos à mão, por exemplo) ficam depois, como
+estavam. O painel que não declara ordem segue na regra do mês. Na tela, a peça
+sem mês é a que vem "a seguir".
+
+**A marca que chega antes da etapa é repassada.** Marcar num aparelho uma etapa
+que o outro ainda não tem deixava a marca no cache para sempre: o relógio a dava
+por lida, e nenhuma busca a trazia de volta. O `reaplicarDoCache()` repassa a
+estrutura e depois o andamento, em dois momentos: quando o `mesclarEntrada` cria
+peça ou etapa, e na primeira abertura de cada versão do código
+(`cron:cache-reaplicado`), que é quando nasce um painel da semente. Ele não
+escreve online e não desfaz decisão mais nova: toda marca sua entra no cache na
+hora, e a linha mais velha que a marca do aparelho é recusada pelo `mesclarItem`.
+
+**Painel desconhecido é painel vazio.** O `getProjs()` de um painel que o código
+não conhece devolve lista vazia. Sem isso, a linha do registro de um painel novo,
+vinda do aparelho já atualizado, parava o desenho do Hoje no que ainda não estava.
+O código anterior a esta versão tem esse defeito: abra os dois aparelhos antes de
+marcar no painel novo.
+
+Testes: `teste_sync.js`, seções 81 e 82; `teste_hoje.js`, seções 48 (a semana, a
+lista que passa a vez) e 49 (o `desde`, a grade fixa, o painel desconhecido).
 
 ### 9G-0 B2 — O `cron:arquivo` aposentado
 

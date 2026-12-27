@@ -292,7 +292,7 @@ const LINHAS_DIA = [
   L('prioridade', '2026-W41/p2', { tipo: 'livre', t: 'Feita ontem', feito_em: '2026-10-07' }),
   L('prioridade', '2026-W41/p3', { tipo: 'livre', t: 'Apagada', feito_em: '' }, { del: true }),
   L('prioridade', '2026-W41/p4', { tipo: 'trilho', painel: 'pipeline', projId: 'a01', t: 'Lutero e Spinoza', feito_em: '' }),
-  L('rotina', '2026-10-08/qui-rec', { feito: true }),
+  L('rotina', '2026-10-08/qui-leit', { feito: true }),
   L('rotina', '2026-10-07/qua-aula', { feito: true })
 ];
 const appQui = D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
@@ -306,7 +306,7 @@ ok(nomesPr.indexOf('Apagada') < 0, '    e a lápide vale', nomesPr);
 const trilho = rQui.prioridades.find((p) => p.nome === 'Lutero e Spinoza');
 ok(trilho && trilho.aberta && trilho.etapa === appQui.estagioDoTrilho('pipeline', 'a01').subT,
    '    a de trilho traz o ESTÁGIO REAL, lido do trilho', trilho);
-const rotQui = rQui.rotinas.find((x) => x.id === 'qui-rec');
+const rotQui = rQui.rotinas.find((x) => x.id === 'qui-leit');
 ok(rotQui && rotQui.feita, '    a rotina marcada em outro aparelho vem marcada', rQui.rotinas);
 ok(rQui.rotinas.some((x) => /^TOEFL · Writing/.test(x.titulo)),
    '    e a rotina de processo vira a ação do dia (quinta: Writing)', rQui.rotinas.map((x) => x.titulo));
@@ -327,7 +327,7 @@ const avManha = D.montarAvisoDoDia('manha', rQui, null);
 ok(avManha.titulo === 'Quinta · ' + rQui.eixo, '(dia) manhã: o título é o dia e o eixo', avManha.titulo);
 ok(/Pagar a conta/.test(avManha.corpo) && /Lutero e Spinoza → /.test(avManha.corpo),
    '    com as prioridades abertas', avManha.corpo);
-ok(!/Livre a partir das 16h/.test(avManha.corpo), '    sem a rotina já marcada', avManha.corpo);
+ok(!/Leitura, 2 h/.test(avManha.corpo), '    sem a rotina já marcada', avManha.corpo);
 ok(avManha.tag === 'dia' && avManha.ttl === 2 * 3600 && avManha.urgencia === 'high',
    '    tag única do dia, TTL curto e urgência alta', [avManha.tag, avManha.ttl, avManha.urgencia]);
 ok(JSON.stringify(avManha.ids) === '["dia:2026-10-08:manha"]', '    identidade dia:<data>:<momento>', avManha.ids);

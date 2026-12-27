@@ -18,6 +18,7 @@ function atrasadas(){
     if(!D) continue;
     var ck = LS("cron:checks:"+dia, {}) || {};
     D.tasks.forEach(function(t){
+      if(t.desde && dia < t.desde) return;   /* ainda nao conta: ver DIAS */
       if(ck[t.id]) return;
       if(disp[dia+"|"+t.id]) return;
       out.push({dia:dia, id:t.id, t:t.t, nome:D.nome});
@@ -491,8 +492,19 @@ function dadosDoEvento(ev, apagado){
   if(!ev.priv) d.t = ev.t || "";
   return d;
 }
+/* NUMA LISTA DE LEITURA, O ADIADO NAO TRANCA A FILA (27/12/2026). No artigo as
+   etapas sao uma sequencia: a adiada segura as seguintes, e e isso que a tela tem
+   de dizer. Na leitura nao: se o texto da vez nao esta a mao, le-se o seguinte.
+   Quando a data de voltar chega, ele retoma o lugar. Data em outro formato nao e
+   data: o texto continua adiado. */
+function ehLeitura(pid){ var P = painelDef(pid); return !!(P && P.leitura); }
+function paradoPorDecisao(x){
+  if(x.vida === "abandonado") return true;
+  if(x.vida !== "adiado") return false;
+  return !(/^\d{4}-\d{2}-\d{2}$/.test(x.voltar_em || "") && x.voltar_em <= ymd(now));
+}
 function estagioDoTrilho(pid, projId){
-  var projs = vivos(getProjs(pid));
+  var projs = vivos(getProjs(pid)), leitura = ehLeitura(pid), parado = null;
   for(var i=0;i<projs.length;i++){
     var pr = projs[i];
     if(projId){ if(pr.id !== projId) continue; }
@@ -501,15 +513,20 @@ function estagioDoTrilho(pid, projId){
       var x = normSub(pr.subs[j]);
       if(x.vida === "inaplicavel" || estaArquivado(x)) continue;
       if(x.st === 2) continue;
-      return {pid:pid, projId:pr.id, projT:pr.t, subId:x.id, subT:x.t, st:x.st,
-              vida:x.vida, motivo:x.motivo, prova:x.prova||"", em:x.em||""};
+      var et = {pid:pid, projId:pr.id, projT:pr.t, subId:x.id, subT:x.t, st:x.st,
+                vida:x.vida, motivo:x.motivo, prova:x.prova||"", em:x.em||""};
+      if(leitura && paradoPorDecisao(x)){ parado = parado || et; continue; }
+      return et;
     }
+    /* So restou o que voce parou: ele aparece, com o selo, em vez de "concluido".
+       Sem projeto pedido, uma lista parada nao esconde a seguinte. */
+    if(parado){ if(projId) return parado; continue; }
     /* Pedido por projeto e o projeto acabou: dizer "concluido" e diferente de
        devolver nada. Prioridade apontada para um artigo pronto merece dizer
        que ele esta pronto, e nao sumir da tela sem explicacao. */
     if(projId) return {pid:pid, projId:pr.id, projT:pr.t, concluido:true};
   }
-  return null;
+  return parado;                       /* null quando nao ha nada, nem parado */
 }
 function proximaDoTrilho(pid){ return estagioDoTrilho(pid, null); }
 
@@ -525,6 +542,22 @@ function projetosAtivos(pid){
 function trilhoSemEscolha(pid){
   var ativos = projetosAtivos(pid);
   return ativos.length === 1 ? estagioDoTrilho(pid, ativos[0].id) : null;
+}
+/* DE QUE PAINEL A ROTINA FALA HOJE (27/12/2026). Quase sempre, do `link` ou do
+   `painel` dela. A rotina de leitura tem dois: a lista do artigo e, quando nao
+   sobra o que ler nela, a do `depois`. A lista toda lida e a que so tem texto
+   adiado passam a vez do mesmo jeito; quando o texto volta, a vez volta. */
+function temOQueLer(pid){
+  return projetosAtivos(pid).some(function(pr){
+    return vivos(pr.subs).some(function(s){
+      var x = normSub(s);
+      return x.st !== 2 && x.vida !== "inaplicavel" && !paradoPorDecisao(x);
+    });
+  });
+}
+function painelDaRotina(t){
+  if(t.link && t.depois && !temOQueLer(t.link)) return t.depois;
+  return t.link || t.painel || "";
 }
 
 /* ==================== PRIORIDADES — Fase 2 ====================
@@ -604,7 +637,8 @@ function candidatoDoMotor(P, pr){
     if(x.st === 2) return;
     if(x.vida === "inaplicavel" || x.vida === "abandonado" || estaArquivado(x)) return;
     if(x.vida === "adiado"){
-      if(x.voltar_em && x.voltar_em > adiadoAte) adiadoAte = x.voltar_em;
+      /* Na lista de leitura, um texto adiado nao cala os outros (27/12/2026). */
+      if(!P.leitura && x.voltar_em && x.voltar_em > adiadoAte) adiadoAte = x.voltar_em;
       return;
     }
     temAtivo = true;
@@ -712,8 +746,8 @@ function motorDePrioridades(manuais){
   var naRotina = {};
   ((DIAS[todayIdx] || {}).tasks || []).forEach(function(t){
     if(!t.link) return;
-    var e = trilhoSemEscolha(t.link);
-    if(e && e.projId) naRotina[t.link + "/" + e.projId] = true;
+    var alvo = painelDaRotina(t), e = trilhoSemEscolha(alvo);
+    if(e && e.projId) naRotina[alvo + "/" + e.projId] = true;
   });
 
   var vistos = {}, saida = [];

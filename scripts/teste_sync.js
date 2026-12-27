@@ -4164,6 +4164,124 @@ console.log("\n=== 80. A estrutura que voce decide atravessa aparelhos (19/11/20
   ok(D.publicarEstruturaAntiga().correu === false, "   uma vez so por aparelho");
 }
 
+console.log("\n=== 81. A publicacao tira o mes e diz a ordem (27/12/2026) ===");
+{
+  /* SO TEM MES A PECA COM DATA MARCADA. `mes: ""` e um valor da publicacao e
+     passa pela mesma terceira via; o campo ausente continua sem dizer nada. */
+  const srv = criarServidor();
+  const peca = (X, id) => (X.getProjs("pipeline") || []).find(p => p.id === id) || {};
+  const ordemDe = (X, pid) => X.getProjs(pid || "pipeline").map(p => p.id).join(" ");
+  const base = (mes) => ({storage: {"cron:estrutura-base": JSON.stringify({
+    "pipeline/a05": {tipo: "projeto", valor: {mes: mes}, gerado_em: "2026-11-19T12:29:26Z"}})}});
+  const comMes = (X, mes) => { const ps = X.getProjs("pipeline"); ps.find(p => p.id === "a05").mes = mes; X.setProjs("pipeline", ps); };
+  const publicar = (X, quando, resto) => { X.save("cron:entrada", Object.assign({_gerado_em: quando}, resto)); X.mesclarEntrada(); };
+  const soA05 = (mes) => ({paineis: {pipeline: [Object.assign({id: "a05"}, mes === undefined ? {} : {mes: mes})]}});
+
+  const A = criarAparelho("mac", srv, base("2027-11")); comMes(A, "2027-11");
+  publicar(A, "2026-12-28T10:00:00Z", soA05(undefined));
+  ok(peca(A, "a05").mes === "2027-11", "1. entrada que nao fala do mes nao mexe nele", peca(A, "a05").mes);
+  publicar(A, "2026-12-28T10:00:01Z", soA05(""));
+  ok(peca(A, "a05").mes === "", "   entrada com o mes vazio tira o mes", peca(A, "a05").mes);
+  const B = criarAparelho("celular", srv, base("2027-11")); comMes(B, "2028-02");
+  const antes = (B.LS("cron:estrutura-conflitos", []) || []).length;
+  publicar(B, "2026-12-28T10:00:02Z", soA05(""));
+  const conf = B.LS("cron:estrutura-conflitos", []) || [];
+  ok(peca(B, "a05").mes === "" && conf.length === antes + 1 && conf[conf.length - 1].seu === "2028-02",
+     "   se os dois mexeram, vence a publicacao e o conflito fica registrado", conf.slice(antes));
+  const C = criarAparelho("terceiro", srv, base("")); comMes(C, "2028-02");
+  publicar(C, "2026-12-28T10:00:03Z", soA05(""));
+  ok(peca(C, "a05").mes === "2028-02", "   e o mes que so voce pos fica", peca(C, "a05").mes);
+
+  /* A ORDEM. Com peca sem mes, o mes ja nao diz quem vem antes. */
+  const D = criarAparelho("ordem", srv);
+  const psD = D.getProjs("pipeline"); psD.push({id: "p777", t: "Item feito a mao", origem: "manual", subs: []});
+  D.setProjs("pipeline", psD);
+  const idsAntes = D.getProjs("pipeline").map(p => p.id), nLeit = ordemDe(D, "leituras");
+  const citadas = ["a03", "a13", "a99", "a01"];
+  publicar(D, "2026-12-28T11:00:00Z", {ordem: {pipeline: citadas}, paineis: {pipeline: [
+    {id: "a13", mes: ""}, {id: "a99", t: "Peça nova, sem mês", mes: "", subs: [{id: "a99-1", t: "Brainstorm"}]}]}});
+  const esperada = citadas.concat(idsAntes.filter(id => citadas.indexOf(id) < 0)).join(" ");
+  ok(ordemDe(D) === esperada, "2. a ordem declarada manda; as nao citadas vem depois, como estavam", [ordemDe(D), esperada]);
+  ok(peca(D, "a99").mes === "" && D.getProjs("pipeline").slice(-1)[0].id === "p777",
+     "   a peca nova nasce sem mes, no lugar dela, e o item feito a mao continua na lista");
+  ok(ordemDe(D, "leituras") === nLeit, "   e painel que nao declara ordem fica como estava");
+  const gravado = D.localStorage.getItem("cron:pipeline");
+  publicar(D, "2026-12-28T11:00:01Z", {ordem: {pipeline: citadas}, paineis: {pipeline: [{id: "a13", mes: ""}]}});
+  ok(D.localStorage.getItem("cron:pipeline") === gravado, "   repetir a mesma publicacao nao muda nada");
+  publicar(D, "2026-12-28T11:00:02Z", {ordem: {pipeline: ["a01", "a03"]}, paineis: {pipeline: [{id: "a13"}]}});
+  ok(ordemDe(D).indexOf("a01 a03 a13 a99 ") === 0, "   e trocar so a ordem basta para reordenar", ordemDe(D));
+
+  /* Sem ordem declarada, a regra do mes continua inteira (secao 75). */
+  const E = criarAparelho("sem-ordem", srv);
+  const mesesE = ["2027-03", "2027-01", "2027-02"];
+  E.setProjs("pipeline", mesesE.map((m, i) => ({id: "x" + i, t: "Peca " + i, mes: "2031-0" + (i + 1), subs: []})));
+  publicar(E, "2026-12-28T12:00:00Z", {paineis: {pipeline: mesesE.map((m, i) => ({id: "x" + i, mes: m}))}});
+  ok(ordemDe(E) === "x1 x2 x0", "3. sem ordem declarada, vale a do mes, como antes", ordemDe(E));
+}
+
+console.log("\n=== 82. A marca que chegou antes da etapa nao se perde (27/12/2026) ===");
+{
+  /* O DEFEITO: a marca numa etapa que este aparelho ainda nao tem fica no cache,
+     o relogio a da por lida, e delta nenhum a traz de volta. Dois casos: a etapa
+     que vem pela publicacao, e o painel que nasce da semente com o codigo novo. */
+  const srv = criarServidor();
+  const sub = (X, pid, projId, subId) =>
+    (((X.getProjs(pid) || []).find(p => p.id === projId) || {}).subs || []).find(x => x.id === subId) || {};
+  const nova = {_gerado_em: "2026-12-28T10:00:00Z", paineis: {pipeline: [
+    {id: "a98", t: "Peça da publicação nova", mes: "", subs: [{id: "a98-1", t: "Brainstorm"}, {id: "a98-2", t: "Corpus"}]}]}};
+
+  const A = criarAparelho("mac", srv).__conectar();
+  A.save("cron:entrada", nova); A.mesclarEntrada();
+  const B = criarAparelho("celular", srv).__conectar();
+  A.marcarSub("pipeline", "a98", "a98-1", 2);
+  await A.SYNC.drenarFila(); await B.SYNC.carregarEstado();
+  ok(!sub(B, "pipeline", "a98", "a98-1").id, "1. a marca chega ao aparelho que ainda nao tem a peca");
+  B.save("cron:entrada", nova); B.mesclarEntrada();
+  ok(sub(B, "pipeline", "a98", "a98-1").st === 2 && sub(B, "pipeline", "a98", "a98-2").st === 0,
+     "   e entra sozinha quando a publicacao cria a peca", sub(B, "pipeline", "a98", "a98-1"));
+
+  /* O PAINEL NOVO. O outro aparelho recebeu a marca com o codigo velho: o cache a
+     tem, e o painel so existe na primeira abertura do codigo novo. */
+  const linha = (st, em) => ({valor: {st: st, vida: "ativo", motivo: "", voltar_em: "", vidaDesde: ""}, del: false, em: em, aparelho: "mac"});
+  const k = "item␟filosofia/a13/a13-l1";
+  const versaoVelha = JSON.stringify("2026-12-07-textos-neutros");
+  const C = criarAparelho("celular", srv, {storage: {
+    "cron:sync-cache": JSON.stringify({[k]: linha(2, "2026-12-28T09:00:00.000Z")}),
+    "cron:cache-reaplicado": versaoVelha}});
+  ok(sub(C, "filosofia", "a13", "a13-l1").st === 2, "2. a leitura marcada no Mac aparece na primeira abertura",
+     sub(C, "filosofia", "a13", "a13-l1"));
+  ok((C.LS("cron:sync-fila", []) || []).length === 0, "   sem devolver nada ao servidor: receber nao e tocar");
+  const versao = (FONTE.match(/const APP_VERSION = "([^"]+)"/) || [])[1];
+  ok(!!versao && C.LS("cron:cache-reaplicado", "") === versao, "   uma vez por versao do codigo",
+     [versao, C.LS("cron:cache-reaplicado", "")]);
+
+  /* O QUE O REPASSE NAO PODE FAZER: desfazer decisao mais nova. */
+  C.marcarSub("filosofia", "a13", "a13-l1", 0);
+  const fila = (C.LS("cron:sync-fila", []) || []).length;
+  C.reaplicarDoCache();
+  ok(sub(C, "filosofia", "a13", "a13-l1").st === 0 && (C.LS("cron:sync-fila", []) || []).length === fila,
+     "3. marca feita sem rede, ainda na fila, nao e desfeita pelo repasse", sub(C, "filosofia", "a13", "a13-l1"));
+  const ps = C.getProjs("filosofia"); ps[0].subs[1].st = 2; ps[0].subs[1].em = "2027-01-10T09:00:00.000Z"; C.setProjs("filosofia", ps);
+  const cache = C.LS("cron:sync-cache", {});
+  cache["item␟filosofia/a13/a13-l2"] = linha(0, "2027-01-02T09:00:00.000Z");
+  cache["item␟filosofia/a13/nao-existe"] = linha(2, "2027-01-02T09:00:00.000Z");
+  cache["item␟linha/torta"] = {valor: null};
+  C.save("cron:sync-cache", cache);
+  C.reaplicarDoCache();
+  ok(sub(C, "filosofia", "a13", "a13-l2").st === 2, "   nem a linha mais velha que a marca do aparelho");
+  ok(C.getProjs("filosofia")[0].subs.length === 7, "   e linha de etapa desconhecida nao cria etapa");
+
+  /* O item FEITO A MAO noutro aparelho entra com o andamento, na mesma passada:
+     primeiro a estrutura, depois a marca. */
+  const D = criarAparelho("terceiro", srv, {storage: {"cron:sync-cache": JSON.stringify({
+    "item␟filosofia/p555/s1": linha(1, "2026-12-28T09:00:02.000Z"),
+    "estrutura_sub␟filosofia/p555/s1": {valor: {t: "Ler a introdução", origem: "manual"}, del: false, em: "2026-12-28T09:00:01.000Z", aparelho: "mac"},
+    "estrutura_proj␟filosofia/p555": {valor: {t: "Lista feita à mão", origem: "manual"}, del: false, em: "2026-12-28T09:00:00.000Z", aparelho: "mac"}
+  })}});
+  ok(sub(D, "filosofia", "p555", "s1").st === 1, "4. a lista feita a mao entra com a leitura e o andamento dela",
+     D.getProjs("filosofia").map(p => p.id));
+}
+
 console.log("\n==============================================================");
 console.log(falhas.length ? "FALHAS: " + falhas.length : "TUDO PASSA");
 falhas.forEach(f => console.log("  - " + f));

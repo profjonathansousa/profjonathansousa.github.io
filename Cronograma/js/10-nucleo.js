@@ -212,6 +212,12 @@ function mesclarEntrada(){
          reordenacao logo abaixo, que e o que poe a peca no lugar novo. */
       if(novo.mes && novo.mes!==alvo.mes && /^\d{4}-\d{2}$/.test(String(novo.mes)) &&
          entradaPodeEscrever(kProj, "mes", alvo.mes, novo.mes, bProj)){ alvo.mes=novo.mes; mudou=true; }
+      /* E O MES TAMBEM SAI (27/12/2026). So tem mes a peca com data marcada; as
+         outras valem pela ordem. `mes: ""` diz "esta peca nao tem mes" e passa
+         pela mesma terceira via. O campo AUSENTE continua dizendo outra coisa:
+         "esta publicacao nao fala do mes". */
+      if(novo.mes==="" && alvo.mes &&
+         entradaPodeEscrever(kProj, "mes", alvo.mes, "", bProj)){ alvo.mes=""; mudou=true; }
       var subsPorId={}; (alvo.subs||[]).forEach(function(s){ subsPorId[s.id]=s; });
       (novo.subs||[]).forEach(function(ns, k){
         if(!ns || !ns.id) return;
@@ -297,12 +303,25 @@ function mesclarEntrada(){
         }
       }
     });
+    /* A ORDEM DAS PECAS VEM DA PUBLICACAO (27/12/2026). Com peca sem mes na lista,
+       o mes ja nao diz quem vem antes. A entrada declara `ordem: {painel: [ids]}`:
+       as citadas primeiro, na ordem dada; as que ela nao cita (as feitas a mao, por
+       exemplo) depois, como estavam. E POR PAINEL: o que nao declara ordem fica na
+       regra de sempre, a do mes, logo abaixo. */
+    var declarada = (ent.ordem && Array.isArray(ent.ordem[pid])) ? ent.ordem[pid] : [];
+    if(declarada.length){
+      var lugar = {}; declarada.forEach(function(id, i){ if(!(id in lugar)) lugar[id] = i; });
+      var citadas = atuais.filter(function(p){ return p.id in lugar; });
+      citadas.sort(function(a, b){ return lugar[a.id] - lugar[b.id]; });
+      var emOrdem = citadas.concat(atuais.filter(function(p){ return !(p.id in lugar); }));
+      if(emOrdem.some(function(p, i){ return p !== atuais[i]; })){ atuais = emOrdem; mudou = true; }
+    }
     if(mudou){
       /* Peca nova entra pela ponta certa. Sem isto, um artigo de agosto
          acrescentado hoje apareceria depois de julho de 2027, porque a mesclagem
          empurra para o fim da lista. So reordena quando TODO projeto do painel
          tem mes — a esteira tem; os outros paineis nao, e ficam como estavam. */
-      if(atuais.every(function(x){ return typeof x.mes === "string" && x.mes; })){
+      if(!declarada.length && atuais.every(function(x){ return typeof x.mes === "string" && x.mes; })){
         atuais.sort(function(a,b){ return a.mes===b.mes ? (a.id<b.id?-1:1) : (a.mes<b.mes?-1:1); });
       }
       setProjs(pid, atuais); aplicou = true;
@@ -311,8 +330,8 @@ function mesclarEntrada(){
   /* Guarda a marca do PROPRIO arquivo, nao a hora da mesclagem: e assim que a
      proxima carga sabe que ja aplicou esta versao e nao precisa remesclar. */
   save("cron:entrada-aplicada", ent._gerado_em || new Date().toISOString());
-  /* Peca ou etapa nova: a decisao que chegou antes dela sai do cache agora. */
-  if(criou) reaplicarEstruturaDoCache();
+  /* Peca ou etapa nova: o que chegou antes dela sai do cache agora. */
+  if(criou) reaplicarDoCache();
   return aplicou;
 }
 /* ---- Arquivo: remover deixa de destruir, e deixa de mudar de lugar ----
@@ -471,7 +490,12 @@ function getEventos(){return LS("cron:eventos", JSON.parse(JSON.stringify(EVENTO
 function setEventos(e){save("cron:eventos",e);}
 /* ---- Painéis de projetos: estado persistente, sem data ---- */
 function painelDef(pid){ for(var i=0;i<PAINEIS.length;i++){ if(PAINEIS[i].id===pid) return PAINEIS[i]; } return null; }
-function getProjs(pid){ var P=painelDef(pid); var v=LS(P.key, JSON.parse(JSON.stringify(P.seed))); if(v&&v.forEach) v.forEach(normProj); return v; }
+/* PAINEL QUE ESTE CODIGO NAO CONHECE E UM PAINEL VAZIO (27/12/2026). O outro
+   aparelho pode ja ter uma versao mais nova, com um painel a mais: a linha do
+   registro, ou a prioridade, que aponta para ele chega aqui antes do codigo. Sem
+   esta guarda, um desenho do Hoje parava no meio por causa dela. */
+function getProjs(pid){ var P=painelDef(pid); if(!P) return [];
+  var v=LS(P.key, JSON.parse(JSON.stringify(P.seed))); if(v&&v.forEach) v.forEach(normProj); return v; }
 function setProjs(pid,v){ save(painelDef(pid).key, v); }
 function getTec(){return getProjs("tecnico");}
 function setTec(p){setProjs("tecnico",p);}
@@ -674,21 +698,34 @@ function aplicarEstruturaSubOnline(linha){
 /* AS LINHAS QUE CHEGARAM ANTES DA PECA. Uma decisao sobre uma peca que este
    aparelho ainda nao tinha (a publicacao nova chegou depois) fica so no cache.
    Depois que o mesclarEntrada cria pecas ou etapas, elas sao reaplicadas — os
-   aplicadores sao idempotentes, e a guarda do nome continua valendo. */
-function reaplicarEstruturaDoCache(){
-  try{
-    if(typeof syncCache !== "function") return 0;
-    var cache = syncCache(), n = 0;
+   aplicadores sao idempotentes, e a guarda do nome continua valendo.
+
+   O ANDAMENTO TAMBEM (27/12/2026). Ate aqui so a estrutura era repassada. A marca
+   feita no outro aparelho numa etapa que este ainda nao tinha ficava no cache para
+   sempre: o relogio a dava por lida, e delta nenhum a trazia de volta. O mesmo
+   acontece com o PAINEL que nasce da semente — quem atualiza por ultimo recebeu a
+   marca com o codigo velho, que nao conhecia o painel. Dai os dois gatilhos: a
+   peca ou etapa que o mesclarEntrada cria, e a primeira abertura de cada versao
+   (40-app.js).
+
+   A estrutura vai primeiro, porque a marca precisa encontrar a etapa. */
+function reaplicarDoCache(){
+  if(typeof syncCache !== "function") return 0;
+  var cache = {}, n = 0;
+  try{ cache = syncCache() || {}; }catch(e){ return 0; }
+  [["estrutura_proj", aplicarEstruturaProjOnline],
+   ["estrutura_sub",  aplicarEstruturaSubOnline],
+   ["item",           aplicarItemOnline]].forEach(function(par){
     Object.keys(cache).forEach(function(kk){
-      var sep = kk.indexOf("␟"); if(sep < 0) return;
-      var dom = kk.slice(0, sep), chave = kk.slice(sep + 1), c = cache[kk];
-      var linha = {chave: chave, valor: c.valor, del: c.del, em: c.em};
-      var r = dom === "estrutura_proj" ? aplicarEstruturaProjOnline(linha)
-            : dom === "estrutura_sub"  ? aplicarEstruturaSubOnline(linha) : [];
-      if(r && r.length) n++;
+      var sep = kk.indexOf("␟"), c = cache[kk];
+      if(sep < 0 || !c || kk.slice(0, sep) !== par[0]) return;
+      try{
+        var r = par[1]({chave: kk.slice(sep + 1), valor: c.valor, del: c.del, em: c.em});
+        if(r && r.length) n++;
+      }catch(e){}                       /* uma linha ruim nao leva as outras */
     });
-    return n;
-  }catch(e){ return 0; }
+  });
+  return n;
 }
 
 /* ============ O MERGE DE UMA PRIORIDADE — UMA IMPLEMENTACAO SO ============

@@ -598,7 +598,7 @@ function renderHoje(){
   /* O aviso da esteira NAO vem aqui: o bloco de metas, que e desenhado dentro
      desta mesma aba, ja o traz. Duas vezes na mesma tela e uma vez a mais. */
   /* NO DOMINGO A REVISAO E A TELA. Ela vem antes de tudo porque o domingo nao
-     tem trilho, nao tem TOEFL e tem duas rotinas — e porque o que importa no
+     tem trilho, nao tem TOEFL e tem tres rotinas — e porque o que importa no
      domingo e olhar para tras, nao executar. Nao ha caixa para marcar: a
      revisao acontece por existir. */
   if(todayIdx === 0) html+=renderRevisao();
@@ -629,13 +629,13 @@ function renderHoje(){
     /* `painel` NAVEGA E NAO ESCOLHE. E o que sobrou das rotinas academicas
        depois da Fase 2: o botao continua levando ao trilho, mas quem diz em
        qual artigo trabalhar e a prioridade, la em cima. */
-    const alvoPainel = t.link || t.painel;
+    const alvoPainel = painelDaRotina(t);
     if(alvoPainel){
       const P=painelDef(alvoPainel);
       /* `link` ainda desenha o estagio, mas so onde nao ha escolha a fazer.
          Com dois projetos ativos o trilhoSemEscolha devolve null e a rotina
          fica sendo rotina. */
-      const prox = t.link ? trilhoSemEscolha(t.link) : null;
+      const prox = t.link ? trilhoSemEscolha(alvoPainel) : null;
       if(t.link==="pipeline" && pc){
         extra+=`<div class="task-live">${pc.proxima?"a seguir \u00b7 ":""}${escapeHtml(pc.curto)}</div>`;
       }
@@ -1667,7 +1667,8 @@ function renderTrilhos(){
         '<p class="plate-date">Ler e fichar nas semanas III e IV do m\u00eas anterior. Redigir nas semanas I e II.</p>';
   var pc=pecaDoMes();
   h+=avisoDaEsteira();
-  if(pc) h+='<div class="anchor"><span class="t">'+(pc.proxima?"a seguir":mesCurto(pc.mes))+'</span>'+
+  /* Peca sem mes nao tem calendario a dizer: ela e a proxima da fila. */
+  if(pc) h+='<div class="anchor"><span class="t">'+((pc.proxima||!pc.mes)?"a seguir":mesCurto(pc.mes))+'</span>'+
             '<span class="n">'+escapeHtml(pc.curto)+'<br><span style="color:#B9C0CE;font-size:12px;">'+escapeHtml(pc.etapa)+'</span></span></div>';
   h+='<div class="trilho-nota"><b>Como usar.</b> Toque no ponto para girar a etapa entre a fazer, em andamento e conclu\u00edda. '+
      'Mantenha no m\u00e1ximo duas pe\u00e7as em andamento ao mesmo tempo.</div>';
@@ -1777,7 +1778,12 @@ function renderSemana(){
   ORDEM_SEMANA.forEach(idx=>{
     const d=DIAS[idx], isToday=idx===todayIdx?1:0, linhas=[];
     d.anchors.forEach(a=>linhas.push(`<b>${a.t}</b> — ${a.n}`));
-    d.tasks.forEach(t=>linhas.push(t.t));
+    /* A rotina de processo nao tem texto proprio: quem diz e o processo, como no
+       Hoje. Sem isto a linha do TOEFL saia "undefined". */
+    d.tasks.forEach(t=>{
+      const ac=t.processo?acaoDoDiaDoProcesso(t.processo, idx):null, texto=t.processo?(ac&&ac.t):t.t;
+      if(texto) linhas.push(texto);
+    });
     html+=`<details class="wday" data-today="${isToday}" ${isToday?"open":""}>
       <summary><span class="w-day">${d.nome}${isToday?" · hoje":""}</span><span class="w-eixo">${d.eixo}</span></summary>
       <div class="w-body">${linhas.map(l=>`<div>${l}</div>`).join("")}</div></details>`;

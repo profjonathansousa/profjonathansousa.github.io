@@ -150,9 +150,9 @@ ok(idsSegunda.indexOf("seg-plan") < 0, "'Planejar a semana' nao existe mais", id
 const comLink = [];
 Object.keys(A.DIAS).forEach(k => (A.DIAS[k].tasks || []).forEach(t => { if (t.link) comLink.push(t.id); }));
 ok(comLink.indexOf("seg-acad") < 0 && comLink.indexOf("ter-art") < 0 &&
-   comLink.indexOf("sex-esc") < 0 && comLink.indexOf("sab-consol") < 0,
+   comLink.indexOf("sab-consol") < 0,
    "nenhuma rotina academica escolhe um artigo sozinha", comLink);
-ok(A.DIAS[1].tasks.find(t => t.id === "seg-acad").painel === "leituras",
+ok(A.DIAS[1].tasks.find(t => t.id === "seg-acad").painel === "pipeline",
    "mas o botao para o trilho continua la (painel)");
 /* O pipeline tem 12 artigos ativos: com escolha a fazer, a rotina nao escolhe. */
 ok(A.trilhoSemEscolha("pipeline") === null,
@@ -1049,7 +1049,8 @@ console.log("\n=== 33. O domingo, e o resto continua de pe ===");
 const RD = criarAparelho("rev10");
 ok(RD.DIAS[0].tasks.every(t => t.id !== "dom-revisao" && t.id !== "dom-planejar"),
    "nao existe tarefa de revisao no domingo", RD.DIAS[0].tasks.map(t => t.id));
-ok(RD.DIAS[0].tasks.length === 2, "o domingo continua com as duas rotinas de sempre");
+ok(RD.DIAS[0].tasks.map(t => t.id).join(" ") === "dom-igreja dom-desc dom-leit",
+   "o domingo tem as duas rotinas de sempre, e a leitura da noite", RD.DIAS[0].tasks.map(t => t.id));
 const domDesc = RD.DIAS[0].tasks.find(t => t.id === "dom-desc");
 ok(!/s\u00f3 se houver energia/.test(domDesc.n),
    "e a nota nao trata mais a revisao como tarefa", domDesc.n);
@@ -2033,6 +2034,167 @@ console.log("\n=== As enviadas que ja sairam da coleta (15/10/2026) ===");
   ok(/3 enviadas não aparecem aqui: o histórico não carregou/.test(W.document.getElementById("view-vagas").innerHTML),
      "   sem rede, a tela diz que faltou o historico");
   W.VG_FILTRO = "abertas";
+}
+
+/* ============================================================= */
+/* UM APARELHO NOUTRO DIA. O relogio do arquivo e fixo, e a semana nova tem data
+   de nascimento: para medir domingo e virada de ano sem rodar o arquivo de novo,
+   o contexto nasce com o relogio daquele dia e fica nele. */
+function criarNoDia(dia, nome, opcoes) {
+  const deSempre = global.Date;
+  const base = new DataReal(dia + "T12:00:00").getTime();
+  const agora = () => base + (DataReal.now() - INICIO_REAL);
+  global.Date = class extends DataReal {
+    constructor(...a) { if (a.length === 0) super(agora()); else super(...a); }
+    static now() { return agora(); }
+  };
+  try { return criarAparelho(nome, opcoes); } finally { global.Date = deSempre; }
+}
+
+console.log("\n=== 48. A semana de 2027 e as leituras (27/12/2026) ===");
+{
+  const W = criarAparelho("semana27");
+  const rot = (D, dia, id) => (D.DIAS[dia].tasks || []).find(t => t.id === id);
+  const todas = [].concat(...Object.keys(W.DIAS).map(k => W.DIAS[k].tasks.map(t => t.id)));
+
+  /* (1) A GRADE: escrever na segunda e na terca, ler na quarta, na quinta e nas
+         noites do fim de semana. */
+  ok([[1, "seg-acad"], [2, "ter-art"]].every(([d, id]) => {
+       const t = rot(W, d, id);
+       return t && t.t === "Artigo, 2 h" && t.painel === "pipeline" && !t.link && t.ctx === "computador"; }),
+     "1. segunda e terca sao do artigo, com o botao da esteira e sem escolher a peca");
+  ok([[3, "qua-leit"], [4, "qui-leit"]].every(([d, id]) => {
+       const t = rot(W, d, id); return t && t.link === "filosofia" && t.depois === "leituras"; }),
+     "   quarta e quinta leem a lista do artigo e, depois dela, o religious studies");
+  ok([[6, "sab-leit"], [0, "dom-leit"]].every(([d, id]) => {
+       const t = rot(W, d, id); return t && t.painel === "leituras" && !t.link && /Taylor/.test(t.t); }),
+     "   sabado e domingo a noite, Taylor");
+  ok(todas.indexOf("sex-esc") < 0 && todas.indexOf("qui-rec") < 0,
+     "   a escrita de sexta e o livre da quinta sairam", todas);
+  ok(new Set(todas).size === todas.length, "   e nenhum id se repete na semana", todas);
+
+  /* (2) A LISTA NOVA, e a leitura da vez desenhada no Hoje de quarta. */
+  const lista = W.getProjs("filosofia");
+  ok(lista.length === 1 && lista[0].id === "a13" && lista[0].subs.length === 7,
+     "2. o painel nasce com uma lista, a da politeia, com sete leituras",
+     lista.map(p => p.id + ":" + p.subs.length));
+  ok(lista[0].subs.every(s => s.st === 0 && !/falta/i.test(s.t)) && !/falta/i.test(lista[0].n),
+     "   e a lista diz o que ler, e nao o que falta obter");
+  ok(!!W.getProjs("pipeline").find(p => p.id === "a13"),
+     "   com o mesmo id da peca na esteira, em outro painel");
+  const hoje = () => { W.renderHoje(); return W.document.getElementById("view-hoje").innerHTML; };
+  const vez = () => (W.estagioDoTrilho("filosofia", "a13") || {}).subId;
+  let h48 = hoje();
+  ok(/Laffin/.test(h48) && /Leituras \u00b7 filosofia/.test(h48),
+     "   e a quarta mostra a leitura da vez, com o botao da lista");
+  W.marcarDoHoje("filosofia", "a13", "a13-l1", true);
+  ok(vez() === "a13-l2" && /G\u00eanesis/.test(hoje()), "   marcada como lida, a vez passa a seguinte", vez());
+
+  /* (3) O ADIADO NAO TRANCA A LISTA DE LEITURA. Pelo botao da tela, com as duas
+         perguntas dele: o porque e a data de voltar. */
+  const adiar = (sub, volta) => {
+    const respostas = ["sem o PDF", volta]; W.prompt = () => respostas.shift();
+    W.ciclarVida("filosofia", "a13", sub);
+  };
+  const voltarEm = (sub, dia) => gravar(W, "filosofia", ps => {
+    ps[0].subs.find(x => x.id === sub).voltar_em = dia; });
+  adiar("a13-l2", "");
+  ok(vez() === "a13-l3" && /Bayer/.test(hoje()) && !/G\u00eanesis/.test(hoje()),
+     "3. texto adiado passa a vez ao seguinte", vez());
+  voltarEm("a13-l2", dataYMD(5));
+  ok(vez() === "a13-l3", "   com data de voltar no futuro, continua fora da vez", vez());
+  ok(!!W.motorDePrioridades && (() => {
+       gravar(W, "filosofia", ps => { ps[0].subs[0].em = diaISO(30); });
+       const c = W.candidatoDoMotor(W.painelDef("filosofia"), W.getProjs("filosofia")[0]);
+       return c && c.adiadoAte === "" && c.subId === "a13-l3"; })(),
+     "   e ele nao cala o resto da lista nas sugestoes");
+  voltarEm("a13-l2", dataYMD(-1));
+  ok(vez() === "a13-l2", "   chegada a data, retoma o lugar", vez());
+  voltarEm("a13-l2", "janeiro");
+  ok(vez() === "a13-l3", "   e o que nao e data nao vale como data", vez());
+  gravar(W, "filosofia", ps => { ps[0].subs.find(x => x.id === "a13-l3").vida = "abandonado"; });
+  ok(vez() === "a13-l4", "   o abandonado tambem passa a vez", vez());
+
+  /* No ARTIGO a etapa e uma sequencia, e a adiada continua segurando a fila. */
+  const et1 = W.estagioDoTrilho("pipeline", "a13");
+  gravar(W, "pipeline", ps => { ps.find(p => p.id === "a13").subs.find(x => x.id === et1.subId).vida = "adiado"; });
+  const et2 = W.estagioDoTrilho("pipeline", "a13");
+  ok(et2.subId === et1.subId && et2.vida === "adiado",
+     "4. na esteira nada muda: a etapa adiada continua aparecendo, com o selo", et2);
+
+  /* (5) ACABOU O QUE LER: a rotina passa ao `depois`. */
+  const qua = rot(W, 3, "qua-leit");
+  ok(W.painelDaRotina(qua) === "filosofia", "5. com leitura na lista, a rotina fica nela", W.painelDaRotina(qua));
+  gravar(W, "filosofia", ps => { ps[0].subs.forEach(x => { if (x.st !== 2) x.vida = "adiado"; x.voltar_em = ""; }); });
+  ok(W.painelDaRotina(qua) === "leituras", "   so com texto adiado, ela passa ao religious studies");
+  ok(vez() === "a13-l2" && !W.estagioDoTrilho("filosofia", "a13").concluido,
+     "   sem que a lista se diga concluida: o adiado aparece como o que falta", W.estagioDoTrilho("filosofia", "a13"));
+  /* Quando outro artigo abrir, havera duas listas: a parada nao esconde a outra. */
+  gravar(W, "filosofia", ps => ps.push({id: "a14", t: "Outra lista", subs: [{id: "a14-l1", t: "Autor \u00b7 Obra", st: 0}]}));
+  ok((W.proximaDoTrilho("filosofia") || {}).subId === "a14-l1" && W.painelDaRotina(qua) === "filosofia",
+     "   lista parada nao esconde a seguinte", W.proximaDoTrilho("filosofia"));
+  gravar(W, "filosofia", ps => { ps.pop(); });
+  ok((W.proximaDoTrilho("filosofia") || {}).subId === "a13-l2", "   e, sozinha, mostra o que esta adiado");
+  voltarEm("a13-l5", dataYMD(0));
+  ok(W.painelDaRotina(qua) === "filosofia" && vez() === "a13-l5",
+     "   e quando um texto volta, a vez volta com ele", [W.painelDaRotina(qua), vez()]);
+  gravar(W, "filosofia", ps => { ps[0].subs.forEach(x => { x.st = 2; x.vida = "ativo"; }); });
+  ok(W.painelDaRotina(qua) === "leituras", "   lista toda lida, tambem");
+  h48 = hoje();
+  ok(/Leituras \u00b7 religious studies/.test(h48) && !/Durkheim/.test(h48.slice(h48.indexOf("Rotinas de"))),
+     "   com seis blocos abertos, o Hoje mostra o botao e nao escolhe por voce");
+  W.confirm = () => true;
+  W.getProjs("leituras").slice(1).forEach(p => W.delProj("leituras", p.id));
+  h48 = hoje();
+  ok(/Durkheim/.test(h48.slice(h48.indexOf("Rotinas de"))),
+     "   com um bloco so, a leitura dele aparece na rotina");
+  ok(!W.motorDePrioridades([]).some(x => x.painel === "leituras"),
+     "   e a sugestao nao repete o que a rotina ja mostra");
+  ok(W.painelDaRotina(rot(W, 1, "seg-acad")) === "pipeline" && W.painelDaRotina({id: "x"}) === "",
+     "   rotina com `painel`, ou sem painel nenhum, segue como era");
+}
+
+console.log("\n=== 49. A rotina nova so conta a partir da data dela, e a grade diz tudo (27/12/2026) ===");
+{
+  /* As leituras contam a partir de 08/01/2027, uma sexta. */
+  const cobradas = X => X.atrasadas().map(x => x.dia + " " + x.id);
+  const leit = l => l.filter(x => /leit/.test(x)).join(", ");
+  const Q = criarNoDia("2026-12-30", "quarta27"); Q.renderHoje();
+  ok(/Leitura, 2 h/.test(Q.document.getElementById("view-hoje").innerHTML) && leit(cobradas(criarNoDia("2027-01-03", "domingo27"))) === "",
+     "1. antes da data, a leitura aparece no Hoje e o domingo nao a cobra", leit(cobradas(criarNoDia("2027-01-03", "domingo27b"))));
+  const S = criarNoDia("2027-01-10", "domingo27c");
+  ok(leit(cobradas(S)) === "2027-01-09 sab-leit",
+     "   na semana em que ela comeca, so conta o que vem depois da data", leit(cobradas(S)));
+  ok(cobradas(S).indexOf("2027-01-03 dom-igreja") > -1, "   sem mexer nas rotinas de sempre");
+  ok(leit(cobradas(criarNoDia("2027-01-17", "domingo27d"))) ===
+     "2027-01-10 dom-leit, 2027-01-13 qua-leit, 2027-01-14 qui-leit, 2027-01-16 sab-leit",
+     "   e dai em diante conta como qualquer rotina");
+
+  S.save("cron:grade-open", true); S.renderSemana();
+  const g = S.document.getElementById("view-semana").innerHTML, grade = g.slice(g.indexOf("A grade fixa"));
+  ok(grade.length > 200 && !/undefined/.test(grade), "2. a grade fixa nao imprime 'undefined'");
+  ok((grade.match(/TOEFL \u00b7/g) || []).length === 5,
+     "   e o TOEFL aparece com a acao de cada dia, de segunda a sexta", (grade.match(/TOEFL \u00b7[^<]*/g) || []));
+
+  /* O PAINEL QUE AINDA NAO CHEGOU. O outro aparelho ja tem uma versao com um painel
+     a mais, e o registro e a prioridade que apontam para ele chegam antes. */
+  const F = criarNoDia("2027-01-03", "domingo-futuro", {storage: {
+    "cron:registro": JSON.stringify([{d: "2027-01-02", id: "r1", pid: "futuro", projId: "x1", projT: "X", subId: "x1-1", subT: "Y", de: 0, para: 2}]),
+    "cron:prioridades:2026-W53": JSON.stringify([{id: "p1", tipo: "trilho", painel: "futuro", projId: "x1", t: "Projeto do painel novo"}])}});
+  let quebrou = "";
+  try { F.renderHoje(); F.renderTrilhos(); F.renderSemana(); } catch (e) { quebrou = String(e); }
+  ok(!quebrou && /Rotinas de/.test(F.document.getElementById("view-hoje").innerHTML),
+     "3. registro e prioridade de um painel que este codigo nao conhece nao param o Hoje", quebrou);
+
+  /* A PECA SEM MES. A esteira passa a aceitar peca sem data: nas tres telas que
+     falam da peca da vez ela e a proxima da fila, e nao um mes em branco. */
+  gravar(S, "pipeline", ps => { ps.forEach(p => { p.mes = ""; }); });
+  S.renderTrilhos(); S.renderSemana(); S.renderHoje();
+  const tela = id => S.document.getElementById(id).innerHTML;
+  ok(/class="t">a seguir</.test(tela("view-trilhos")), "4. peca sem mes aparece em Trilhos como a proxima da fila",
+     (tela("view-trilhos").match(/class="anchor"><span class="t">[^<]*/) || [])[0]);
+  ok(["view-trilhos", "view-semana", "view-hoje"].every(id => !/Invalid Date|NaN|undefined/.test(tela(id))),
+     "   e nenhuma das tres telas imprime data invalida");
 }
 
 /* Um navegador com push, de mentira: so o que curarInscricao consulta. */

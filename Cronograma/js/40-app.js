@@ -73,6 +73,15 @@ try{
                   " entrada(s) sem projeto-pai. A gaveta ficou intacta.", _arq.travados);
 }catch(e){ console.error("migracao do arquivo falhou:", e); }
 try{ mesclarEntrada(); }catch(e){ console.error("mesclagem da entrada falhou:", e); }
+/* A PRIMEIRA ABERTURA DE CADA VERSAO REPASSA O CACHE (27/12/2026). O painel novo
+   nasce da semente, e a marca feita nele pelo outro aparelho pode ter chegado aqui
+   com o codigo velho, que nao o conhecia. Ver reaplicarDoCache(). */
+try{
+  if(LS(CACHE_REAPLICADO_KEY, "") !== APP_VERSION){
+    reaplicarDoCache();
+    save(CACHE_REAPLICADO_KEY, APP_VERSION);
+  }
+}catch(e){ console.error("repasse do cache falhou:", e); }
 /* Antes de qualquer descida: o aparelho precisa falar por `id` para que o
    estado compartilhado possa responder por `id`. */
 try{ migrarGuiaToefl(); }catch(e){ console.error("migracao do guia TOEFL falhou:", e); }

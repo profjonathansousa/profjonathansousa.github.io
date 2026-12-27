@@ -27,12 +27,25 @@ const AVISOS = {
   VAPID: "BFtj6rzJSQXtACGAi-aX4-o8K-Ezr7GqIx6qz3zYuTjmGPhbaERTyxWHi3SotPKvBVVB71nMslj-cqTOmjKURJM"
 };
 
-const APP_VERSION = "2026-12-07-textos-neutros";
+const APP_VERSION = "2026-12-28-semana-e-leituras";
 /* `link` e `painel` NAO sao a mesma coisa, e a diferenca e a Fase 2 inteira.
 
    `painel` e so o botao: leva ao trilho e nao escolhe nada.
    `link`  e o botao MAIS um estagio desenhado ao vivo — e ele so sobrevive
            onde nao ha escolha a fazer (ver trilhoSemEscolha).
+   `depois` (27/12/2026) e o painel que assume quando nao sobra o que ler no do
+           `link`. So a rotina de leitura usa: primeiro a lista do artigo, e
+           quando ela acaba, o religious studies (ver painelDaRotina).
+   `desde` (27/12/2026) e o dia em que a rotina passa a contar. Antes dele ela
+           aparece no Hoje e se marca, mas a revisao de domingo nao a cobra.
+
+   A SEMANA DE 2027 (27/12/2026). Escrever na segunda e na terca; ler na quarta,
+   na quinta e nas noites de sabado e domingo. A escrita de sexta (sex-esc) e o
+   "Livre a partir das 16h" da quinta (qui-rec) sairam. As leituras contam a
+   partir de 08/01/2027, quando o plano do ano comeca. Em semana apertada cai
+   primeiro a leitura de quinta, depois a de quarta; segunda e terca ficam. Se a
+   grade de aulas mudar os dias, a regra e: ler em dia de aula ou de preparo,
+   escrever em dia livre.
 
    O que saiu daqui em 2026-09-01, e por que:
 
@@ -55,12 +68,12 @@ const DIAS = {
   1:{nome:"Segunda", eixo:"Abertura ministerial & planejamento", anchors:[],
      tasks:[
        {id:"seg-min", t:"Manutenção ministerial", n:"Pendências da igreja, mensagens, o que ficou aberto"},
-       {id:"seg-acad", t:"Produção acadêmica leve", n:"Reabrir o artigo, uma ideia, um parágrafo", painel:"leituras"},
+       {id:"seg-acad", t:"Artigo, 2 h", n:"No computador. Até março, revisar e submeter a consciência e o patriotismo. A terceira hora conta", painel:"pipeline", ctx:"computador"},
        {id:"seg-toefl", processo:"toefl", tag:"pulverizado"}
      ], uber:"Cowork quando der, nas duas janelas (~6–7h e ~14h30)"},
   2:{nome:"Terça", eixo:"Internacionalização — produção", anchors:[],
      tasks:[
-       {id:"ter-art", t:"Artigo: escrever e expandir", n:"Bloco principal do dia. Aumentar páginas do recorte ativo", painel:"pipeline", ctx:"computador"},
+       {id:"ter-art", t:"Artigo, 2 h", n:"No computador. Até março, revisar e submeter a consciência e o patriotismo. A terceira hora conta", painel:"pipeline", ctx:"computador"},
        {id:"ter-phd", t:"PhD no exterior", n:"Alvos por polo, SOP, writing sample, cartas, contato com docentes", link:"candidatura"},
        {id:"ter-pos", t:"Pós-doutorado", n:"FAPERJ (janela de dezembro a janeiro), FAPESP e exterior", link:"posdoc"},
        {id:"ter-toefl", processo:"toefl", tag:"pulverizado"}
@@ -70,31 +83,33 @@ const DIAS = {
        {id:"qua-aula", t:"Preparar aulas", n:"O preparo de quinta já cobre a sexta (as duas turmas são 3º ano)", tag:"exclusivo", ctx:"computador"},
        {id:"qua-aval", t:"Preparar e revisar avaliações", n:"Correções, provas, o que vence na semana", ctx:"computador"},
        {id:"qua-outras", t:"Revisar EM1 / EM2 se houver", n:"Só o que a semana pedir"},
+       {id:"qua-leit", t:"Leitura, 2 h", n:"A lista da politeia; quando ela terminar, o núcleo de religious studies", link:"filosofia", depois:"leituras", desde:"2027-01-08"},
        {id:"qua-toefl", processo:"toefl", tag:"pulverizado"}
      ], uber:"Cowork quando der."},
   4:{nome:"Quinta", eixo:"Aula no Joel de Oliveira",
      anchors:[{t:"7h–14h30", n:"Aula no C.E. Prof. Joel de Oliveira"}],
      tasks:[
-       {id:"qui-rec", t:"Livre a partir das 16h", n:"Uber da tarde, descanso ou uma tarefa leve já definida"},
+       {id:"qui-leit", t:"Leitura, 2 h", n:"Depois da aula. Na última quinta do mês, os sumários de JAAR, MTSR, Religion e JRE. Em semana apertada, é a primeira a cair", link:"filosofia", depois:"leituras", desde:"2027-01-08"},
        {id:"qui-toefl", processo:"toefl", tag:"pulverizado"}
      ], uber:"Só à tarde/noite (a manhã é aula). Cowork curto"},
-  5:{nome:"Sexta", eixo:"Aula + escrita acadêmica",
+  5:{nome:"Sexta", eixo:"Aula & tarde livre",
      anchors:[{t:"7h–10h30", n:"Aula no Joel (3º ano) — preparada na quarta"}],
      tasks:[
-       {id:"sex-esc", t:"Escrita acadêmica", n:"Na janela livre 11h30–15h00. O artigo é o dono do dia até sair", tag:"âncora", painel:"pipeline", ctx:"computador"},
        {id:"sex-toefl", processo:"toefl", tag:"pulverizado"}
-     ], uber:"Depois das 15h. Cowork quando der"},
+     ], uber:"Depois da aula. Cowork quando der"},
   6:{nome:"Sábado", eixo:"Consolidação, pós-doc & técnico", anchors:[], tecnico:true,
      tasks:[
        {id:"sab-agentes", t:"Processar o que os agentes trouxeram", n:"Chamadas de publicação, vagas de pós-doc e concursos da semana", link:"concursos"},
        {id:"sab-consol", t:"Consolidar a semana", n:"O que andou, o que fica para a próxima", painel:"pipeline"},
-       {id:"sab-tec", t:"Bloco técnico", n:"Dar andamento a 1 projeto: Sites, Canais dark, Ordo App, Workshop", link:"tecnico", ctx:"computador"}
+       {id:"sab-tec", t:"Bloco técnico", n:"Dar andamento a 1 projeto: Sites, Canais dark, Ordo App, Workshop", link:"tecnico", ctx:"computador"},
+       {id:"sab-leit", t:"Leitura à noite: Taylor", n:"Perto de 1 h. A Secular Age, introdução e partes I e V, até terminar", painel:"leituras", desde:"2027-01-08"}
      ], uber:"Cowork quando der, nas duas janelas"},
   0:{nome:"Domingo", eixo:"EBD, igreja & descanso",
      anchors:[{t:"9h00", n:"Escola Bíblica Dominical — IBFC"}],
      tasks:[
        {id:"dom-igreja", t:"Igreja", n:"Culto, ministério, presença"},
-       {id:"dom-desc", t:"Descanso", n:"Domingo já traz a revisão da semana; aqui é só descanso."}
+       {id:"dom-desc", t:"Descanso", n:"Domingo já traz a revisão da semana; aqui é só descanso."},
+       {id:"dom-leit", t:"Leitura à noite: Taylor", n:"Perto de 1 h. A Secular Age, introdução e partes I e V, até terminar", painel:"leituras", desde:"2027-01-08"}
      ], uber:"Descanso. Sem Uber, sem TOEFL"}
 };
 const ORDEM_SEMANA = [1,2,3,4,5,6,0];
@@ -267,6 +282,26 @@ const LEITURAS_DEFAULT = [
     {id:"l6-4", t:"Acompanhar sumários e resenhas: JAAR, MTSR, Religion e JRE", st:0}
   ]}
 ];
+/* ====== AS LEITURAS DA FILOSOFIA: UMA LISTA POR ARTIGO (27/12/2026) ======
+
+   A lista abre com o artigo e se fecha com ele. Em 2027 so a da politeia fica
+   aberta; as outras entram aqui quando a peca abrir. O BLOCO LEVA O ID DA PECA na
+   esteira (a13), para a lista e o artigo se acharem; o id da leitura e
+   `<peca>-l<n>`, que nao se confunde com o da etapa (`<peca>-<n>`).
+
+   A LISTA DIZ O QUE LER, E NAO O QUE FALTA OBTER. Se a vez cair num texto que nao
+   esta a mao, a leitura e ADIADA, e a vez passa a seguinte (ver estagioDoTrilho). */
+const FILOSOFIA_DEFAULT = [
+  {id:"a13", t:"A politeia antes da queda", n:"A lista do artigo de mesmo nome na esteira. Se um texto não estiver à mão, adie-o no botão ⋯, e a vez passa ao seguinte.", subs:[
+    {id:"a13-l1", t:"Laffin · The promise of Martin Luther's political theology, cap. 5", st:0},
+    {id:"a13-l2", t:"Lutero · Preleções sobre o Gênesis, cap. 2 (LW 1)", st:0},
+    {id:"a13-l3", t:"Bayer · Nature and institution", st:0},
+    {id:"a13-l4", t:"Brock · On generating categories in theological ethics (Tyndale Bulletin, 2010)", st:0},
+    {id:"a13-l5", t:"Althaus · The ethics of Martin Luther, p. 47-48", st:0},
+    {id:"a13-l6", t:"Cargill Thompson · The political thought of Martin Luther, p. 66-67", st:0},
+    {id:"a13-l7", t:"Lutero · Da autoridade secular (OS v. 6) e Salmos 82 e 101 (LW 13)", st:0}
+  ]}
+];
 const CANDIDATURA_DEFAULT = [
   {id:"c1", t:"Alvos e fit", n:"A decisão não é do comitê, é dos docentes da área. Fit é correspondência concreta, não retórica.", subs:[
     {id:"c1-1", t:"Montar lista de 5 a 8 alvos, marcando a linha de pesquisa de cada um", st:0},
@@ -393,7 +428,10 @@ const PAINEIS = [
   /* `concluidosSaem`: a peca pronta sai do painel e vai para "Encerrados". O
      subtitulo da esteira e calculado (subDoPainel); o `sub` fica como reserva. */
   {id:"pipeline",   key:"cron:pipeline",   titulo:"Esteira de artigos",   sub:"esteira de artigos", seed:PIPELINE_DEFAULT,   aberto:true,  peso:"alto", concluidosSaem:true},
-  {id:"leituras",   key:"cron:leituras",   titulo:"Leituras · religious studies", sub:"mapa do campo", seed:LEITURAS_DEFAULT,   aberto:false, peso:"medio"},
+  /* `leitura`: a lista de leitura nao e uma sequencia de etapas. O item adiado
+     nao tranca a fila (ver estagioDoTrilho). */
+  {id:"filosofia",  key:"cron:filosofia",  titulo:"Leituras · filosofia", sub:"uma lista por artigo", seed:FILOSOFIA_DEFAULT, aberto:false, peso:"medio", leitura:true},
+  {id:"leituras",   key:"cron:leituras",   titulo:"Leituras · religious studies", sub:"mapa do campo", seed:LEITURAS_DEFAULT,   aberto:false, peso:"medio", leitura:true},
   {id:"candidatura",key:"cron:candidatura",titulo:"Doutorado no exterior (PhD)", sub:"dossê, cartas e entrevista", seed:CANDIDATURA_DEFAULT, aberto:false, peso:"alto"},
   {id:"posdoc",     key:"cron:posdoc",     titulo:"Pós-doutorado",       sub:"FAPERJ, FAPESP e exterior", seed:POSDOC_DEFAULT, aberto:false, peso:"alto"},
   {id:"concursos",  key:"cron:concursos",  titulo:"Concursos no Brasil",  sub:"prontidão contínua", seed:CONCURSOS_DEFAULT,  aberto:false, peso:"medio"},
@@ -847,6 +885,9 @@ const BASE_ESTRUTURA_KEY = "cron:estrutura-base";
    silencioso: o merge escreve, e aqui fica o que foi sobrescrito. */
 const BASE_CONFLITOS_KEY = "cron:estrutura-conflitos";
 const BASE_CONFLITOS_TETO = 200;
+/* A versao do codigo que ja repassou o cache da sincronia (27/12/2026). Ver
+   reaplicarDoCache(), no 10-nucleo.js. */
+const CACHE_REAPLICADO_KEY = "cron:cache-reaplicado";
 const SYNC_LIGADO_KEY = "cron:sync-ligado";
 /* FORA DO PREFIXO cron:, de proposito — ver o comentario no 15-sync.js. O
    backup exportado varre tudo que comeca com "cron:", e a sessao nao pode ir
