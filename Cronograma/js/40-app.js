@@ -73,6 +73,16 @@ try{
                   " entrada(s) sem projeto-pai. A gaveta ficou intacta.", _arq.travados);
 }catch(e){ console.error("migracao do arquivo falhou:", e); }
 try{ mesclarEntrada(); }catch(e){ console.error("mesclagem da entrada falhou:", e); }
+/* A PRIMEIRA ETAPA DA a00 NASCEU PRONTA (27/12/2026). Publicada ja concluida em
+   setembro, ela nunca teve marca no banco, e a semente de 19/11 a trouxe por fazer:
+   quem nasceu depois (um aparelho novo, o widget, que guarda copia propria) via o
+   artigo pronto parado no Brainstorm. So mexe onde ninguem tocou nela, sem mandar
+   nada ao servidor; a marca com data, sua ou de outro aparelho, vale mais. */
+try{
+  var _esteira = getProjs("pipeline"), _a00 = acharProj(_esteira, "a00");
+  var _primeira = ((_a00 && _a00.subs) || []).find(function(s){ return s.id === "a00-1"; });
+  if(_primeira && !_primeira.st && !_primeira.em){ _primeira.st = 2; setProjs("pipeline", _esteira); }
+}catch(e){ console.error("acerto da a00 falhou:", e); }
 /* A PRIMEIRA ABERTURA DE CADA VERSAO REPASSA O CACHE (27/12/2026). O painel novo
    nasce da semente, e a marca feita nele pelo outro aparelho pode ter chegado aqui
    com o codigo velho, que nao o conhecia. Ver reaplicarDoCache(). */
@@ -117,14 +127,23 @@ if(LS("cron:tecnico-seed", null) !== TEC_SEED){
    a meta que ja chegou trocada do outro tem o texto novo e fica como esta. O que
    nao foi trocado por ter sido editado ou concluido fica no
    cron:metas-seed-relatorio, que vai junto no backup. */
-/* E RETIRA A ENTREGA SEMEADA QUE PERDEU O MES (19/11/2026). Com a esteira no
-   cronograma do PROFIX, ha mes que deixou de ter entrega (novembro de 2026 em
-   diante, onde nao cai meta). O indice que ficou vazio no ROTEIRO (ausente ou
+/* E RETIRA A ENTREGA SEMEADA QUE PERDEU O MES (19/11/2026). Quando a esteira muda,
+   ha mes que deixa de ter entrega. O indice que ficou vazio no ROTEIRO (ausente ou
    null) e a meta que ainda tem EXATAMENTE o texto do ROTEIRO_ANTERIOR, nao
    concluida e nao trazida, sai pelo caminho de uma remocao sua: setMetas +
    tocarMeta com lapide, para atravessar aparelhos. A editada, a concluida e a
    trazida ficam, e vao para o relatorio. Os meses que so o ROTEIRO_ANTERIOR
    conhece tambem sao percorridos: e la que mora o que saiu. */
+/* E NAO RESSUSCITA A QUE VOCE APAGOU (27/12/2026). "Id ausente" pode ser meta nova
+   ou meta que voce apagou, e o seed criava as duas: a cada roteiro novo, a apagada
+   voltava. A lapide fica no cache da sincronia, com o texto que tinha: se e o mesmo
+   de agora, ela nao volta. Se o texto e outro, e uma entrega nova num mes que ja teve
+   lapide, e ela sobe na hora: sem isso, a lapide antiga a apagaria no aparelho que
+   baixasse o estado inteiro. */
+function lapideDaMeta(k, id){
+  try{ var c = syncCache()[SYNC.chave("meta", k+"/"+id)]; return (c && c.del) ? c : null; }
+  catch(e){ return null; }
+}
 if(LS("cron:metas-seed", null) !== METAS_SEED){
   var _trocadas = [], _retiradas = [], _intocadas = [];
   var _meses = Object.keys(ROTEIRO);
@@ -151,7 +170,13 @@ if(LS("cron:metas-seed", null) !== METAS_SEED){
         }
         continue;
       }
-      if(!m){ atual.push({id:id, t:t, done:false}); continue; }
+      if(!m){
+        var lapide = lapideDaMeta(k, id);
+        if(lapide && (lapide.valor||{}).t === t) continue;
+        m = {id:id, t:t, done:false}; atual.push(m);
+        if(lapide){ save("cron:metas:"+k, atual); m.em = tocarMeta(k, m, false) || m.em; }
+        continue;
+      }
       if(!antigo || antigo === t || m.t === t) continue;
       if(m.t === antigo && !m.done && !m.de){
         m.t = t;

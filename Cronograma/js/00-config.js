@@ -27,7 +27,7 @@ const AVISOS = {
   VAPID: "BFtj6rzJSQXtACGAi-aX4-o8K-Ezr7GqIx6qz3zYuTjmGPhbaERTyxWHi3SotPKvBVVB71nMslj-cqTOmjKURJM"
 };
 
-const APP_VERSION = "2026-12-27-semana-de-2027";
+const APP_VERSION = "2026-12-27-fila-de-artigos";
 /* `link` e `painel` NAO sao a mesma coisa, e a diferenca e a Fase 2 inteira.
 
    `painel` e so o botao: leva ao trilho e nao escolhe nada.
@@ -162,41 +162,21 @@ const TECNICO_DEFAULT = [
     {id:"s46", t:"Definir data e abrir inscrições (turma piloto)", st:0}
   ]}
 ];
-/* ====== O PROFIX MANDA NOS MESES DA ESTEIRA (19/11/2026) ======
+/* ====== A ESTEIRA E UMA FILA, E SO TRES PECAS TEM MES (27/12/2026) ======
 
-   A esteira segue o cronograma do projeto PROFIX-RJ (FAPERJ 34/2026), e nao
-   mais um mes por peca. Cada artigo do projeto fica no mes da sua meta, que e
-   o mes da SUBMISSAO; os meses sem meta ficam vazios. As pecas que nao estao
-   no projeto vao para o fim da fila, uma por mes, depois do mes 48.
+   QUEM VEM ANTES E QUEM ESTA ANTES NA LISTA: os dois artigos ja escritos, os oito
+   do projeto (PDR-10), na ordem dele, e no fim o banco de ideias. Mes, so a peca
+   com data marcada tem, e e o mes da SUBMISSAO: a01 e a00 em marco de 2027, a a13
+   em dezembro. As outras levam `mes: ""`.
 
-   OS MESES DO PROJETO CONTAM DO DEPOSITO DA PRIMEIRA PARCELA, e essa data ainda
-   nao existe. PROFIX_INICIO e o mes 1, PROVISORIO ate o deposito: quando ele
-   sair, troca-se so este valor, regera-se o entrada.json
-   (scripts/gerar_entrada_esteira.js) e publica-se. Todas as pecas andam juntas,
-   e nenhuma passa a frente de outra. Ver README, "A esteira segue o PROFIX". */
-const PROFIX_INICIO = "2027-01";
-function mesDoProfix(n){
-  var p = PROFIX_INICIO.split("-").map(Number), d = new Date(p[0], p[1] - 1 + (n - 1), 1);
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
-}
-/* As metas do projeto que sao artigos da esteira: a peca, a meta, o mes do
-   projeto e o titulo curto da entrega do mes. O livro (meta 11) nao e artigo. */
-const PROFIX_ESTEIRA = [
-  {id:"a00", meta:1, mes:3, curto:"Confusão de reinos"},
-  {id:"a01", meta:1, mes:3, curto:"Uma categoria órfã"},
-  {id:"a13", meta:2, mes:6, curto:"A politeia antes da queda"},
-  {id:"a14", meta:2, mes:6, curto:"O uso civil da lei como categoria política"},
-  {id:"a03", meta:3, mes:9, curto:"Como se Deus não existisse"},
-  {id:"a08", meta:4, mes:12, curto:"Aspectos ético-políticos do comentário aos Gálatas"},
-  {id:"a06", meta:5, mes:18, curto:"Tolerância e libertas philosophandi"},
-  {id:"a16", meta:6, mes:24, curto:"Fundamento involuntarista e meios indiretos (título a definir)"},
-  {id:"a05", meta:7, mes:30, curto:"Interpretação bíblica em Lutero e Spinoza"},
-  {id:"a15", meta:8, mes:36, curto:"Imanência e transcendência"},
-  {id:"a09", meta:9, mes:42, curto:"A crítica da teologia da glória como crítica da ideologia"},
-  {id:"a17", meta:10, mes:48, curto:"Nacionalismo cristão e idolatria política"}
-];
-/* Fora do projeto, nesta ordem, nos meses 49 a 52. */
-const ESTEIRA_DEPOIS = ["a04", "a10", "a11", "a12"];
+   O "mes N" DAS NOTAS e o do projeto, contado do inicio dele: serve de ordem, e
+   nao de data. Quando ele comecar, ganha mes aqui a peca que ganhar data.
+
+   O BANCO DE IDEIAS SE RECONHECE PELA NOTA, que comeca com "Banco de ideias"
+   (ver ideiaGuardada, no 20-regras.js). A peca sai dele quando a nota muda.
+
+   Para publicar uma mudanca feita aqui: scripts/gerar_entrada_esteira.js. Ver
+   README, "A esteira e uma fila". */
 /* As seis etapas da semente, a convencao de sempre: a entrada renomeia e
    insere a 4b (README, "A esteira nova na semente"). */
 function etapasDaSemente(id){
@@ -208,13 +188,12 @@ function etapasDaSemente(id){
           "Pronto para submeter"].map(function(t, i){ return {id:id + "-" + (i + 1), t:t, st:0}; });
 }
 const PIPELINE_DEFAULT = [
-  /* Na ordem do calendario. As arquivadas (a02, no celular; a07, que saiu do
-     PROFIX em 06/11) ficam na semente com vida='arquivado', para o aparelho
-     novo nascer como os outros. As demais sao as metas do PROFIX, no mes do
-     projeto (PROFIX_ESTEIRA). */
-  {id:"a02", t:"Set · A categoria de \"religião\" e a primeira modernidade", mes:"2026-09", n:"MTSR ou Numen (Brill). Spinoza e Hobbes. Obriga Nongbri, Masuzawa, Harrison e J. Z. Smith.", vida:"arquivado", vidaDesde:"2026-11-19", subs:etapasDaSemente("a02")},
-  {id:"a00", t:"Confusão de reinos: o patriotismo cristão brasileiro à luz da teologia política de Lutero", mes:mesDoProfix(3), n:"PROFIX: meta 1 (mês 3, frente 4). Vai como está, para a Horizonte (PUC Minas, A1) ou o Journal of Church and State; a versão de filosofia é a meta 10. Artigo pré-existente, de nov/2025, importado como equivalente ao draft_1.1 — as Janelas de Brainstorm e o 1.0-FIL não se aplicam. Ordem de submissão em aberto: ela define APA 7 ou Chicago 17.", subs:[
-    {id:"a00-1", t:"Brainstorm", st:0},
+  /* Os dois ja escritos. A PRIMEIRA ETAPA DA a00 NASCE CONCLUIDA, como a publicacao
+     sempre disse e como os aparelhos a receberam em setembro: com ela por fazer, o
+     notificador e o widget, que partem daqui, davam por comecar um artigo pronto. */
+  {id:"a01", t:"Uma categoria órfã: a dupla fundação heterônoma da liberdade de consciência em Lutero e Spinoza", mes:"2027-03", n:"Ponto de partida do PDR-10, fora das metas. JAAR ou MTSR. É também o texto da segunda linha de pesquisa. Obriga Asad, Mahmood, Sullivan e Hurd.", subs:etapasDaSemente("a01")},
+  {id:"a00", t:"Confusão de reinos: o patriotismo cristão brasileiro à luz da teologia política de Lutero", mes:"2027-03", n:"Ponto de partida do PDR-10, fora das metas. Vai como está, para a Horizonte (PUC Minas, A1) ou o Journal of Church and State; a versão de filosofia é a a17. Artigo pré-existente, de nov/2025, importado como equivalente ao draft_1.1 — as Janelas de Brainstorm e o 1.0-FIL não se aplicam. Ordem de submissão em aberto: ela define APA 7 ou Chicago 17.", subs:[
+    {id:"a00-1", t:"Brainstorm", st:2},
     {id:"a00-2", t:"Janela 0 · planilha de corpus", st:0},
     {id:"a00-3", t:"Janela 0 · 1.0-FIL · mapa argumentativo", st:0, vida:"inaplicavel", motivo:"artigo importado de nov/2025; nasceu escrito, não houve 1.0-FIL"},
     {id:"a00-4", t:"Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato", st:0},
@@ -222,24 +201,30 @@ const PIPELINE_DEFAULT = [
     {id:"a00-5", t:"Janela 2 · 1.3b até 3.4-APL · calibração e auditoria", st:0},
     {id:"a00-6", t:"Janela 2 · .docx", st:0}
   ]},
-  {id:"a01", t:"Uma categoria órfã: a dupla fundação heterônoma da liberdade de consciência em Lutero e Spinoza", mes:mesDoProfix(3), n:"PROFIX: meta 1 (mês 3, frente 2). JAAR ou MTSR. Writing sample do Polo B. Obriga Asad, Mahmood, Sullivan e Hurd.", subs:etapasDaSemente("a01")},
-  {id:"a07", t:"Abr · Spinoza, eco do luteranismo?", mes:"2027-04", n:"JAAR ou Kriterion. Em chave genealogica, não de influência. Schmitt, Blumenberg e Löwith.", vida:"arquivado", vidaDesde:"2026-11-19", subs:etapasDaSemente("a07")},
-  {id:"a13", t:"A politeia antes da queda", mes:mesDoProfix(6), n:"PROFIX: meta 2 (mês 6, frente 1). Introduz a tese de que, em Lutero, a política é constitutiva desde a criação, que o livro desenvolve (meta 11). Periódico em aberto. A tese mais elogiada no parecer sobre o capítulo de Lutero da tese: a política tem dimensão pré e pós-lapsária, contra a leitura, apoiada no De civitate Dei, da politeia como medida de emergência depois da queda; a política é parte da boa criação, e depois da queda os dois reinos lhe dão esperança de transformação. Corpus: Von weltlicher Obrigkeit (1523), Comentário ao Salmo 82 (1530), Preleções sobre o Gênesis; categoria de paradoxo (lei natural universal e pré-lapsária × reino temporal). Material da tese: pouca leitura nova. Salmo 82 (ideia incorporada aqui): o parecer elogiou a ampliação do \"cânone\" luterano; ver no brainstorm se pede seção própria e se faz par com o a03 (Salmo 127). Fonte: comentários do parecer.", subs:etapasDaSemente("a13")},
-  {id:"a14", t:"O uso civil da lei como categoria política", mes:mesDoProfix(6), n:"PROFIX: meta 2 (mês 6, frente 1). Periódico em aberto. O parecer chama o foco na lei civil de \"huge contribution\": a tradição olha só para a função acusatória da lei e trata a lei civil como irrelevante para a teologia. Nas tradições medievais, lei natural equivale à lei civil; interlocutor: Antti Raunio. A lei civil como consequência da justificação, não meio de merecê-la; o evangelho contém a possibilidade de transformação social. Ressalva do parecer: perguntar se não cristãos obedecem à lei civil é anacrônico para Lutero, que via judeus e muçulmanos como pagãos, mas é valioso para o pluralismo atual; tratar como transposição. Fonte: comentários do parecer.", subs:etapasDaSemente("a14")},
-  {id:"a03", t:"Como se Deus não existisse: Lutero, o Salmo 127 e a forma luterana do secular", mes:mesDoProfix(9), n:"PROFIX: meta 3 (mês 9, frente 1). Lê na exposição do Salmo 127 a regra de agir no ofício como se não houvesse Deus. Periódico em aberto.", subs:etapasDaSemente("a03")},
-  {id:"a08", t:"Aspectos ético-políticos do comentário aos Gálatas", mes:mesDoProfix(12), n:"PROFIX: meta 4 (mês 12, frente 1), periódico estrangeiro. Journal of Religious Ethics. Herdt, Stout e Schweiker. Embrião do pós-doc. Absorve \"a questão ética no luteranismo\". Parecer sobre o capítulo de Lutero da tese: os estudiosos de Lutero leem o Comentário maior aos Gálatas como negação de qualquer progresso moral, porque o foco seria só a graça; o parecer aplaude você mostrar que há progresso, que \"aprofunda a vida\" no espaço da fé, o que aproxima Lutero dos medievais, e uma justiça ativa compatível com as visões de justiça de não cristãos. Pergunta 2 do parecer: como o amor, que \"cumpre todas as leis\", se relaciona com a justiça, dado o peso da lei civil no capítulo? Sua resposta preliminar: amor e justiça pensados juntos, pelos dois reinos (interior e exterior); objeção que você mesmo deixou anotada: leis ou políticas teocráticas por se fundarem em conceitos bíblico-teológicos. Fonte: comentários do parecer.", subs:etapasDaSemente("a08")},
-  {id:"a06", t:"Tolerância e libertas philosophandi", mes:mesDoProfix(18), n:"PROFIX: meta 5 (mês 18, frente 2), periódico estrangeiro. Leva a análise da liberdade de consciência ao plano político-jurídico. JAAR ou Intellectual History Review. Crítica da liberdade religiosa. Lembrete: o ensaio Berggruen (\"Depois de Lutero, antes de Spinoza\") está nas metas de abril: escrever e submeter.", subs:etapasDaSemente("a06")},
-  {id:"a16", t:"Fundamento involuntarista e meios indiretos (título a definir)", mes:mesDoProfix(24), n:"PROFIX: meta 6 (mês 24, frente 2). Desenvolve o fundamento involuntarista da incoercibilidade do foro interno e responde à objeção dos meios indiretos (objetivo 2): é o centro normativo do projeto. O fecho de \"Uma categoria órfã\" anuncia este trabalho. Título e periódico em aberto.", subs:etapasDaSemente("a16")},
-  {id:"a05", t:"Interpretação bíblica em Lutero e Spinoza", mes:mesDoProfix(30), n:"PROFIX: meta 7 (mês 30, frente 3), periódico estrangeiro. Religion ou Journal of Early Modern Studies. Obriga Sheehan.", subs:etapasDaSemente("a05")},
-  {id:"a15", t:"Imanência e transcendência: teologia política em Spinoza e Lutero", mes:mesDoProfix(36), n:"PROFIX: meta 8 (mês 36, frente 3). É nele que se decide a contraprova (objetivo 3). Entra no lugar da a07, que saiu do projeto em 06/11. Periódico em aberto.", subs:etapasDaSemente("a15")},
-  {id:"a09", t:"A crítica da teologia da glória como crítica da ideologia", mes:mesDoProfix(42), n:"PROFIX: meta 9 (mês 42, frente 4). Numen ou International Journal of Public Theology. Pergunta 1 do parecer: com o domínio do pecado, como o cristão decide quais visões de justiça promovem melhor o bem na sociedade? Uma doutrina robusta do pecado parece impedir o discernimento do bem, ou deixar as motivações cristãs sujeitas a autoengano, crueldade e até mal (o parecer cita o nacionalismo cristão americano). Sua resposta preliminar: pela teologia da cruz; quem promove crueldade e mal em nome do cristianismo não a aceitou nem a compreendeu. Fonte: comentários do parecer.", subs:etapasDaSemente("a09")},
-  {id:"a17", t:"Nacionalismo cristão e idolatria política: uma análise conceitual", mes:mesDoProfix(48), n:"PROFIX: meta 10 (mês 48, frente 4). Versão de filosofia do tema do artigo do patriotismo: aplica o critério ao discurso público brasileiro e o põe à prova contra as invocações de Deus de qualquer orientação política (objetivo 4). Periódico em aberto.", subs:etapasDaSemente("a17")},
 
-  /* Fora do projeto: depois do mês 48, uma por mês (ESTEIRA_DEPOIS). */
-  {id:"a04", t:"O método exegético em Lutero", mes:mesDoProfix(49), n:"MTSR ou Síntese. Também é carta de entrevista. Parecer sobre o capítulo de Lutero da tese: Lutero não se reduz ao \"sola scriptura\", anacronismo que achata sua interpretação e projeta no fim da Idade Média um individualismo pietista do séc. XVII; ele está mergulhado nos Padres e na exegese medieval, às vezes usa alegoria (contra Ebeling) e muitas vezes usa a doutrina para ler o texto. O parecer destaca sua fórmula da \"organic hermeneutics\", em que teologia, ética e política formam o mesmo tecido, e diz que o método serve também contra o literalismo da política e das redes. Fonte: comentários do parecer (01_ACADEMICO/02_PRODUCAO/TESE_DOUTORADO/TESE).", subs:etapasDaSemente("a04")},
-  {id:"a10", t:"Ebeling: a palavra como evento e os atos de fala", mes:mesDoProfix(50), n:"Síntese ou Estudos Teológicos. Absorve a ideia de \"proclamação\".", subs:etapasDaSemente("a10")},
-  {id:"a11", t:"As faculdades da alma de Aristóteles em Lutero", mes:mesDoProfix(51), n:"Cadernos de Filosofia Alemã ou Analytica.", subs:etapasDaSemente("a11")},
-  {id:"a12", t:"Spinoza, um filósofo do processo (E1p34)", mes:mesDoProfix(52), n:"Cadernos Espinosanos ou Journal of Early Modern Studies. Absorve \"conatus e agência\".", subs:etapasDaSemente("a12")}
+  /* Os oito do projeto. So o primeiro tem data. */
+  {id:"a13", t:"A politeia antes da queda", mes:"2027-12", n:"PDR-10: artigo 1 (mês 6, frente 1). Submeter depois do início da bolsa. Sem bolsa, em dezembro. Introduz a tese de que, em Lutero, a política é constitutiva desde a criação. Periódico em aberto. A tese mais elogiada no parecer sobre o capítulo de Lutero da tese: a política tem dimensão pré e pós-lapsária, contra a leitura, apoiada no De civitate Dei, da politeia como medida de emergência depois da queda; a política é parte da boa criação, e depois da queda os dois reinos lhe dão esperança de transformação. Corpus: Von weltlicher Obrigkeit (1523), Comentário ao Salmo 82 (1530), Preleções sobre o Gênesis; categoria de paradoxo (lei natural universal e pré-lapsária × reino temporal). Material da tese: pouca leitura nova. Salmo 82 (ideia incorporada aqui): o parecer elogiou a ampliação do \"cânone\" luterano; ver no brainstorm se pede seção própria e se faz par com o a03 (Salmo 127). Fonte: comentários do parecer.", subs:etapasDaSemente("a13")},
+  {id:"a14", t:"O uso civil da lei como categoria política", mes:"", n:"PDR-10: artigo 2 (mês 10, frente 1). Periódico em aberto. O parecer chama o foco na lei civil de \"huge contribution\": a tradição olha só para a função acusatória da lei e trata a lei civil como irrelevante para a teologia. Nas tradições medievais, lei natural equivale à lei civil; interlocutor: Antti Raunio. A lei civil como consequência da justificação, não meio de merecê-la; o evangelho contém a possibilidade de transformação social. Ressalva do parecer: perguntar se não cristãos obedecem à lei civil é anacrônico para Lutero, que via judeus e muçulmanos como pagãos, mas é valioso para o pluralismo atual; tratar como transposição. Da a08 (Gálatas), que entrou aqui: os estudiosos de Lutero leem o Comentário maior aos Gálatas como negação de qualquer progresso moral, porque o foco seria só a graça; o parecer aplaude você mostrar que há progresso, que \"aprofunda a vida\" no espaço da fé, o que aproxima Lutero dos medievais, e uma justiça ativa compatível com as visões de justiça de não cristãos. Ela absorvia \"a questão ética no luteranismo\" e previa o Journal of Religious Ethics, com Herdt, Stout e Schweiker. Fonte: comentários do parecer.", subs:etapasDaSemente("a14")},
+  {id:"a06", t:"Tolerância e libertas philosophandi", mes:"", n:"PDR-10: artigo 3 (mês 18, frente 2), periódico estrangeiro. Leva a análise da liberdade de consciência ao plano político-jurídico. Intellectual History Review antes de JAAR. Crítica da liberdade religiosa.", subs:etapasDaSemente("a06")},
+  {id:"a16", t:"Fundamento involuntarista e meios indiretos (título a definir)", mes:"", n:"PDR-10: artigo 4 (mês 22, frente 2). Desenvolve o fundamento involuntarista da incoercibilidade do foro interno e responde à objeção dos meios indiretos (objetivo 2): é o centro normativo do projeto. O fecho de \"Uma categoria órfã\" anuncia este trabalho. Título e periódico em aberto.", subs:etapasDaSemente("a16")},
+  {id:"a05", t:"Interpretação bíblica em Lutero e Spinoza", mes:"", n:"PDR-10: artigo 5 (mês 30, frente 3), periódico estrangeiro. Journal of Early Modern Studies antes de Religion. A metade luterana usa o material da a04. Obriga Sheehan.", subs:etapasDaSemente("a05")},
+  {id:"a15", t:"Imanência e transcendência: teologia política em Spinoza e Lutero", mes:"", n:"PDR-10: artigo 6 (mês 34, frente 3). É nele que se decide a contraprova (objetivo 3). Entra no lugar da a07, que saiu do projeto em 06/11. Periódico em aberto.", subs:etapasDaSemente("a15")},
+  {id:"a09", t:"A crítica da teologia da glória como crítica da ideologia", mes:"", n:"PDR-10: artigo 7 (mês 42, frente 4). Periódico em aberto. Pergunta 1 do parecer: com o domínio do pecado, como o cristão decide quais visões de justiça promovem melhor o bem na sociedade? Uma doutrina robusta do pecado parece impedir o discernimento do bem, ou deixar as motivações cristãs sujeitas a autoengano, crueldade e até mal (o parecer cita o nacionalismo cristão americano). Sua resposta preliminar: pela teologia da cruz; quem promove crueldade e mal em nome do cristianismo não a aceitou nem a compreendeu. Fonte: comentários do parecer.", subs:etapasDaSemente("a09")},
+  {id:"a17", t:"Nacionalismo cristão e idolatria política: uma análise conceitual", mes:"", n:"PDR-10: artigo 8 (mês 46, frente 4). Versão de filosofia do tema do artigo do patriotismo: aplica o critério ao discurso público brasileiro e o põe à prova contra as invocações de Deus de qualquer orientação política (objetivo 4). Periódico em aberto.", subs:etapasDaSemente("a17")},
+
+  /* O banco de ideias. */
+  {id:"a03", t:"Como se Deus não existisse: Lutero, o Salmo 127 e a forma luterana do secular", mes:"", n:"Banco de ideias. Bloco de brainstorm pronto. Antes de retomar: Raines (1970) e o original alemão do salmo. Lê na exposição do Salmo 127 a regra de agir no ofício como se não houvesse Deus. Periódico em aberto.", subs:etapasDaSemente("a03")},
+  {id:"a04", t:"O método exegético em Lutero", mes:"", n:"Banco de ideias. Argumento de entrevista. MTSR ou Síntese. Parecer sobre o capítulo de Lutero da tese: Lutero não se reduz ao \"sola scriptura\", anacronismo que achata sua interpretação e projeta no fim da Idade Média um individualismo pietista do séc. XVII; ele está mergulhado nos Padres e na exegese medieval, às vezes usa alegoria (contra Ebeling) e muitas vezes usa a doutrina para ler o texto. O parecer destaca sua fórmula da \"organic hermeneutics\", em que teologia, ética e política formam o mesmo tecido, e diz que o método serve também contra o literalismo da política e das redes. Fonte: comentários do parecer (01_ACADEMICO/02_PRODUCAO/TESE_DOUTORADO/TESE).", subs:etapasDaSemente("a04")},
+  {id:"a12", t:"Spinoza, um filósofo do processo (E1p34)", mes:"", n:"Banco de ideias. Volta se um supervisor ou concurso pedir. Cadernos Espinosanos ou Journal of Early Modern Studies. Absorve \"conatus e agência\".", subs:etapasDaSemente("a12")},
+  {id:"a10", t:"Ebeling: a palavra como evento e os atos de fala", mes:"", n:"Banco de ideias. Volta com um dossiê sobre o tema. Síntese ou Estudos Teológicos. Absorve a ideia de \"proclamação\".", subs:etapasDaSemente("a10")},
+  {id:"a11", t:"As faculdades da alma de Aristóteles em Lutero", mes:"", n:"Banco de ideias. Volta com um dossiê ou concurso. Cadernos de Filosofia Alemã ou Analytica.", subs:etapasDaSemente("a11")},
+
+  /* A a08 ENTROU NA a14 e espera o seu toque: arquivar e decisao sua, feita no
+     aplicativo, e a semente nao a toma. As outras duas ja estao arquivadas, e nascem
+     assim para o aparelho novo ficar igual aos outros. */
+  {id:"a08", t:"Aspectos ético-políticos do comentário aos Gálatas", mes:"", n:"Entrou na a14 em 27/12/2026, com a nota do parecer; a pergunta 2 (amor e justiça) foi para o pós-doc no exterior. Falta só arquivar, no botão \"remover este item\".", subs:etapasDaSemente("a08")},
+  {id:"a02", t:"Set · A categoria de \"religião\" e a primeira modernidade", mes:"2026-09", n:"MTSR ou Numen (Brill). Spinoza e Hobbes. Obriga Nongbri, Masuzawa, Harrison e J. Z. Smith.", vida:"arquivado", vidaDesde:"2026-11-19", subs:etapasDaSemente("a02")},
+  {id:"a07", t:"Abr · Spinoza, eco do luteranismo?", mes:"2027-04", n:"JAAR ou Kriterion. Em chave genealogica, não de influência. Schmitt, Blumenberg e Löwith.", vida:"arquivado", vidaDesde:"2026-11-19", subs:etapasDaSemente("a07")}
 ];
 const LEITURAS_DEFAULT = [
   {id:"l1", t:"A · Clássicos fundadores", n:"Leitura seletiva e boas sínteses. Servem de pano de fundo que a virada crítica problematiza.", subs:[
@@ -391,11 +376,11 @@ const POSDOC_DEFAULT = [
     {id:"pd2-8", t:"Prever estágio BEPE no exterior (quesito positivo)", st:0},
     {id:"pd2-9", t:"Cadastro no SAGe atualizado", st:0}
   ]},
-  {id:"pd3", t:"Pós-doc no exterior", n:"Cresce do embrião de Gálatas, que é a peça de março de 2027 na esteira. Escreve-se o projeto uma vez e ele serve aos dois lados.", subs:[
-    {id:"pd3-1", t:"Extrair o projeto do artigo de Gálatas (amor, lei e justiça)", st:0},
+  {id:"pd3", t:"Pós-doc no exterior", n:"Parte da questão do amor e da justiça, a pergunta 2 do parecer: como o amor, que \"cumpre todas as leis\", se relaciona com a justiça, dado o peso da lei civil em Lutero? Sua resposta preliminar: amor e justiça pensados juntos, pelos dois reinos (interior e exterior); objeção que você mesmo deixou anotada: leis ou políticas teocráticas por se fundarem em conceitos bíblico-teológicos. Escreve-se o projeto uma vez e ele serve aos dois lados.", subs:[
+    {id:"pd3-1", t:"Escrever o projeto a partir da questão do amor e da justiça", st:0},
     {id:"pd3-2", t:"Mapear programas e supervisores em religious ethics", st:0},
     {id:"pd3-3", t:"Alinhar aos interlocutores da área", st:0},
-    {id:"pd3-4", t:"Confirmar o Journal of Religious Ethics como veículo do artigo", st:0}
+    {id:"pd3-4", t:"Confirmar o Journal of Religious Ethics como veículo do artigo que sair do projeto", st:0}
   ]},
   {id:"pd4", t:"Documentos comuns", n:"Servem aos três caminhos e também ao memorial de concurso.", subs:[
     {id:"pd4-1", t:"Lattes atualizado e revisado", st:0},
@@ -666,8 +651,8 @@ var MOTOR_CLASSES = ["URGENTE", "DECISAO", "RETOMADA", "ESTRATEGICO", "EM CURSO"
 var MOTOR_PESO_ORDEM = {alto: 0, medio: 1, baixo: 2};
 
 /* Ultimo dia do mes-alvo. O `mes` do pipeline ("2026-09") e a unica data dura
-   que existe num projeto de trilho — e ela e de verdade: e o calendario da
-   esteira, uma peca pronta por mes. */
+   que existe num projeto de trilho, e desde 27/12/2026 so a tem a peca com data
+   marcada: e o mes em que ela sai para o periodico. */
 var RETOMADA_DIAS = 14;
 var RETOMADA_KEY = "cron:retomadas-adiadas";
 /* ---- O SILENCIO ATRAVESSA APARELHOS (Fase 6B) ----
@@ -791,52 +776,40 @@ var VG_GRUPOS = {
 };
 var VG_ORDEM = ["A","B","C","publicacao","evento"];
 const TEC_SEED = "2026-07-28-limpa";
-const METAS_SEED = "2030-12-esteira-profix";
-/* AS ENTREGAS DO MES SEGUEM O PROFIX (19/11/2026). So tem entrega o mes em que
-   cai uma meta do projeto, e a entrega e SUBMETER. Os tres meses que ja
-   passaram ficam como estavam: sao o registro do que o calendario previa.
+const METAS_SEED = "2027-12-fila-pdr10";
+/* AS ENTREGAS DO MES SAO AS PECAS COM DATA, e a entrega e SUBMETER (27/12/2026).
+   Sao tres, e por isso estao escritas, e nao calculadas. Os indices sao os de
+   sempre: o id da meta e `art-<mes>-<indice>`. */
+const ROTEIRO = {
+  "2027-03":["Entrega de março: submeter Confusão de reinos",
+             "Entrega de março: submeter Uma categoria órfã"],
+  "2027-12":["Entrega de dezembro: submeter A politeia antes da queda"]
+};
+/* O ROTEIRO ANTERIOR: o de 19/11, nos meses que mudam, com os textos exatos dele. O
+   seed reconhece por aqui a entrega semeada que ninguem tocou: a que tem EXATAMENTE
+   este texto, nao concluida e nao trazida de outro mes. Se o mes ganhou outra
+   entrega no mesmo indice, ela e trocada; se o indice ficou vazio, ela e RETIRADA
+   (com lapide, para atravessar aparelhos). A editada, a concluida e a trazida ficam.
 
-   O ENSAIO BERGGRUEN continua em abril de 2027, no indice 1 de sempre (o id
-   art-2027-04-1 e o mesmo), e se soma ao que cair em abril. O indice 0 de
-   abril fica vazio (null) enquanto nenhuma meta cair la: a entrega antiga dele,
-   a a07, saiu. As pecas fora do projeto nao tem entrega do mes. */
-const ROTEIRO_MESES = ["janeiro","fevereiro","mar\u00e7o","abril","maio","junho","julho",
-                       "agosto","setembro","outubro","novembro","dezembro"];
-const ROTEIRO = (function(){
-  var r = {
-    "2026-08":["Entrega de agosto: A consciência em Lutero e Spinoza, pronta para submeter (JAAR/MTSR)"],
-    "2026-09":["Entrega de setembro: A categoria de \"religião\" e a primeira modernidade, pronta para submeter (MTSR/Numen)"],
-    "2026-10":["Entrega de outubro: A genealogia do secular e a Reforma, pronta para submeter (Religion/JAAR)"]
-  };
-  r["2027-04"] = [null, "Ensaio Berggruen: escrever e submeter"];
-  PROFIX_ESTEIRA.forEach(function(e){
-    var k = mesDoProfix(e.mes), lista = r[k] = r[k] || [], i = 0;
-    while(lista[i]) i++;
-    lista[i] = "Entrega de " + ROTEIRO_MESES[Number(k.slice(5, 7)) - 1] + ": submeter " +
-               e.curto + " (PROFIX, meta " + e.meta + ")";
-  });
-  return r;
-})();
-/* O ROTEIRO ANTERIOR: o de 30/10, nos meses que mudam. O seed reconhece por ele
-   a entrega semeada que ninguem tocou: a que tem EXATAMENTE este texto, nao
-   concluida e nao trazida de outro mes. Se o mes ganhou outra entrega no mesmo
-   indice, ela e trocada; se o indice ficou vazio, ela e RETIRADA (com lapide,
-   para atravessar aparelhos). A editada, a concluida e a trazida ficam.
-
-   QUANDO O PROFIX_INICIO MUDAR, este objeto passa a ser o ROTEIRO de agora. */
+   QUANDO O ROTEIRO MUDAR, este objeto passa a ser o ROTEIRO de agora, e o METAS_SEED
+   ganha outro nome. */
 const ROTEIRO_ANTERIOR = {
-  "2026-11":["Entrega de novembro: A politeia antes da queda, pronta para submeter (periódico em aberto)"],
-  "2026-12":["Entrega de dezembro: O uso civil da lei como categoria política, pronto para submeter (periódico em aberto)"],
-  "2027-01":["Entrega de janeiro: O método exegético em Lutero, pronto para submeter (MTSR/Síntese)"],
-  "2027-02":["Entrega de fevereiro: Interpretação bíblica em Lutero e Spinoza, pronta para submeter (Religion/JEMS)"],
-  "2027-03":["Entrega de março: Tolerância e libertas philosophandi, pronta para submeter (JAAR/IHR)"],
-  "2027-04":["Entrega de abril: Spinoza, eco do luteranismo?, pronta para submeter (JAAR/Kriterion)",
-           "Ensaio Berggruen: escrever e submeter (meta única do mês)"],
-  "2027-05":["Entrega de maio: Gálatas ético-político, pronto para submeter (Journal of Religious Ethics)"],
-  "2027-06":["Entrega de junho: A teologia da glória como crítica da ideologia, pronta para submeter (Numen/IJPT)"],
-  "2027-07":["Entrega de julho: Ebeling, a palavra como evento e os atos de fala, pronto para submeter (Síntese/Estudos Teológicos)"],
-  "2027-08":["Entrega de agosto: As faculdades da alma de Aristóteles em Lutero, pronto para submeter (Cad. de Filosofia Alemã/Analytica)"],
-  "2027-09":["Entrega de setembro: Spinoza, um filósofo do processo (E1p34), pronto para submeter (Cadernos Espinosanos/JEMS)"]
+  "2026-08":["Entrega de agosto: A consciência em Lutero e Spinoza, pronta para submeter (JAAR/MTSR)"],
+  "2026-09":["Entrega de setembro: A categoria de \"religião\" e a primeira modernidade, pronta para submeter (MTSR/Numen)"],
+  "2026-10":["Entrega de outubro: A genealogia do secular e a Reforma, pronta para submeter (Religion/JAAR)"],
+  "2027-03":["Entrega de março: submeter Confusão de reinos (PROFIX, meta 1)",
+             "Entrega de março: submeter Uma categoria órfã (PROFIX, meta 1)"],
+  "2027-04":[null, "Ensaio Berggruen: escrever e submeter"],
+  "2027-06":["Entrega de junho: submeter A politeia antes da queda (PROFIX, meta 2)",
+             "Entrega de junho: submeter O uso civil da lei como categoria política (PROFIX, meta 2)"],
+  "2027-09":["Entrega de setembro: submeter Como se Deus não existisse (PROFIX, meta 3)"],
+  "2027-12":["Entrega de dezembro: submeter Aspectos ético-políticos do comentário aos Gálatas (PROFIX, meta 4)"],
+  "2028-06":["Entrega de junho: submeter Tolerância e libertas philosophandi (PROFIX, meta 5)"],
+  "2028-12":["Entrega de dezembro: submeter Fundamento involuntarista e meios indiretos (título a definir) (PROFIX, meta 6)"],
+  "2029-06":["Entrega de junho: submeter Interpretação bíblica em Lutero e Spinoza (PROFIX, meta 7)"],
+  "2029-12":["Entrega de dezembro: submeter Imanência e transcendência (PROFIX, meta 8)"],
+  "2030-06":["Entrega de junho: submeter A crítica da teologia da glória como crítica da ideologia (PROFIX, meta 9)"],
+  "2030-12":["Entrega de dezembro: submeter Nacionalismo cristão e idolatria política (PROFIX, meta 10)"]
 };
 
 /* ================== SINCRONIA ONLINE — Fase 9A ==================

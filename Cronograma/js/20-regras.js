@@ -661,10 +661,15 @@ function priorizadoRecentemente(painel, projId){
   return false;
 }
 
+/* O BANCO DE IDEIAS (27/12/2026) fica no fim da esteira, e a peca se reconhece pela
+   nota, que comeca assim. Ela espera de proposito: nao e cobrada como parada nem
+   sugerida, mesmo com uma etapa ja marcada. Escolhe-la na semana continua na sua mao. */
+function ideiaGuardada(pr){ return /^Banco de ideias\b/.test(String((pr && pr.n) || "")); }
+
 /* Um projeto so e candidato se houver o que fazer nele HOJE. Espelha os
    filtros das retomadas, e pela mesma razao: decisao sua nao e esquecimento. */
 function candidatoDoMotor(P, pr){
-  if(projConcluido(pr)) return null;
+  if(projConcluido(pr) || ideiaGuardada(pr)) return null;
   var ultimo = "", comecou = false, temAtivo = false, adiadoAte = "";
   (pr.subs || []).forEach(function(sx){
     var x = normSub(sx);
@@ -879,7 +884,7 @@ function migrarPrioridadesFeitas(){
         chamar isso de esquecimento e transformar uma decisao sua em cobranca.
      3. `voltar_em` no futuro fica de fora. Adiar ate 15/10 e ser lembrado em
         20/09 e o mesmo erro, so que pior, porque voce ja tinha respondido.
-     4. concluido fica de fora.
+     4. concluido fica de fora, e a peca do banco de ideias tambem.
 
    O TEXTO NUNCA E INVENTADO. A linha diz "N dias sem avanco" e o subtitulo e o
    estagio real do trilho, lido pelo estagioDoTrilho. Nunca "trabalhar no
@@ -913,7 +918,7 @@ function retomadas(limite){
   var adiadas = retomadasAdiadas(), hojeStr = ymd(now), out = [];
   PAINEIS.forEach(function(P){
     vivos(getProjs(P.id)).forEach(function(pr){
-      if(projConcluido(pr)) return;
+      if(projConcluido(pr) || ideiaGuardada(pr)) return;
       var chave = P.id + "/" + pr.id;
       if(retomadaSilenciada(adiadas, chave, hojeStr)) return;  /* silenciada */
       var ultimo = "", comecou = false, temAtivo = false;
@@ -1055,19 +1060,22 @@ function concluidas(){
   });
   return fora;
 }
-/* O subtitulo do painel. Na esteira ele CONTA o que esta na fila e diz de que
-   mes a que mes ela vai — era um texto fixo ("14 pecas · ago/26 a set/27") que
-   ficava errado a cada peca que entrava, saia ou mudava de mes. Nos outros
-   paineis, o texto de sempre. */
+/* O subtitulo do painel. Na esteira ele CONTA — era um texto fixo ("14 pecas ·
+   ago/26 a set/27") que ficava errado a cada peca que entrava, saia ou mudava de
+   mes. Desde 27/12/2026, com mes so na peca de data marcada, ele diz quantas estao
+   na fila, a data mais proxima e quantas ideias esperam. Nos outros paineis, o
+   texto de sempre. */
 function subDoPainel(P){
   if(!P || !P.concluidosSaem) return P ? P.sub : "";
-  var fila = naFila(P.id, getProjs(P.id) || []);
-  if(!fila.length) return "nenhuma peça na fila";
+  var tudo = naFila(P.id, getProjs(P.id) || []);
+  if(!tudo.length) return "nenhuma peça na fila";
+  var fila = tudo.filter(function(p){ return !ideiaGuardada(p); }), ideias = tudo.length - fila.length;
   var meses = fila.map(function(p){ return p.mes; }).filter(Boolean).sort();
-  var conta = fila.length + (fila.length === 1 ? " peça" : " peças");
-  if(!meses.length) return conta;
-  var de = mesAbrev(meses[0]), ate = mesAbrev(meses[meses.length - 1]);
-  return conta + " · " + (de === ate ? de : de + " a " + ate);
+  var partes = [];
+  if(fila.length) partes.push(fila.length + (fila.length === 1 ? " peça" : " peças"));
+  if(meses.length) partes.push("a próxima até " + mesAbrev(meses[0]));
+  if(ideias) partes.push(ideias + (ideias === 1 ? " ideia" : " ideias"));
+  return partes.join(" · ");
 }
 /* A PECA CORRENTE DA ESTEIRA — e por que ela deixou de ser "a peca do mes".
 
@@ -1127,12 +1135,13 @@ function ritmoDoRegistro(){
 /* Artigos entregues contra previstos. "Previsto" e a peca cujo mes ja chegou;
    "entregue" e a peca com todas as etapas que contam concluidas — a mesma
    regra do pecaDoMes, e nao uma segunda contagem paralela que um dia
-   discordaria dela. */
+   discordaria dela. O `total` e o da fila, com mes ou sem, e sem as ideias: a
+   mesma conta do subtitulo da esteira. */
 function entregaDosArtigos(){
-  var projs = vivos(getProjs("pipeline")).filter(function(p){ return p.mes; });
-  var previstos = projs.filter(function(p){ return p.mes <= monthKey; });
+  var projs = vivos(getProjs("pipeline"));
+  var previstos = projs.filter(function(p){ return p.mes && p.mes <= monthKey; });
   return {previstos:previstos.length, entregues:previstos.filter(projConcluido).length,
-          total:projs.length};
+          total:projs.filter(function(p){ return !projConcluido(p) && !ideiaGuardada(p); }).length};
 }
 /* EM ABERTO E O QUE AINDA PEDE ALGUMA COISA DE VOCE: a vaga nao triada e a
    marcada "vou me candidatar". Descartada, arquivada, enviada e desistida ja

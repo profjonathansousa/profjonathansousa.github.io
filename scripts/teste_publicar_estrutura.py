@@ -277,6 +277,12 @@ def principal():
              "projeto sem id"),
             ({"_gerado_em": "x", "paineis": {"pipeline": [
                 {"id": "a01"}, {"id": "a01"}]}}, "id repetido"),
+            ({"_gerado_em": "x", "ordem": ["a01"],
+              "paineis": {"pipeline": [{"id": "a01"}]}}, "com a ordem fora de forma"),
+            ({"_gerado_em": "x", "ordem": {"pipeline": ["a01", "a99"]},
+              "paineis": {"pipeline": [{"id": "a01"}]}}, "com a ordem citando peca que ela nao traz"),
+            ({"_gerado_em": "x", "ordem": {"pipeline": ["a01", "a01"]},
+              "paineis": {"pipeline": [{"id": "a01"}]}}, "com id repetido na ordem"),
         ]:
             try:
                 D._conferir_entrada(ruim)
@@ -285,6 +291,20 @@ def principal():
                 ok(True, "recusa estrutura " + nome)
         ok(json.dumps(BASE.linhas, sort_keys=True) == base_antes,
            "e nenhuma delas encostou na base")
+
+        print("\n=== 5b. A ordem da fila e a peca sem mes (27/12/2026) ===")
+        com_ordem = estrutura("2026-09-13T12:00:00Z")
+        com_ordem["ordem"] = {"pipeline": ["a02", "a01"]}
+        for p in com_ordem["paineis"]["pipeline"]:
+            p["mes"] = "2027-12" if p["id"] == "a02" else ""
+        r = publicar(com_ordem)
+        ok(r == 0, "a publicacao com ordem termina bem", r)
+        with open(D.ARQ_ENTRADA, encoding="utf-8") as f:
+            ok(json.load(f)["ordem"] == {"pipeline": ["a02", "a01"]}, "a ordem vai no arquivo")
+        ok(BASE.linhas["pipeline/a01"]["valor"]["mes"] == "" and
+           BASE.linhas["pipeline/a02"]["valor"]["mes"] == "2027-12",
+           "e a base registra tambem a peca SEM mes: e o que deixa um mes seu valer depois",
+           [BASE.linhas["pipeline/a01"]["valor"], BASE.linhas["pipeline/a02"]["valor"]])
 
         print("\n=== 6. O --seco nao escreve nada, em lugar nenhum ===")
         antes = open(D.ARQ_ENTRADA, encoding="utf-8").read()

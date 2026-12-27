@@ -175,7 +175,7 @@ aleatório, nada dependente da hora.
 
 Fora sempre: concluído · sem etapa aberta · adiado com `voltar_em` futuro ·
 abandonado · inaplicável · já é prioridade manual · dispensado · já visível numa
-rotina.
+rotina · peça do banco de ideias (ver "A esteira é uma fila").
 
 **Peso alto não elege sozinho.** Um painel estratégico com doze projetos dentro
 não diz qual importa hoje. Exige-se vínculo real: o projeto já começou, ou você
@@ -196,9 +196,10 @@ painel.
 Projeto importante sem avanço há 14 dias ou mais. **Lembrete, não cobrança** — e
 nunca vira prioridade sozinha.
 
-A data vem de `sub.em`, que já atravessa aparelhos. Quatro filtros evitam o
+A data vem de `sub.em`, que já atravessa aparelhos. Cinco filtros evitam o
 falso abandono: só projeto já começado; `vida` adiado/abandonado/inaplicável
-fica de fora; `voltar_em` no futuro é respeitado; concluído sai.
+fica de fora; `voltar_em` no futuro é respeitado; concluído sai; a peça do banco
+de ideias espera de propósito e também sai.
 
 O texto é sempre "N dias sem avanço" + **o estágio real do Trilho**.
 
@@ -2214,8 +2215,8 @@ a publicação nova não chega, o prefixo antigo é tirado **na tela**
 (`tituloDaPeca`), e só de peça que tem `mes`. O `editProj` ignora o texto igual
 ao que a tela mostra: sem isso, tocar no título e sair gravaria a versão sem o
 prefixo como edição sua. O `curto` do Hoje usa a mesma função, e o subtítulo da
-esteira deixou de ser texto fixo: `subDoPainel` conta a fila e diz de que mês a
-que mês ela vai.
+esteira deixou de ser texto fixo: `subDoPainel` conta a fila (desde 27/12, com a
+data mais próxima e as ideias guardadas).
 
 **A peça concluída sai da fila.** Nos painéis com `concluidosSaem` (hoje, só a
 esteira), a peça cuja etapa que conta está toda concluída sai do painel
@@ -2235,46 +2236,6 @@ HTML (`#arquivo`, `#painel-arquivo`) e a chave `cron:painel-open:arquivo` não
 mudaram, para não perder o aberto/fechado de cada aparelho.
 
 Testes: `teste_sync.js`, seção 79.
-
-#### A esteira segue o PROFIX (2026-11-19)
-
-**O mês de cada artigo é o da sua meta no projeto PROFIX-RJ**, que é o mês da
-submissão, e não mais uma peça por mês. Os meses sem meta ficam vazios. As
-peças que não estão no projeto (a04, a10, a11, a12) vão para o fim da fila, uma
-por mês, nos meses 49 a 52. A tabela mora no `00-config.js`: `PROFIX_ESTEIRA`
-(peça, meta, mês do projeto) e `ESTEIRA_DEPOIS`.
-
-**Os meses do projeto contam do depósito da primeira parcela**, que ainda não
-aconteceu. `PROFIX_INICIO` é o mês 1, **provisório** (jan/27) até o depósito, e
-`mesDoProfix(n)` é a única conta. Quando o depósito sair:
-
-1. trocar o `PROFIX_INICIO` e pôr o `ROTEIRO` de agora no `ROTEIRO_ANTERIOR`;
-2. `node scripts/gerar_entrada_esteira.js /caminho/entrada-nova.json` — monta a
-   estrutura com título, nota e mês da semente, e as etapas do arquivo publicado;
-3. publicar (`dobrar_toques.py --publicar-estrutura`, ou a mesma função
-   `cron_publicar_estrutura` pelo conector), e só então o `entrada.json` vai
-   para a `main`.
-
-Todas as peças andam juntas, e nenhuma passa à frente de outra.
-
-**A semente acompanha.** Títulos sem o mês; notas com "PROFIX: meta N (mês X,
-frente Y)"; a00 entra na semente (antes só vinha pela entrada) com a etapa que
-não se aplica; a15, a16 e a17 são novas; a02 e a07 nascem arquivadas.
-
-**As entregas do mês também.** Só tem entrega o mês em que cai uma meta, e a
-entrega é *submeter*. O `ROTEIRO` é calculado da mesma tabela; os três meses que
-já passaram ficam como estavam. O ensaio Berggruen continua em abril de 2027, no
-índice 1 de sempre, e se soma ao que cair em abril. O seed passou a **retirar**
-a entrega semeada intocada cujo índice ficou vazio (com lápide, pelo SYNC), além
-de trocar a que ganhou outra: novembro e dezembro de 2026 perdem a entrega, e a
-de abril da a07 sai. A editada, a concluída e a trazida ficam, no relatório.
-
-Primeira publicação por este caminho: 19/11/2026, pelo conector do Supabase
-(`select * from cron_publicar_estrutura(...)`), com autorização do autor.
-
-Testes: `teste_sync.js`, seções 77 e 78 (reescritas), 70, 71 e 75 (passam a
-escolher peças vivas); `teste_hoje.js`, as seções que usavam a a02 e a a07
-como peças ativas.
 
 #### A estrutura que você decide atravessa aparelhos (2026-11-19)
 
@@ -2318,8 +2279,8 @@ publicação: olhando só o aparelho, um nome editado e um nome antigo são
 indistinguíveis, e subir um nome antigo desfaria a publicação nos outros.
 
 **O marcador de submissão.** Em "Encerrados", cada peça concluída diz "não
-submetida" (com "submeter até <mês> (mês N do PROFIX)" quando é meta do
-projeto) ou "submetida em dd/mm/aaaa", com o botão que marca ou desfaz.
+submetida" (com "submeter até <mês>" quando a peça tem mês) ou "submetida em
+dd/mm/aaaa", com o botão que marca ou desfaz.
 
 Continua local, por desenho: casa/fora, a identidade do aparelho, o token, os
 caches e o estado de tela (ver "Continua local").
@@ -2362,6 +2323,60 @@ marcar no painel novo.
 
 Testes: `teste_sync.js`, seções 81 e 82; `teste_hoje.js`, seções 48 (a semana, a
 lista que passa a vez) e 49 (o `desde`, a grade fixa, o painel desconhecido).
+
+#### A esteira é uma fila (2026-12-27)
+
+**Quem vem antes é quem está antes na lista, e só tem mês a peça com data para
+submeter.** São três: a a00 e a a01, já escritas (março de 2027), e a a13
+(dezembro de 2027). Depois vêm os outros sete artigos do projeto (PDR-10), na
+ordem dele. O "mês N" que está na nota é o do projeto, contado do início dele, e
+serve de ordem, não de data. Até aqui toda peça tinha mês, tirado das metas de um
+projeto anterior.
+
+**O banco de ideias fica no fim da própria fila** (a03, a04, a12, a10 e a11). A
+peça se reconhece pela nota, que começa com "Banco de ideias" (`ideiaGuardada`), e
+no cartão "ideia" ocupa o lugar do mês. Ela espera de propósito: não é cobrada
+como parada nem sugerida, mesmo com uma etapa já marcada. Elegê-la na semana
+continua na sua mão, e ela volta à fila quando a nota muda.
+
+**Arquivar continua sendo decisão sua.** A a08 entrou na a14, com a nota dela, e a
+publicação não a arquiva: o toque é seu, em "remover este item". A a02 e a a07
+seguem arquivadas.
+
+**As entregas do mês são as três peças com data**, e a entrega é *submeter*. O
+`ROTEIRO` passou a ser escrito, e não calculado. Quando ele muda, o de agora vira
+o `ROTEIRO_ANTERIOR`, e o seed compara: a meta semeada que ninguém tocou é trocada
+ou retirada (com lápide, pelo SYNC); a editada, a concluída e a trazida ficam, e
+vão para o `cron:metas-seed-relatorio`.
+
+**A meta apagada não volta.** O seed acrescentava toda meta de id ausente, sem
+separar a nova da que você tinha apagado. Agora ele consulta a lápide no cache da
+sincronia (`lapideDaMeta`): com o mesmo texto, a meta não volta; com outro texto, é
+uma entrega nova, e sobe na hora para vencer a lápide.
+
+**A primeira etapa da a00 nasce pronta.** Ela foi publicada concluída, sem marca
+no banco, e a semente de 19/11 a trouxe por fazer. O notificador e o widget viam
+um artigo pronto parado no Brainstorm. A semente foi corrigida, e a cópia que já a
+tinha guardado é acertada na abertura, só onde ninguém tocou na etapa.
+
+**Para mudar a fila:**
+
+1. mudar o `PIPELINE_DEFAULT` (ordem, `mes`, nota). Se mudar a entrega de um mês,
+   pôr o `ROTEIRO` de agora no `ROTEIRO_ANTERIOR` e trocar o `METAS_SEED`;
+2. `node scripts/gerar_entrada_esteira.js /caminho/entrada-nova.json`: monta a
+   estrutura com título, nota, mês e ordem da semente, e as etapas do arquivo
+   publicado;
+3. publicar (`dobrar_toques.py --publicar-estrutura`, ou a mesma função
+   `cron_publicar_estrutura` pelo conector). Só então a semente e o `entrada.json`
+   vão para a `main`, **no mesmo commit**: o notificador lê os dois.
+
+O publicador recusa a ordem que repete um id ou cita peça que a publicação não
+traz.
+
+Testes: `teste_sync.js`, seções 77 a 79 e 83 (o `entrada.json` de verdade sobre um
+aparelho com a esteira antiga); `teste_hoje.js`, seção 51;
+`teste_publicar_estrutura.py`, seção 5b; `teste_avisos.mjs` (o artigo pronto não é
+sugerido).
 
 ### 9G-0 B2 — O `cron:arquivo` aposentado
 

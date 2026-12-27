@@ -339,6 +339,15 @@ const rAmanha = D.resumoDoDia(D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA
                                               instante: D.instanteDeAmanha(new Date(2027, 0, 16, 18, 0)) }));
 ok(rAmanha.data === '2027-01-17' && rAmanha.nome === 'Domingo', '(dia) amanhã é outro contexto, ao meio-dia', [rAmanha.data, rAmanha.nome]);
 ok(rSeg.prioridades.length === 0, '(dia) segunda é semana nova: as prioridades da W02 não vêm junto', rSeg.prioridades);
+// O ARTIGO PRONTO NÃO É SUGERIDO (27/12/2026). A primeira etapa da a00 nunca teve
+// marca no banco: ela nasceu concluída na publicação. Com ela por fazer na semente, o
+// aviso mandava começar um artigo pronto desde outubro.
+const PRONTO = ['a00-2', 'a00-4', 'a00-4b', 'a00-5', 'a00-6'].map((s) =>
+  L('item', 'pipeline/a00/' + s, { st: 2, vida: 'ativo', motivo: '', voltar_em: '', vidaDesde: '' }));
+const sugeridas = (linhas) => resumo(13, 12, linhas).sugeridas.map((x) => x.nome);
+ok(sugeridas(PRONTO.slice(0, 3)).some((x) => /Confusão de reinos/.test(x)) &&
+   !sugeridas(PRONTO).some((x) => /Confusão de reinos/.test(x)),
+   '(dia) o artigo começado é sugerido; o pronto, não', [sugeridas(PRONTO.slice(0, 3)), sugeridas(PRONTO)]);
 
 console.log('\n=== Dia. Os textos ===');
 const av12 = D.montarAvisoDoDia('12h', rQua, null);

@@ -3689,7 +3689,7 @@ console.log("\n=== 75. A entrada move o mes da peca (30/10/2026) ===");
          nao a semente, que desde 30/10 ja traz a esteira nova: a peca que anda
          esta no mes antigo, e as duas novas ainda nao existem. */
   const A = criarAparelho("mac", srv);
-  /* Desde 19/11/2026 a semente segue o PROFIX: o aparelho de 30/10 e montado
+  /* A semente ja tem outra esteira: o aparelho de 30/10 e montado
      com os meses de entao, de a01 a a12, todas vivas. */
   const MES_ANTIGO = {a01: "2026-08", a02: "2026-09", a03: "2026-10",
                       a04: "2026-11", a05: "2026-12", a06: "2027-01", a07: "2027-02", a08: "2027-03",
@@ -3835,128 +3835,155 @@ console.log("\n=== 76. A copia da base nunca fica a frente da entrada aplicada (
      "5. aparelho sem entrada aplicada nao guarda a base", r);
 }
 
-console.log("\n=== 77. As entregas do mes seguem o PROFIX: troca, retira e preserva (19/11/2026) ===");
+console.log("\n=== 77. As entregas do mes: troca, retira, preserva e nao ressuscita (19/11 e 27/12/2026) ===");
 {
-  /* A esteira passou ao cronograma do PROFIX. O seed so acrescenta por id
-     ausente; para o que JA foi semeado, ele troca a entrega que ninguem tocou
-     quando o mes ganhou outra no mesmo indice, e a RETIRA quando o indice
-     ficou vazio. As duas coisas pelo caminho de uma edicao sua (setMetas +
-     tocarMeta), para atravessar aparelhos. A editada, a concluida e a trazida
-     ficam como estao. */
+  /* A esteira mudou, e so tem entrega o mes de uma peca com data. Para o que JA foi
+     semeado, o seed troca a entrega que ninguem tocou quando o mes ganhou outra no
+     mesmo indice, e a RETIRA quando o indice ficou vazio. As duas coisas pelo
+     caminho de uma edicao sua (setMetas + tocarMeta), para atravessar aparelhos. A
+     editada, a concluida e a trazida ficam como estao. */
   const srv = criarServidor();
   const R = vm.runInContext("({novo: ROTEIRO, antigo: ROTEIRO_ANTERIOR, seed: METAS_SEED})",
                             criarAparelho("leitor", srv));
-  /* O aparelho de hoje: o seed de 30/10 aplicado. */
+  const J = JSON.stringify;
+  /* O aparelho de hoje: o seed de 19/11 aplicado, com o que voce pode ter feito. */
   const inicial = () => ({
-    "cron:metas-seed": JSON.stringify("2027-09-esteira-14"),
-    "cron:metas:2026-11": JSON.stringify([{id: "art-2026-11-0", t: R.antigo["2026-11"][0], done: false}]),
-    "cron:metas:2026-12": JSON.stringify([{id: "art-2026-12-0", t: "Entrega de dezembro: o texto que eu escrevi", done: false}]),
-    "cron:metas:2027-01": JSON.stringify([{id: "art-2027-01-0", t: R.antigo["2027-01"][0], done: true}]),
-    "cron:metas:2027-02": JSON.stringify([{id: "art-2027-02-0", t: R.antigo["2027-02"][0], done: false, de: "2027-01"}]),
-    "cron:metas:2027-03": JSON.stringify([{id: "art-2027-03-0", t: R.antigo["2027-03"][0], done: false}]),
-    "cron:metas:2027-04": JSON.stringify([
-      {id: "art-2027-04-0", t: R.antigo["2027-04"][0], done: false},
+    "cron:metas-seed": J("2030-12-esteira-profix"),
+    "cron:metas:2026-10": J([
+      {id: "art-2026-10-0", t: R.antigo["2026-10"][0], done: false},
+      {id: "m9", t: "uma meta minha de outubro", done: false}]),
+    "cron:metas:2027-03": J([
+      {id: "art-2027-03-0", t: R.antigo["2027-03"][0], done: false},
+      {id: "art-2027-03-1", t: "Entrega de março: o texto que eu escrevi", done: false}]),
+    "cron:metas:2027-04": J([
       {id: "art-2027-04-1", t: R.antigo["2027-04"][1], done: false},
       {id: "m1", t: "uma meta minha de abril", done: false}]),
-    "cron:metas:2027-05": JSON.stringify([{id: "art-2027-05-0", t: R.antigo["2027-05"][0], done: false}])
+    "cron:metas:2027-06": J([
+      {id: "art-2027-06-0", t: R.antigo["2027-06"][0], done: true},
+      {id: "art-2027-06-1", t: R.antigo["2027-06"][1], done: false, de: "2027-05"}]),
+    "cron:metas:2028-06": J([{id: "art-2028-06-0", t: R.antigo["2028-06"][0], done: false}])
   });
   const meta = (D, mes, id) => (D.getMetas(mes) || []).find(m => m.id === id) || null;
   const filaMeta = (D) => (D.LS("cron:sync-fila", []) || []).filter(x => x.dominio === "meta").map(x => x.chave).sort();
 
-  ok(!R.novo["2026-11"] && !R.novo["2026-12"] && R.novo["2027-04"][0] === null &&
-     R.novo["2027-04"][1] === "Ensaio Berggruen: escrever e submeter",
-     "0. o roteiro novo: novembro e dezembro sem entrega; abril so com o Berggruen, no indice de sempre",
-     {nov: R.novo["2026-11"], abr: R.novo["2027-04"]});
+  ok(Object.keys(R.novo).join(" ") === "2027-03 2027-12" && R.novo["2027-03"].length === 2 &&
+     R.novo["2027-12"].length === 1 && !/PROFIX|Berggruen/.test(J(R.novo)),
+     "0. o roteiro novo: so marco e dezembro de 2027", R.novo);
 
   const A = criarAparelho("mac", srv, {storage: inicial()});
-  ok(!meta(A, "2026-11", "art-2026-11-0") && !meta(A, "2027-05", "art-2027-05-0"),
+  ok(!meta(A, "2026-10", "art-2026-10-0") && !meta(A, "2028-06", "art-2028-06-0"),
      "1. a entrega semeada intocada de um mes que ficou sem meta e retirada",
-     {nov: A.getMetas("2026-11"), mai: A.getMetas("2027-05")});
-  ok(!meta(A, "2027-04", "art-2027-04-0"), "   a de abril tambem (era a a07, que saiu)");
+     {out: A.getMetas("2026-10"), jun: A.getMetas("2028-06")});
+  ok(!meta(A, "2027-04", "art-2027-04-1"), "   o ensaio de abril tambem");
+  ok(meta(A, "2026-10", "m9").t === "uma meta minha de outubro" &&
+     meta(A, "2027-04", "m1").t === "uma meta minha de abril" && A.getMetas("2027-04").length === 1,
+     "   e as suas, dos mesmos meses, ficam", A.getMetas("2027-04"));
   ok(meta(A, "2027-03", "art-2027-03-0").t === R.novo["2027-03"][0],
      "2. a do mes que ganhou outra meta e trocada", meta(A, "2027-03", "art-2027-03-0"));
-  ok((meta(A, "2027-03", "art-2027-03-1") || {}).t === R.novo["2027-03"][1],
-     "   e a segunda meta do mes nasce", meta(A, "2027-03", "art-2027-03-1"));
-  ok(meta(A, "2027-04", "art-2027-04-1").t === "Ensaio Berggruen: escrever e submeter" &&
-     meta(A, "2027-04", "m1").t === "uma meta minha de abril" && A.getMetas("2027-04").length === 2,
-     "3. o ensaio Berggruen fica em abril, sem o 'meta unica', e a sua meta de abril fica",
-     A.getMetas("2027-04"));
-  ok(meta(A, "2026-12", "art-2026-12-0").t === "Entrega de dezembro: o texto que eu escrevi",
-     "4. a que voce editou fica como esta");
-  ok(meta(A, "2027-01", "art-2027-01-0").done === true, "   a concluida tambem");
-  ok(meta(A, "2027-02", "art-2027-02-0").t === R.antigo["2027-02"][0], "   e a trazida de outro mes tambem");
-  ok((meta(A, "2027-09", "art-2027-09-0") || {}).t === R.novo["2027-09"][0] &&
-     (meta(A, "2030-12", "art-2030-12-0") || {}).t === R.novo["2030-12"][0],
-     "5. o mes da meta que nao tinha entrega semeada nasce com ela, ate o mes 48",
-     [meta(A, "2027-09", "art-2027-09-0"), meta(A, "2030-12", "art-2030-12-0")]);
-  const esperadas = ["2026-11/art-2026-11-0", "2027-03/art-2027-03-0", "2027-04/art-2027-04-0",
-                     "2027-04/art-2027-04-1", "2027-05/art-2027-05-0"];
-  ok(JSON.stringify(filaMeta(A)) === JSON.stringify(esperadas),
-     "6. so as trocadas e as retiradas sobem, pelo SYNC", filaMeta(A));
+  ok(meta(A, "2027-03", "art-2027-03-1").t === "Entrega de março: o texto que eu escrevi",
+     "3. a que voce editou fica como esta");
+  ok(meta(A, "2027-06", "art-2027-06-0").done === true, "   a concluida tambem");
+  ok(meta(A, "2027-06", "art-2027-06-1").t === R.antigo["2027-06"][1], "   e a trazida de outro mes tambem");
+  ok((meta(A, "2027-12", "art-2027-12-0") || {}).t === R.novo["2027-12"][0],
+     "4. o mes que ainda nao tinha a entrega nasce com ela", A.getMetas("2027-12"));
+  const esperadas = ["2026-10/art-2026-10-0", "2027-03/art-2027-03-0", "2027-04/art-2027-04-1", "2028-06/art-2028-06-0"];
+  ok(J(filaMeta(A)) === J(esperadas), "5. so as trocadas e as retiradas sobem, pelo SYNC", filaMeta(A));
   const fila = (A.LS("cron:sync-fila", []) || []).filter(x => x.dominio === "meta");
   ok(fila.filter(x => x.del).map(x => x.chave).sort().join(" ") ===
-     "2026-11/art-2026-11-0 2027-04/art-2027-04-0 2027-05/art-2027-05-0",
+     "2026-10/art-2026-10-0 2027-04/art-2027-04-1 2028-06/art-2028-06-0",
      "   e as retiradas sobem como lapide", fila.map(x => [x.chave, x.del]));
   const rel = A.LS("cron:metas-seed-relatorio", null) || {};
-  ok(JSON.stringify((rel.trocadas || []).slice().sort()) === JSON.stringify(["2027-03/art-2027-03-0", "2027-04/art-2027-04-1"]) &&
-     JSON.stringify((rel.retiradas || []).slice().sort()) ===
-       JSON.stringify(["2026-11/art-2026-11-0", "2027-04/art-2027-04-0", "2027-05/art-2027-05-0"]) &&
-     (rel.intocadas || []).map(x => x.id).sort().join(" ") === "art-2026-12-0 art-2027-01-0 art-2027-02-0",
-     "7. o relatorio diz o que trocou, o que retirou e o que nao tocou", rel);
+  ok(J(rel.trocadas) === J(["2027-03/art-2027-03-0"]) &&
+     J((rel.retiradas || []).slice().sort()) ===
+       J(["2026-10/art-2026-10-0", "2027-04/art-2027-04-1", "2028-06/art-2028-06-0"]) &&
+     (rel.intocadas || []).map(x => x.id).sort().join(" ") === "art-2027-03-1 art-2027-06-0 art-2027-06-1",
+     "6. o relatorio diz o que trocou, o que retirou e o que nao tocou", rel);
   ok(A.LS("cron:metas-seed", null) === R.seed, "   e a marca do seed avancou");
 
   A.__conectar();
   await A.SYNC.drenarFila();
   const linha = (k) => srv.linhas.filter(l => l.dominio === "meta" && l.chave === k);
-  ok(linha("2026-11/art-2026-11-0").length === 1 && linha("2026-11/art-2026-11-0")[0].del === true,
-     "8. no estado compartilhado, a retirada e uma lapide", linha("2026-11/art-2026-11-0"));
+  ok(linha("2028-06/art-2028-06-0").length === 1 && linha("2028-06/art-2028-06-0")[0].del === true,
+     "7. no estado compartilhado, a retirada e uma lapide", linha("2028-06/art-2028-06-0"));
 
   /* IDEMPOTENTE: rodar de novo, mesmo sem a marca do seed, nao sobe nada. */
   const arm = Object.assign({}, A.__armazem);
   delete arm["cron:metas-seed"]; delete arm["cron:sync-fila"];
   const A2 = criarAparelho("mac", srv, {storage: arm});
-  ok(filaMeta(A2).length === 0, "9. rodar de novo nao sobe nada", filaMeta(A2));
+  ok(filaMeta(A2).length === 0, "8. rodar de novo nao sobe nada", filaMeta(A2));
 
   /* O OUTRO APARELHO, partindo do mesmo estado, chega as mesmas chaves. */
   const B = criarAparelho("iphone", srv, {storage: inicial()}).__conectar();
   await B.SYNC.drenarFila();
   ok(linha("2027-03/art-2027-03-0").length === 1 && linha("2027-03/art-2027-03-0")[0].valor.t === R.novo["2027-03"][0] &&
-     linha("2026-11/art-2026-11-0").length === 1,
-     "10. dois aparelhos: uma linha por meta, com o mesmo valor",
-     [linha("2027-03/art-2027-03-0"), linha("2026-11/art-2026-11-0")]);
+     linha("2028-06/art-2028-06-0").length === 1,
+     "9. dois aparelhos: uma linha por meta, com o mesmo valor",
+     [linha("2027-03/art-2027-03-0"), linha("2028-06/art-2028-06-0")]);
+
+  /* A QUE VOCE APAGOU NAO VOLTA (27/12/2026). O seed so olhava se o id existia, e
+     recriava a meta apagada a mao no primeiro roteiro novo. Aqui, a mesma entrega
+     de hoje, com o seed de amanha: apagada, continua apagada. */
+  const srvC = criarServidor();
+  const C = criarAparelho("mac", srvC).__conectar();
+  vm.runInContext('mesAtivo = "2027-12"', C);
+  C.delMeta(C.getMetas("2027-12").findIndex(m => m.id === "art-2027-12-0"));
+  await C.SYNC.drenarFila();
+  const reabrir = (mexer) => { const a = Object.assign({}, C.__armazem); a["cron:metas-seed"] = J("outro-roteiro");
+    if (mexer) mexer(a); return criarAparelho("mac", srvC, {storage: a}); };
+  ok(!meta(C, "2027-12", "art-2027-12-0") && !meta(reabrir(), "2027-12", "art-2027-12-0"),
+     "10. a entrega que voce apagou nao volta com um roteiro novo");
+  /* Ja a lapide de OUTRA entrega, no mesmo mes e indice, nao segura a nova; e a nova
+     sobe na hora, senao a lapide antiga a apagaria em quem baixasse tudo. */
+  const D = reabrir(a => { a["cron:sync-cache"] = a["cron:sync-cache"].split(R.novo["2027-12"][0]).join("Entrega antiga"); });
+  ok((meta(D, "2027-12", "art-2027-12-0") || {}).t === R.novo["2027-12"][0] &&
+     filaMeta(D).join(" ") === "2027-12/art-2027-12-0",
+     "    a lapide de outra entrega nao segura a nova, que sobe na hora", [D.getMetas("2027-12"), filaMeta(D)]);
+  D.__conectar(); await D.SYNC.drenarFila();
+  const E = criarAparelho("aparelho-novo", srvC).__conectar(); await E.SYNC.carregarEstado();
+  ok((meta(E, "2027-12", "art-2027-12-0") || {}).t === R.novo["2027-12"][0],
+     "    e o aparelho que baixa o estado inteiro fica com ela", E.getMetas("2027-12"));
 }
 
-console.log("\n=== 78. A semente da esteira segue o PROFIX (19/11/2026) ===");
+console.log("\n=== 78. A semente da esteira e uma fila (27/12/2026) ===");
 {
-  /* Cada artigo do projeto no mes da sua meta, contado do PROFIX_INICIO; os de
-     fora no fim da fila, uma por mes depois do mes 48; o titulo sem o mes; a
-     semente na ordem do calendario; e o entrada.json publicado dizendo o mesmo. */
+  /* Os dois ja escritos, os oito do projeto na ordem dele, o banco de ideias, e o que
+     saiu. So tem mes a peca com data; e o entrada.json publicado diz o mesmo. */
   const X = criarAparelho("leitor", criarServidor());
-  const C = vm.runInContext("({P: PIPELINE_DEFAULT, T: PROFIX_ESTEIRA, D: ESTEIRA_DEPOIS, I: PROFIX_INICIO})", X);
-  const porId = {}; C.P.forEach(p => { porId[p.id] = p; });
-  const soma = (k, n) => { const [y, m] = k.split("-").map(Number); const d = new Date(y, m - 1 + n, 1);
-                           return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
-  ok(C.I === "2027-01", "1. o mes 1 do PROFIX, provisorio, e janeiro de 2027", C.I);
-  const fora = C.T.filter(e => !porId[e.id] || porId[e.id].mes !== soma(C.I, e.mes - 1));
-  ok(fora.length === 0, "2. cada artigo do projeto esta no mes da sua meta", fora);
-  const depois = C.D.map((id, i) => porId[id] && porId[id].mes === soma(C.I, 48 + i));
-  ok(depois.every(Boolean), "3. os de fora vao para o fim da fila, um por mes depois do mes 48",
-     C.D.map(id => id + ":" + (porId[id] || {}).mes));
-  const comMes = C.P.filter(p => /^(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez) · /.test(p.t) && p.vida !== "arquivado");
-  ok(comMes.length === 0, "4. nenhum titulo vivo carrega o mes", comMes.map(p => p.id + " " + p.t));
-  const meses = C.P.map(p => p.mes);
-  ok(meses.every((m, i) => i === 0 || meses[i - 1] <= m), "5. a semente esta na ordem do calendario",
-     C.P.map(p => p.id + ":" + p.mes));
-  ok(new Set(C.P.map(p => p.id)).size === C.P.length, "6. sem id repetido");
-  ok(["a02", "a07"].every(id => porId[id] && porId[id].vida === "arquivado"),
-     "7. a a02 e a a07 nascem arquivadas");
+  const P = vm.runInContext("PIPELINE_DEFAULT", X), porId = {}; P.forEach(p => { porId[p.id] = p; });
+  const vivas = P.filter(p => p.vida !== "arquivado");
+  ok(P.map(p => p.id).join(" ") ===
+     "a01 a00 a13 a14 a06 a16 a05 a15 a09 a17 a03 a04 a12 a10 a11 a08 a02 a07",
+     "1. a ordem da fila", P.map(p => p.id).join(" "));
+  ok(vivas.filter(p => p.mes).map(p => p.id + ":" + p.mes).join(" ") === "a01:2027-03 a00:2027-03 a13:2027-12" &&
+     vivas.every(p => typeof p.mes === "string"),
+     "2. so tres pecas vivas tem mes; as outras dizem que nao tem", vivas.map(p => [p.id, p.mes]));
+  const artigos = vivas.filter(p => /^PDR-10: artigo /.test(p.n)).map(p => p.id + ":" + /^PDR-10: artigo (\d)/.exec(p.n)[1]);
+  ok(artigos.join(" ") === "a13:1 a14:2 a06:3 a16:4 a05:5 a15:6 a09:7 a17:8",
+     "3. os oito do projeto, na ordem dele", artigos);
+  ok(P.filter(X.ideiaGuardada).map(p => p.id).join(" ") === "a03 a04 a12 a10 a11",
+     "4. o banco de ideias se reconhece pelo comeco da nota", P.filter(X.ideiaGuardada).map(p => p.id));
+  const comMes = vivas.filter(p => /^(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez) · /.test(p.t));
+  ok(comMes.length === 0, "5. nenhum titulo vivo carrega o mes", comMes.map(p => p.id + " " + p.t));
+  ok(new Set(P.map(p => p.id)).size === P.length, "6. sem id repetido");
+  ok(["a02", "a07"].every(id => porId[id].vida === "arquivado") && porId.a08.vida !== "arquivado",
+     "7. a a02 e a a07 nascem arquivadas; a a08 espera o seu toque");
   const ent = JSON.parse(fs.readFileSync(path.join(RAIZ, "Cronograma", "entrada.json"), "utf8"));
+  const pub = {}; ent.paineis.pipeline.forEach(e => { pub[e.id] = e; });
+  const st1 = (p) => p.subs.find(s => s.id === "a00-1").st;
+  ok(st1(porId.a00) === 2 && st1(pub.a00) === 2,
+     "8. a primeira etapa da a00 nasce concluida nos dois lugares", [st1(porId.a00), st1(pub.a00)]);
   const difere = ent.paineis.pipeline.filter(e => porId[e.id] && porId[e.id].vida !== "arquivado" &&
     (e.mes !== porId[e.id].mes || e.t !== porId[e.id].t || e.n !== porId[e.id].n));
-  ok(difere.length === 0, "8. o entrada.json publicado diz o mesmo que a semente: titulo, nota e mes",
+  ok(difere.length === 0, "9. o entrada.json publicado diz o mesmo que a semente: titulo, nota e mes",
      difere.map(e => e.id));
+  ok(ent.ordem.pipeline.join(" ") === P.map(p => p.id).join(" "), "   e a mesma ordem", ent.ordem);
   const semSemente = ent.paineis.pipeline.filter(e => !porId[e.id]).map(e => e.id);
   ok(semSemente.length === 0, "   e nao tem peca que a semente nao conheca", semSemente);
+  const pd3 = vm.runInContext("POSDOC_DEFAULT", X).find(p => p.id === "pd3"), ePd = ent.paineis.posdoc[0];
+  ok(ent.paineis.posdoc.length === 1 && ePd.id === "pd3" && ePd.n === pd3.n &&
+     ePd.subs.every(s => (pd3.subs.find(x => x.id === s.id) || {}).t === s.t),
+     "   e o pos-doc no exterior tambem", ePd);
+  ok(!/PROFIX|Berggruen/.test(JSON.stringify([P, ent.paineis, pd3])), "10. nada disso fala mais do projeto antigo");
 }
 
 console.log("\n=== 79. O mes sai do titulo, e a peca concluida sai da esteira para Encerrados (18/11/2026) ===");
@@ -3977,12 +4004,12 @@ console.log("\n=== 79. O mes sai do titulo, e a peca concluida sai da esteira pa
   ok(X.dataCurta("2026-11-03T10:00:00.000Z") === "03/11/2026" && X.dataCurta("") === "",
      "   e a data, dd/mm/aaaa");
 
-  /* Por id, e nao por posicao: a semente traz a02 e a07 arquivadas. A a03
+  /* Por id, e nao por posicao: a semente traz a02 e a07 arquivadas. A a00
      ganha o prefixo antigo de proposito, para provar que a tela o tira. */
   const projs = X.getProjs("pipeline");
   const pr = projs.find(p => p.id === "a13");
   pr.subs.forEach((x, i) => { x.st = 2; x.em = "2026-08-2" + i + "T12:00:00.000Z"; });
-  projs.find(p => p.id === "a03").t = "Set · " + projs.find(p => p.id === "a03").t;
+  projs.find(p => p.id === "a00").t = "Set · " + projs.find(p => p.id === "a00").t;
   X.setProjs("pipeline", projs);
   const vivasAntes = X.vivos(projs).length, arqAntes = X.arquivados().length;
   const alvo = {innerHTML: ""};
@@ -3997,19 +4024,26 @@ console.log("\n=== 79. O mes sai do titulo, e a peca concluida sai da esteira pa
   ok(c.length === 1 && c[0].projId === pr.id && c[0].quando === "2026-08-25",
      "4. ela entra em Encerrados com a data da ULTIMA etapa concluida", c);
   const sub = X.subDoPainel(X.painelDef("pipeline"));
-  ok(sub.indexOf((vivasAntes - 1) + " peças") === 0,
-     "5. o subtitulo da esteira conta so a fila, e nao e mais texto fixo", sub);
-  const a03 = X.getProjs("pipeline").find(p => p.id === "a03");
-  ok(alvo.innerHTML.indexOf('proj-mes">' + X.mesAbrev(a03.mes) + '<') >= 0,
-     "6. o cartao mostra o mes lido do campo `mes`", X.mesAbrev(a03.mes));
-  ok(alvo.innerHTML.indexOf(">" + a03.t + "<") < 0 &&
-     alvo.innerHTML.indexOf(">" + X.tituloDaPeca(a03) + "<") >= 0,
-     "   e o titulo aparece sem o prefixo do mes", a03.t);
+  const nIdeias = projs.filter(X.ideiaGuardada).length;
+  ok(sub === (vivasAntes - 1 - nIdeias) + " peças · a próxima até mar/27 · " + nIdeias + " ideias",
+     "5. o subtitulo da esteira conta a fila, a data mais proxima e as ideias", sub);
+  const a00 = X.getProjs("pipeline").find(p => p.id === "a00");
+  ok(alvo.innerHTML.indexOf('proj-mes">' + X.mesAbrev(a00.mes) + '<') >= 0,
+     "6. o cartao mostra o mes lido do campo `mes`", X.mesAbrev(a00.mes));
+  const cartao = (id) => { const h = alvo.innerHTML, i = h.indexOf('data-proj="pipeline/' + id + '"');
+                           return h.slice(i, h.indexOf("</summary>", i)); };
+  ok(cartao("a03").indexOf('proj-mes">ideia<') > 0 && cartao("a14").indexOf("proj-mes") < 0,
+     "   a peca do banco de ideias diz o que e, e a da fila sem data nao mostra selo", [cartao("a03"), cartao("a14")]);
+  ok(alvo.innerHTML.indexOf(">" + a00.t + "<") < 0 &&
+     alvo.innerHTML.indexOf(">" + X.tituloDaPeca(a00) + "<") >= 0,
+     "   e o titulo aparece sem o prefixo do mes", a00.t);
 
   const box = X.document.getElementById("arquivo");
   X.renderArquivo();
   ok(box.innerHTML.indexOf("concluída em 25/08/2026") >= 0,
      "7. Encerrados mostra a data em que a peca ficou pronta", box.innerHTML.slice(0, 160));
+  ok(box.innerHTML.indexOf("submeter até dez/27<") >= 0 && box.innerHTML.indexOf("PROFIX") < 0,
+     "   ate quando submeter, pelo mes da peca");
   ok(box.innerHTML.indexOf("cycleSub('pipeline','" + pr.id + "'") >= 0,
      "   e as etapas dela, com o ponto que reabre");
   const projs2 = X.getProjs("pipeline");
@@ -4031,12 +4065,12 @@ console.log("\n=== 79. O mes sai do titulo, e a peca concluida sai da esteira pa
   ok(alvo.innerHTML.indexOf('data-proj="pipeline/' + pr.id + '"') >= 0,
      "   e ela volta para a esteira");
 
-  const tA03 = () => X.getProjs("pipeline").find(p => p.id === "a03").t;
-  const antes = tA03();
-  X.editProj("pipeline", "a03", X.tituloDaPeca(X.getProjs("pipeline").find(p => p.id === "a03")));
-  ok(tA03() === antes, "10. tocar no titulo e sair sem mudar nada nao grava a versao sem o mes", tA03());
-  X.editProj("pipeline", "a03", "Um titulo novo");
-  ok(tA03() === "Um titulo novo", "    e uma edicao de verdade continua gravando");
+  const tA00 = () => X.getProjs("pipeline").find(p => p.id === "a00").t;
+  const antes = tA00();
+  X.editProj("pipeline", "a00", X.tituloDaPeca(X.getProjs("pipeline").find(p => p.id === "a00")));
+  ok(tA00() === antes, "10. tocar no titulo e sair sem mudar nada nao grava a versao sem o mes", tA00());
+  X.editProj("pipeline", "a00", "Um titulo novo");
+  ok(tA00() === "Um titulo novo", "    e uma edicao de verdade continua gravando");
 
   const L = X.getProjs("leituras");
   L[0].subs.forEach(x => { x.st = 2; });
@@ -4280,6 +4314,74 @@ console.log("\n=== 82. A marca que chegou antes da etapa nao se perde (27/12/202
   })}});
   ok(sub(D, "filosofia", "p555", "s1").st === 1, "4. a lista feita a mao entra com a leitura e o andamento dela",
      D.getProjs("filosofia").map(p => p.id));
+}
+
+console.log("\n=== 83. A fila chega ao aparelho que tinha a esteira antiga (27/12/2026) ===");
+{
+  /* O entrada.json DE VERDADE sobre um aparelho como os do autor: todas as pecas com
+     mes, na ordem do mes, com a nota do projeto antigo, a base da publicacao anterior,
+     marcas, um nome dado por ele, uma peca feita a mao e um mes que ele tinha mudado. */
+  const ENT = JSON.parse(fs.readFileSync(path.join(RAIZ, "Cronograma", "entrada.json"), "utf8"));
+  const srv = criarServidor();
+  const X = criarAparelho("antigo", srv);
+  const peca = (id, pid) => X.getProjs(pid || "pipeline").find(p => p.id === id);
+  const etapa = (pid, projId, subId) => peca(projId, pid).subs.find(x => x.id === subId);
+  const base = {}, velhas = X.getProjs("pipeline");
+  velhas.forEach((p, i) => {
+    if (p.vida === "arquivado") return;
+    p.mes = "20" + (27 + (i % 4)) + "-0" + (1 + (i * 5) % 9); p.n = "Projeto antigo: meta " + i + ".";
+    base["pipeline/" + p.id] = {tipo: "projeto", valor: {t: p.t, n: p.n, mes: p.mes}, gerado_em: "2026-11-19T12:29:26Z"};
+  });
+  const daEsteira = (id) => velhas.find(p => p.id === id);
+  daEsteira("a13").subs[0].st = 1; daEsteira("a13").subs[0].em = "2026-12-01T10:00:00.000Z";
+  daEsteira("a06").subs[1].vida = "adiado"; daEsteira("a06").subs[1].voltar_em = "2027-05-01";
+  daEsteira("a16").t = "O nome que eu dei"; daEsteira("a16").tEm = "2026-12-02T10:00:00.000Z";
+  daEsteira("a09").mes = "2031-12";                                       /* o mes que ele mudou */
+  velhas.push({id: "p900", t: "Resenha feita à mão", origem: "manual", mes: "2027-02", subs: []});
+  velhas.sort((a, b) => (a.mes || "") < (b.mes || "") ? -1 : 1);
+  X.setProjs("pipeline", velhas);
+  const pos = X.getProjs("posdoc"), pd3 = pos.find(p => p.id === "pd3");
+  pd3.n = "Nota antiga."; pd3.subs[0].t = "Escrever o projeto a partir de Gálatas"; pd3.subs[0].st = 1;
+  X.setProjs("posdoc", pos);
+  X.save("cron:estrutura-base", base);
+
+  X.save("cron:entrada", ENT);
+  ok(X.mesclarEntrada() !== false && X.getProjs("pipeline").map(p => p.id).join(" ") === ENT.ordem.pipeline.join(" ") + " p900",
+     "1. a ordem passa a ser a da fila, e a peca feita a mao vai para o fim", X.getProjs("pipeline").map(p => p.id).join(" "));
+  ok(X.vivos(X.getProjs("pipeline")).filter(p => p.mes).map(p => p.id + ":" + p.mes).join(" ") ===
+     "a01:2027-03 a00:2027-03 a13:2027-12 p900:2027-02", "2. o mes sai de toda peca sem data",
+     X.getProjs("pipeline").map(p => [p.id, p.mes]));
+  const conf = X.LS("cron:estrutura-conflitos", []) || [];
+  ok(conf.length === 1 && conf[0].chave === "pipeline/a09" && conf[0].seu === "2031-12",
+     "   e so o que ele tinha mudado fica registrado como conflito", conf);
+  ok(X.getProjs("pipeline").every(p => !/Projeto antigo/.test(p.n || "")) && X.getProjs("pipeline").filter(X.ideiaGuardada).length === 5,
+     "3. as notas sao as novas, e as cinco ideias se reconhecem");
+  ok(peca("a16").t === "O nome que eu dei", "4. o nome que ele deu fica", peca("a16").t);
+  ok(etapa("pipeline", "a13", "a13-1").st === 1 && peca("a06").subs[1].vida === "adiado" &&
+     peca("a06").subs[1].voltar_em === "2027-05-01", "   e as marcas tambem", [peca("a13").subs[0], peca("a06").subs[1]]);
+  ok(/amor e da justiça/.test(peca("pd3", "posdoc").n) && !/Gálatas/.test(etapa("posdoc", "pd3", "pd3-1").t) &&
+     etapa("posdoc", "pd3", "pd3-1").st === 1, "5. o pos-doc no exterior troca a nota e o nome da etapa, e guarda o andamento",
+     [peca("pd3", "posdoc").n.slice(0, 60), etapa("posdoc", "pd3", "pd3-1")]);
+  const guardado = X.localStorage.getItem("cron:pipeline");
+  X.mesclarEntrada();
+  ok(X.localStorage.getItem("cron:pipeline") === guardado, "6. aplicar de novo nao muda nada");
+
+  /* A PRIMEIRA ETAPA DA a00. Quem guardou a semente de 19/11 a tem por fazer, sem data;
+     as outras chegaram prontas pela sincronia. */
+  const esteira = (st, em) => {
+    const ps = JSON.parse(JSON.stringify(X.getProjs("pipeline")));
+    ps.forEach(p => { if (p.id !== "a00" && p.id !== "a01") return;
+      p.subs.forEach(x => { x.st = 2; x.em = "2026-10-11T12:00:00.000Z"; }); });
+    Object.assign(ps.find(p => p.id === "a00").subs[0], {st: st, em: em});
+    return {storage: {"cron:pipeline": JSON.stringify(ps)}};
+  };
+  const W = criarAparelho("widget", srv, esteira(0, ""));
+  const filaDeItens = (W.LS("cron:sync-fila", []) || []).filter(x => x.dominio === "item");
+  ok(W.getProjs("pipeline").find(p => p.id === "a00").subs[0].st === 2 && W.pecaDoMes().id === "a13",
+     "7. a copia que a tinha por fazer deixa de dar o artigo pronto como o proximo", W.pecaDoMes());
+  ok(filaDeItens.length === 0, "   sem mandar marca nenhuma ao servidor", filaDeItens);
+  const R = criarAparelho("reaberta", srv, esteira(0, "2026-12-20T10:00:00.000Z"));
+  ok(R.getProjs("pipeline").find(p => p.id === "a00").subs[0].st === 0, "   e a etapa que ele reabriu continua aberta");
 }
 
 console.log("\n==============================================================");

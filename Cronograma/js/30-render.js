@@ -1454,18 +1454,9 @@ function rotuloReg(o){
    andamento: volta para a esteira quando uma etapa e reaberta, e por isso ela
    mostra as etapas com o mesmo ponto do painel. */
 /* O MARCADOR DE SUBMISSAO (19/11/2026). "Concluida" quer dizer pronta para
-   submeter; a submissao e outra decisao, e e ela que o PROFIX mede. Cada peca
-   concluida diz se ja foi submetida e, se for meta do projeto e ainda nao,
-   ate quando. Viaja pela linha `painel/projeto#submetida`. */
-function prazoDoProfix(projId){
-  try{
-    for(var i = 0; i < PROFIX_ESTEIRA.length; i++){
-      var e = PROFIX_ESTEIRA[i];
-      if(e.id === projId) return mesAbrev(mesDoProfix(e.mes)) + " (mês " + e.mes + " do PROFIX)";
-    }
-  }catch(e){}
-  return "";
-}
+   submeter; a submissao e outra decisao, e e ela que o projeto mede. Cada peca
+   concluida diz se ja foi submetida e, se ainda nao e tiver mes, ate quando: o mes
+   da peca e o da submissao. Viaja pela linha `painel/projeto#submetida`. */
 function marcarSubmetida(pid, projId, sim){
   var p=getProjs(pid), pr=acharProj(p, projId); if(!pr) return;
   var nova = sim ? ymd(now) : "";
@@ -1500,7 +1491,7 @@ function renderArquivo(){
     if(e.tipo==="concluida"){
       var pr=acharProj(getProjs(it.pid), it.projId); if(!pr) return;
       var quando = e.quando ? "concluída em "+dataCurta(e.quando) : "concluída";
-      var prazo = prazoDoProfix(pr.id);
+      var prazo = mesAbrev(pr.mes);
       var marca = pr.submetida
         ? '<b class="enc-sub">submetida em '+dataCurta(pr.submetida)+'</b>'
         : '<i>não submetida</i>'+(prazo ? ' · submeter até '+escapeHtml(prazo) : '');
@@ -1632,12 +1623,14 @@ function renderPainel(pid){
     var total=contam.length, feitas=contam.filter(function(x){return x.st===2;}).length;
     var emAnd=subsVivos.some(function(x){return x.st===1;});
     var ab=projAberto(pid,p.id,emAnd);
+    /* No lugar do mes, a peca do banco de ideias diz o que ela e. */
+    var selo=mesAbrev(p.mes)||(ideiaGuardada(p)?"ideia":"");
     h+='<details class="proj'+(emAnd?" ativo":"")+'" data-proj="'+pid+'/'+p.id+'" '+(ab?"open":"")+
        ' ontoggle="setProjAberto(\''+pid+'\',\''+p.id+'\',this.open)">'+
        '<summary class="proj-head">'+
        '<div class="proj-name" contenteditable="true" onclick="event.stopPropagation()" '+
        'onblur="editProj(\''+pid+'\',\''+p.id+'\',this.innerText)">'+escapeHtml(tituloDaPeca(p))+'</div>'+
-       '<span class="proj-meta">'+(p.mes?'<span class="proj-prog proj-mes">'+mesAbrev(p.mes)+'</span>':'')+
+       '<span class="proj-meta">'+(selo?'<span class="proj-prog proj-mes">'+selo+'</span>':'')+
        '<span class="proj-prog">'+feitas+'/'+total+'</span></span></summary><div class="proj-body">';
     if(p.n) h+='<div class="proj-note">'+escapeHtml(p.n)+'</div>';
     subsVivos.forEach(function(x,si){
@@ -1671,8 +1664,8 @@ function renderTecnico(){renderPainel("tecnico");}
 function renderTrilhos(){
   var h='<p class="plate-eyebrow">Trilhos</p>'+
         '<h1 class="plate-day" style="font-size:30px;margin-bottom:6px;">A esteira</h1>'+
-        '<p class="plate-eixo">Uma pe\u00e7a pronta para submeter por m\u00eas</p>'+
-        '<p class="plate-date">Ler e fichar nas semanas III e IV do m\u00eas anterior. Redigir nas semanas I e II.</p>';
+        '<p class="plate-eixo">Os artigos, na ordem da fila</p>'+
+        '<p class="plate-date">S\u00f3 tem m\u00eas a pe\u00e7a com data para submeter. No fim da fila ficam as ideias guardadas.</p>';
   var pc=pecaDoMes();
   h+=avisoDaEsteira();
   /* Peca sem mes nao tem calendario a dizer: ela e a proxima da fila. */

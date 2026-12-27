@@ -237,7 +237,7 @@ ok(r.length === 1 && r[0].projId === "a13", "projeto comecado e parado ha 30 dia
 ok(r[0].dias === 29 || r[0].dias === 30, "com a contagem certa", r[0].dias);
 ok(r[0].subT === C.estagioDoTrilho("pipeline", "a13").subT,
    "e o subtitulo e o estagio real do trilho", r[0].subT);
-mexerEm(C, "pipeline", "a03", "a03-1", 3);
+mexerEm(C, "pipeline", "a14", "a14-1", 3);
 ok(C.retomadas().length === 1, "projeto mexido ha 3 dias nao aparece");
 /* decisao sua nao e esquecimento */
 let ps = C.getProjs("pipeline"), a13 = ps.find(x => x.id === "a13");
@@ -589,18 +589,18 @@ ok(!N.motorDePrioridades([]).some(x => x.projId === "a13"),
    N.motorDePrioridades([]).map(x => x.projId));
 /* abandonado */
 gravar(N, "pipeline", ps => {
-  const p = ps.find(x => x.id === "a03");
+  const p = ps.find(x => x.id === "a16");
   p.mes = N.monthKey; p.subs.forEach(x => { x.vida = "abandonado"; });
 });
-ok(!N.motorDePrioridades([]).some(x => x.projId === "a03"),
+ok(!N.motorDePrioridades([]).some(x => x.projId === "a16"),
    "projeto ABANDONADO nao aparece", N.motorDePrioridades([]).map(x => x.projId));
 /* adiado com volta no futuro */
 gravar(N, "pipeline", ps => {
-  const p = ps.find(x => x.id === "a04");
+  const p = ps.find(x => x.id === "a15");
   p.mes = N.monthKey;
   p.subs.forEach(x => { x.vida = "adiado"; x.voltar_em = dataYMD(30); });
 });
-ok(!N.motorDePrioridades([]).some(x => x.projId === "a04"),
+ok(!N.motorDePrioridades([]).some(x => x.projId === "a15"),
    "projeto ADIADO nao aparece antes do voltar_em",
    N.motorDePrioridades([]).map(x => x.projId));
 /* inaplicavel em todas as etapas */
@@ -625,8 +625,8 @@ console.log("\n=== 15. Motor: classes, motivo e estabilidade ===");
 const O = motorLimpo("motor3");
 gravar(O, "pipeline", ps => {
   ps.find(p => p.id === "a09").subs[0].prova = "estrela";     /* decisao travada */
-  const a10 = ps.find(p => p.id === "a10");
-  a10.subs[0].em = diaISO(20); a10.subs[0].st = 1;            /* inativo */
+  const a17 = ps.find(p => p.id === "a17");
+  a17.subs[0].em = diaISO(20); a17.subs[0].st = 1;            /* inativo */
 });
 sug = O.motorDePrioridades([]);
 const classes = sug.map(x => x.classe);
@@ -648,29 +648,29 @@ ok(new Set(ids).size === ids.length, "nenhuma sugestao repetida", ids);
 
 console.log("\n=== 16. Motor: sugestao mostra o estagio REAL do trilho ===");
 const Q = motorLimpo("motor4");
-gravar(Q, "pipeline", ps => { ps.find(p => p.id === "a11").mes = Q.monthKey; });
+gravar(Q, "pipeline", ps => { ps.find(p => p.id === "a17").mes = Q.monthKey; });
 sug = Q.motorDePrioridades([]);
-const alvoQ = sug.find(x => x.projId === "a11");
-ok(!!alvoQ, "a11 foi sugerido pelo prazo");
-const etQ = Q.estagioDoTrilho("pipeline", "a11");
+const alvoQ = sug.find(x => x.projId === "a17");
+ok(!!alvoQ, "a17 foi sugerido pelo prazo");
+const etQ = Q.estagioDoTrilho("pipeline", "a17");
 ok(alvoQ.subT === etQ.subT, "e o texto e o do trilho, verbatim", alvoQ.subT);
 ok(!/trabalhar no|dar andamento|avancar o/i.test(alvoQ.subT),
    "nunca um rotulo generico", alvoQ.subT);
 /* fechar a etapa muda a acao exibida, sem tocar na sugestao */
 gravar(Q, "pipeline", ps => {
-  const p = ps.find(x => x.id === "a11");
+  const p = ps.find(x => x.id === "a17");
   p.subs.find(x => x.id === etQ.subId).st = 2;
 });
-const depoisQ = Q.motorDePrioridades([]).find(x => x.projId === "a11");
+const depoisQ = Q.motorDePrioridades([]).find(x => x.projId === "a17");
 ok(depoisQ && depoisQ.subId !== etQ.subId,
    "etapa concluida -> a acao exibida passa a ser a seguinte",
    depoisQ && depoisQ.subT);
-ok(depoisQ.subT === Q.estagioDoTrilho("pipeline", "a11").subT,
+ok(depoisQ.subT === Q.estagioDoTrilho("pipeline", "a17").subT,
    "e continua vindo do trilho");
 
 console.log("\n=== 17. Motor: contexto restringe, nao destroi ===");
 const R = motorLimpo("motor5");
-gravar(R, "pipeline", ps => { ps.find(p => p.id === "a12").mes = R.monthKey; });
+gravar(R, "pipeline", ps => { ps.find(p => p.id === "a09").mes = R.monthKey; });
 const emCasa = R.motorDePrioridades([]).map(x => x.painel + "/" + x.projId);
 R.setContexto("fora");
 const foraDeCasa = R.motorDePrioridades([]).map(x => x.painel + "/" + x.projId);
@@ -2272,6 +2272,42 @@ console.log("\n=== 50. A rampa do TOEFL ate a prova de 2027 (27/12/2026) ===");
   ok(/Nada fixo hoje/.test(vazia) && !/<ul class="tasks"><\/ul>/.test(vazia),
      "   sexta sem rotina nenhuma diz isso, em vez de uma lista em branco");
   ok(!/Nada fixo hoje/.test(seg), "   e so quando nao ha nenhuma");
+}
+
+console.log("\n=== 51. A fila e o banco de ideias (27/12/2026) ===");
+{
+  /* A ideia espera de proposito. Uma etapa marcada nela (o bloco de brainstorm da a03
+     ja esta pronto) nao a transforma em trabalho parado nem em prioridade. */
+  const I = motorLimpo("ideias");
+  const ideias = I.getProjs("pipeline").filter(I.ideiaGuardada).map(p => p.id);
+  mexerEm(I, "pipeline", "a03", "a03-1", 40);
+  ok(ideias.length === 5 && I.retomadas().length === 0, "1. ideia com etapa mexida ha 40 dias nao e cobrada",
+     [ideias, I.retomadas().map(r => r.projId)]);
+  gravar(I, "pipeline", ps => { ps.find(p => p.id === "a03").mes = I.monthKey; });
+  ok(!I.motorDePrioridades([]).some(x => ideias.indexOf(x.projId) > -1),
+     "   nem sugerida", I.motorDePrioridades([]).map(x => x.projId));
+  I.addPrioridadeTrilho("pipeline/a03");
+  ok(I.getPrio().some(p => p.projId === "a03"), "   mas escolhe-la na semana continua na sua mao", I.getPrio());
+  gravar(I, "pipeline", ps => { ps.find(p => p.id === "a03").n = "PDR-10: artigo 9."; });
+  ok(I.retomadas().some(r => r.projId === "a03"), "   e a nota mudada a traz de volta a fila", I.retomadas());
+
+  /* Os dois artigos prontos saem da fila, e o que vem a seguir e a politeia. */
+  const F = criarNoDia("2027-01-11", "fila");
+  gravar(F, "pipeline", ps => { ps.forEach(p => { if (p.id === "a00" || p.id === "a01")
+    p.subs.forEach(x => { if (x.id !== "a00-3") { x.st = 2; x.em = "2026-10-11T12:00:00.000Z"; } }); }); });
+  const pc = F.pecaDoMes(), art = F.entregaDosArtigos();
+  ok(pc.id === "a13" && pc.proxima && !pc.atraso, "2. com os dois prontos, a seguir vem a politeia, sem atraso", pc);
+  ok(art.previstos === 0 && art.total === 9, "   e a Semana conta a fila inteira, sem as ideias", art);
+  ok(F.subDoPainel(F.painelDef("pipeline")) === "9 peças · a próxima até dez/27 · 5 ideias",
+     "   como o subtitulo da esteira", F.subDoPainel(F.painelDef("pipeline")));
+  F.renderTrilhos();
+  const topo = F.document.getElementById("view-trilhos").innerHTML;
+  ok(/na ordem da fila/.test(topo) && !/por m\u00eas|semanas III e IV/.test(topo),
+     "3. o topo dos Trilhos nao fala mais de uma peca por mes");
+  const marco = criarNoDia("2027-03-15", "fila-marco");
+  ok(marco.getMetas("2027-03").map(m => m.t).join(" | ") ===
+     "Entrega de março: submeter Confusão de reinos | Entrega de março: submeter Uma categoria órfã",
+     "4. em marco, as metas sao as duas submissoes", marco.getMetas("2027-03"));
 }
 
 /* Um navegador com push, de mentira: so o que curarInscricao consulta. */

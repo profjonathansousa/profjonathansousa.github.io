@@ -473,6 +473,19 @@ def _conferir_entrada(entrada):
                 if ks in vistas:
                     raise RuntimeError("id de subitem repetido: %s" % ks)
                 vistas.add(ks)
+    # A ORDEM DA FILA (27/12/2026). Um id que a publicacao nao traz seria uma peca
+    # fora do lugar em silencio, e um repetido deixaria a ordem a sorte.
+    ordem = entrada.get("ordem")
+    if ordem is not None and not isinstance(ordem, dict):
+        raise RuntimeError("`ordem` deveria ser um objeto {painel: [ids]}")
+    for pid, ids in (ordem or {}).items():
+        if not isinstance(ids, list):
+            raise RuntimeError("ordem['%s'] deveria ser uma lista de ids" % pid)
+        if len(set(map(str, ids))) != len(ids):
+            raise RuntimeError("id repetido na ordem de '%s'" % pid)
+        for i in ids:
+            if "%s/%s" % (pid, i) not in vistas:
+                raise RuntimeError("a ordem de '%s' cita %s, que a estrutura nao traz" % (pid, i))
 
 
 def publicar_estrutura(caminho_novo, seco):

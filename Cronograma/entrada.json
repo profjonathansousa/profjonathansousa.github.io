@@ -1,51 +1,54 @@
 {
  "_versao": 1,
- "_gerado_em": "2026-11-19T12:29:26Z",
+ "_gerado_em": "2026-12-27T22:24:11Z",
  "_o_que_e": "Estrutura das peças do Cronograma, escrita pelo Cowork a partir do que o pipeline produziu. A página lê no carregamento e mescla: a ENTRADA manda na estrutura (quais peças, quais subitens, os títulos), o TOQUE manda no progresso. Subitem que já existe não tem st nem vida alterados por aqui. O campo prova vem do mapa_portal.json: 'maquina' = o artefato prova; 'estrela' = exige decisao do autor, e o Cowork nao escreve toque sobre ela.",
  "_escritor": "Cowork, ou scripts/gerar_entrada_esteira.js a partir da semente. Não editar à mão.",
  "paineis": {
   "pipeline": [
    {
-    "id": "a02",
+    "id": "a01",
+    "t": "Uma categoria órfã: a dupla fundação heterônoma da liberdade de consciência em Lutero e Spinoza",
+    "n": "Ponto de partida do PDR-10, fora das metas. JAAR ou MTSR. É também o texto da segunda linha de pesquisa. Obriga Asad, Mahmood, Sullivan e Hurd.",
+    "mes": "2027-03",
     "subs": [
      {
-      "id": "a02-1",
+      "id": "a01-1",
       "t": "Brainstorm",
       "onde": "escrivaninha",
       "prova": "maquina"
      },
      {
-      "id": "a02-2",
+      "id": "a01-2",
       "t": "Janela 0 · planilha de corpus",
       "onde": "cowork",
       "prova": "maquina"
      },
      {
-      "id": "a02-3",
+      "id": "a01-3",
       "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
       "onde": "cowork",
       "prova": "maquina"
      },
      {
-      "id": "a02-4",
+      "id": "a01-4",
       "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
       "onde": "cowork",
       "prova": "maquina"
      },
      {
-      "id": "a02-4b",
+      "id": "a01-4b",
       "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
       "prova": "estrela",
       "onde": "manual"
      },
      {
-      "id": "a02-5",
+      "id": "a01-5",
       "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
       "onde": "cowork",
       "prova": "maquina"
      },
      {
-      "id": "a02-6",
+      "id": "a01-6",
       "t": "Janela 2 · .docx",
       "onde": "escrivaninha",
       "prova": "maquina"
@@ -55,7 +58,7 @@
    {
     "id": "a00",
     "t": "Confusão de reinos: o patriotismo cristão brasileiro à luz da teologia política de Lutero",
-    "n": "PROFIX: meta 1 (mês 3, frente 4). Vai como está, para a Horizonte (PUC Minas, A1) ou o Journal of Church and State; a versão de filosofia é a meta 10. Artigo pré-existente, de nov/2025, importado como equivalente ao draft_1.1 — as Janelas de Brainstorm e o 1.0-FIL não se aplicam. Ordem de submissão em aberto: ela define APA 7 ou Chicago 17.",
+    "n": "Ponto de partida do PDR-10, fora das metas. Vai como está, para a Horizonte (PUC Minas, A1) ou o Journal of Church and State; a versão de filosofia é a a17. Artigo pré-existente, de nov/2025, importado como equivalente ao draft_1.1 — as Janelas de Brainstorm e o 1.0-FIL não se aplicam. Ordem de submissão em aberto: ela define APA 7 ou Chicago 17.",
     "mes": "2027-03",
     "slug": "patriotismo-cristao-lutero",
     "subs": [
@@ -122,49 +125,746 @@
     ]
    },
    {
-    "id": "a01",
-    "t": "Uma categoria órfã: a dupla fundação heterônoma da liberdade de consciência em Lutero e Spinoza",
-    "n": "PROFIX: meta 1 (mês 3, frente 2). JAAR ou MTSR. Writing sample do Polo B. Obriga Asad, Mahmood, Sullivan e Hurd.",
-    "mes": "2027-03",
+    "id": "a13",
+    "t": "A politeia antes da queda",
+    "n": "PDR-10: artigo 1 (mês 6, frente 1). Submeter depois do início da bolsa. Sem bolsa, em dezembro. Introduz a tese de que, em Lutero, a política é constitutiva desde a criação. Periódico em aberto. A tese mais elogiada no parecer sobre o capítulo de Lutero da tese: a política tem dimensão pré e pós-lapsária, contra a leitura, apoiada no De civitate Dei, da politeia como medida de emergência depois da queda; a política é parte da boa criação, e depois da queda os dois reinos lhe dão esperança de transformação. Corpus: Von weltlicher Obrigkeit (1523), Comentário ao Salmo 82 (1530), Preleções sobre o Gênesis; categoria de paradoxo (lei natural universal e pré-lapsária × reino temporal). Material da tese: pouca leitura nova. Salmo 82 (ideia incorporada aqui): o parecer elogiou a ampliação do \"cânone\" luterano; ver no brainstorm se pede seção própria e se faz par com o a03 (Salmo 127). Fonte: comentários do parecer.",
+    "mes": "2027-12",
     "subs": [
      {
-      "id": "a01-1",
+      "id": "a13-1",
       "t": "Brainstorm",
       "onde": "escrivaninha",
       "prova": "maquina"
      },
      {
-      "id": "a01-2",
+      "id": "a13-2",
       "t": "Janela 0 · planilha de corpus",
       "onde": "cowork",
       "prova": "maquina"
      },
      {
-      "id": "a01-3",
+      "id": "a13-3",
       "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
       "onde": "cowork",
       "prova": "maquina"
      },
      {
-      "id": "a01-4",
+      "id": "a13-4",
       "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
       "onde": "cowork",
       "prova": "maquina"
      },
      {
-      "id": "a01-4b",
+      "id": "a13-4b",
       "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
       "prova": "estrela",
       "onde": "manual"
      },
      {
-      "id": "a01-5",
+      "id": "a13-5",
       "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
       "onde": "cowork",
       "prova": "maquina"
      },
      {
-      "id": "a01-6",
+      "id": "a13-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a14",
+    "t": "O uso civil da lei como categoria política",
+    "n": "PDR-10: artigo 2 (mês 10, frente 1). Periódico em aberto. O parecer chama o foco na lei civil de \"huge contribution\": a tradição olha só para a função acusatória da lei e trata a lei civil como irrelevante para a teologia. Nas tradições medievais, lei natural equivale à lei civil; interlocutor: Antti Raunio. A lei civil como consequência da justificação, não meio de merecê-la; o evangelho contém a possibilidade de transformação social. Ressalva do parecer: perguntar se não cristãos obedecem à lei civil é anacrônico para Lutero, que via judeus e muçulmanos como pagãos, mas é valioso para o pluralismo atual; tratar como transposição. Da a08 (Gálatas), que entrou aqui: os estudiosos de Lutero leem o Comentário maior aos Gálatas como negação de qualquer progresso moral, porque o foco seria só a graça; o parecer aplaude você mostrar que há progresso, que \"aprofunda a vida\" no espaço da fé, o que aproxima Lutero dos medievais, e uma justiça ativa compatível com as visões de justiça de não cristãos. Ela absorvia \"a questão ética no luteranismo\" e previa o Journal of Religious Ethics, com Herdt, Stout e Schweiker. Fonte: comentários do parecer.",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a14-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a14-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a14-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a14-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a14-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a14-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a14-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a06",
+    "t": "Tolerância e libertas philosophandi",
+    "n": "PDR-10: artigo 3 (mês 18, frente 2), periódico estrangeiro. Leva a análise da liberdade de consciência ao plano político-jurídico. Intellectual History Review antes de JAAR. Crítica da liberdade religiosa.",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a06-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a06-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a06-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a06-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a06-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a06-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a06-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a16",
+    "t": "Fundamento involuntarista e meios indiretos (título a definir)",
+    "n": "PDR-10: artigo 4 (mês 22, frente 2). Desenvolve o fundamento involuntarista da incoercibilidade do foro interno e responde à objeção dos meios indiretos (objetivo 2): é o centro normativo do projeto. O fecho de \"Uma categoria órfã\" anuncia este trabalho. Título e periódico em aberto.",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a16-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a16-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a16-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a16-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a16-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a16-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a16-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a05",
+    "t": "Interpretação bíblica em Lutero e Spinoza",
+    "n": "PDR-10: artigo 5 (mês 30, frente 3), periódico estrangeiro. Journal of Early Modern Studies antes de Religion. A metade luterana usa o material da a04. Obriga Sheehan.",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a05-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a05-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a05-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a05-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a05-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a05-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a05-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a15",
+    "t": "Imanência e transcendência: teologia política em Spinoza e Lutero",
+    "n": "PDR-10: artigo 6 (mês 34, frente 3). É nele que se decide a contraprova (objetivo 3). Entra no lugar da a07, que saiu do projeto em 06/11. Periódico em aberto.",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a15-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a15-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a15-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a15-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a15-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a15-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a15-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a09",
+    "t": "A crítica da teologia da glória como crítica da ideologia",
+    "n": "PDR-10: artigo 7 (mês 42, frente 4). Periódico em aberto. Pergunta 1 do parecer: com o domínio do pecado, como o cristão decide quais visões de justiça promovem melhor o bem na sociedade? Uma doutrina robusta do pecado parece impedir o discernimento do bem, ou deixar as motivações cristãs sujeitas a autoengano, crueldade e até mal (o parecer cita o nacionalismo cristão americano). Sua resposta preliminar: pela teologia da cruz; quem promove crueldade e mal em nome do cristianismo não a aceitou nem a compreendeu. Fonte: comentários do parecer.",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a09-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a09-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a09-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a09-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a09-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a09-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a09-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a17",
+    "t": "Nacionalismo cristão e idolatria política: uma análise conceitual",
+    "n": "PDR-10: artigo 8 (mês 46, frente 4). Versão de filosofia do tema do artigo do patriotismo: aplica o critério ao discurso público brasileiro e o põe à prova contra as invocações de Deus de qualquer orientação política (objetivo 4). Periódico em aberto.",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a17-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a17-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a17-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a17-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a17-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a17-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a17-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a03",
+    "t": "Como se Deus não existisse: Lutero, o Salmo 127 e a forma luterana do secular",
+    "n": "Banco de ideias. Bloco de brainstorm pronto. Antes de retomar: Raines (1970) e o original alemão do salmo. Lê na exposição do Salmo 127 a regra de agir no ofício como se não houvesse Deus. Periódico em aberto.",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a03-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a03-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a03-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a03-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a03-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a03-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a03-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a04",
+    "t": "O método exegético em Lutero",
+    "n": "Banco de ideias. Argumento de entrevista. MTSR ou Síntese. Parecer sobre o capítulo de Lutero da tese: Lutero não se reduz ao \"sola scriptura\", anacronismo que achata sua interpretação e projeta no fim da Idade Média um individualismo pietista do séc. XVII; ele está mergulhado nos Padres e na exegese medieval, às vezes usa alegoria (contra Ebeling) e muitas vezes usa a doutrina para ler o texto. O parecer destaca sua fórmula da \"organic hermeneutics\", em que teologia, ética e política formam o mesmo tecido, e diz que o método serve também contra o literalismo da política e das redes. Fonte: comentários do parecer (01_ACADEMICO/02_PRODUCAO/TESE_DOUTORADO/TESE).",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a04-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a04-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a04-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a04-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a04-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a04-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a04-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a12",
+    "t": "Spinoza, um filósofo do processo (E1p34)",
+    "n": "Banco de ideias. Volta se um supervisor ou concurso pedir. Cadernos Espinosanos ou Journal of Early Modern Studies. Absorve \"conatus e agência\".",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a12-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a12-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a12-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a12-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a12-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a12-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a12-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a10",
+    "t": "Ebeling: a palavra como evento e os atos de fala",
+    "n": "Banco de ideias. Volta com um dossiê sobre o tema. Síntese ou Estudos Teológicos. Absorve a ideia de \"proclamação\".",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a10-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a10-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a10-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a10-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a10-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a10-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a10-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a11",
+    "t": "As faculdades da alma de Aristóteles em Lutero",
+    "n": "Banco de ideias. Volta com um dossiê ou concurso. Cadernos de Filosofia Alemã ou Analytica.",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a11-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a11-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a11-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a11-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a11-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a11-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a11-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a08",
+    "t": "Aspectos ético-políticos do comentário aos Gálatas",
+    "n": "Entrou na a14 em 27/12/2026, com a nota do parecer; a pergunta 2 (amor e justiça) foi para o pós-doc no exterior. Falta só arquivar, no botão \"remover este item\".",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a08-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a08-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a08-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a08-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a08-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a08-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a08-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a02",
+    "subs": [
+     {
+      "id": "a02-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a02-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a02-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a02-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a02-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a02-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a02-6",
       "t": "Janela 2 · .docx",
       "onde": "escrivaninha",
       "prova": "maquina"
@@ -220,707 +920,45 @@
       "prova": "maquina"
      }
     ]
-   },
+   }
+  ],
+  "posdoc": [
    {
-    "id": "a13",
-    "t": "A politeia antes da queda",
-    "n": "PROFIX: meta 2 (mês 6, frente 1). Introduz a tese de que, em Lutero, a política é constitutiva desde a criação, que o livro desenvolve (meta 11). Periódico em aberto. A tese mais elogiada no parecer sobre o capítulo de Lutero da tese: a política tem dimensão pré e pós-lapsária, contra a leitura, apoiada no De civitate Dei, da politeia como medida de emergência depois da queda; a política é parte da boa criação, e depois da queda os dois reinos lhe dão esperança de transformação. Corpus: Von weltlicher Obrigkeit (1523), Comentário ao Salmo 82 (1530), Preleções sobre o Gênesis; categoria de paradoxo (lei natural universal e pré-lapsária × reino temporal). Material da tese: pouca leitura nova. Salmo 82 (ideia incorporada aqui): o parecer elogiou a ampliação do \"cânone\" luterano; ver no brainstorm se pede seção própria e se faz par com o a03 (Salmo 127). Fonte: comentários do parecer.",
-    "mes": "2027-06",
+    "id": "pd3",
+    "n": "Parte da questão do amor e da justiça, a pergunta 2 do parecer: como o amor, que \"cumpre todas as leis\", se relaciona com a justiça, dado o peso da lei civil em Lutero? Sua resposta preliminar: amor e justiça pensados juntos, pelos dois reinos (interior e exterior); objeção que você mesmo deixou anotada: leis ou políticas teocráticas por se fundarem em conceitos bíblico-teológicos. Escreve-se o projeto uma vez e ele serve aos dois lados.",
     "subs": [
      {
-      "id": "a13-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
+      "id": "pd3-1",
+      "t": "Escrever o projeto a partir da questão do amor e da justiça"
      },
      {
-      "id": "a13-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a13-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a13-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a13-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a13-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a13-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a14",
-    "t": "O uso civil da lei como categoria política",
-    "n": "PROFIX: meta 2 (mês 6, frente 1). Periódico em aberto. O parecer chama o foco na lei civil de \"huge contribution\": a tradição olha só para a função acusatória da lei e trata a lei civil como irrelevante para a teologia. Nas tradições medievais, lei natural equivale à lei civil; interlocutor: Antti Raunio. A lei civil como consequência da justificação, não meio de merecê-la; o evangelho contém a possibilidade de transformação social. Ressalva do parecer: perguntar se não cristãos obedecem à lei civil é anacrônico para Lutero, que via judeus e muçulmanos como pagãos, mas é valioso para o pluralismo atual; tratar como transposição. Fonte: comentários do parecer.",
-    "mes": "2027-06",
-    "subs": [
-     {
-      "id": "a14-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a14-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a14-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a14-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a14-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a14-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a14-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a03",
-    "t": "Como se Deus não existisse: Lutero, o Salmo 127 e a forma luterana do secular",
-    "n": "PROFIX: meta 3 (mês 9, frente 1). Lê na exposição do Salmo 127 a regra de agir no ofício como se não houvesse Deus. Periódico em aberto.",
-    "mes": "2027-09",
-    "subs": [
-     {
-      "id": "a03-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a03-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a03-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a03-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a03-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a03-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a03-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a08",
-    "t": "Aspectos ético-políticos do comentário aos Gálatas",
-    "n": "PROFIX: meta 4 (mês 12, frente 1), periódico estrangeiro. Journal of Religious Ethics. Herdt, Stout e Schweiker. Embrião do pós-doc. Absorve \"a questão ética no luteranismo\". Parecer sobre o capítulo de Lutero da tese: os estudiosos de Lutero leem o Comentário maior aos Gálatas como negação de qualquer progresso moral, porque o foco seria só a graça; o parecer aplaude você mostrar que há progresso, que \"aprofunda a vida\" no espaço da fé, o que aproxima Lutero dos medievais, e uma justiça ativa compatível com as visões de justiça de não cristãos. Pergunta 2 do parecer: como o amor, que \"cumpre todas as leis\", se relaciona com a justiça, dado o peso da lei civil no capítulo? Sua resposta preliminar: amor e justiça pensados juntos, pelos dois reinos (interior e exterior); objeção que você mesmo deixou anotada: leis ou políticas teocráticas por se fundarem em conceitos bíblico-teológicos. Fonte: comentários do parecer.",
-    "mes": "2027-12",
-    "subs": [
-     {
-      "id": "a08-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a08-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a08-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a08-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a08-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a08-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a08-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a06",
-    "t": "Tolerância e libertas philosophandi",
-    "n": "PROFIX: meta 5 (mês 18, frente 2), periódico estrangeiro. Leva a análise da liberdade de consciência ao plano político-jurídico. JAAR ou Intellectual History Review. Crítica da liberdade religiosa. Lembrete: o ensaio Berggruen (\"Depois de Lutero, antes de Spinoza\") está nas metas de abril: escrever e submeter.",
-    "mes": "2028-06",
-    "subs": [
-     {
-      "id": "a06-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a06-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a06-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a06-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a06-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a06-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a06-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a16",
-    "t": "Fundamento involuntarista e meios indiretos (título a definir)",
-    "n": "PROFIX: meta 6 (mês 24, frente 2). Desenvolve o fundamento involuntarista da incoercibilidade do foro interno e responde à objeção dos meios indiretos (objetivo 2): é o centro normativo do projeto. O fecho de \"Uma categoria órfã\" anuncia este trabalho. Título e periódico em aberto.",
-    "mes": "2028-12",
-    "subs": [
-     {
-      "id": "a16-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a16-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a16-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a16-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a16-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a16-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a16-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a05",
-    "t": "Interpretação bíblica em Lutero e Spinoza",
-    "n": "PROFIX: meta 7 (mês 30, frente 3), periódico estrangeiro. Religion ou Journal of Early Modern Studies. Obriga Sheehan.",
-    "mes": "2029-06",
-    "subs": [
-     {
-      "id": "a05-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a05-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a05-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a05-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a05-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a05-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a05-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a15",
-    "t": "Imanência e transcendência: teologia política em Spinoza e Lutero",
-    "n": "PROFIX: meta 8 (mês 36, frente 3). É nele que se decide a contraprova (objetivo 3). Entra no lugar da a07, que saiu do projeto em 06/11. Periódico em aberto.",
-    "mes": "2029-12",
-    "subs": [
-     {
-      "id": "a15-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a15-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a15-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a15-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a15-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a15-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a15-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a09",
-    "t": "A crítica da teologia da glória como crítica da ideologia",
-    "n": "PROFIX: meta 9 (mês 42, frente 4). Numen ou International Journal of Public Theology. Pergunta 1 do parecer: com o domínio do pecado, como o cristão decide quais visões de justiça promovem melhor o bem na sociedade? Uma doutrina robusta do pecado parece impedir o discernimento do bem, ou deixar as motivações cristãs sujeitas a autoengano, crueldade e até mal (o parecer cita o nacionalismo cristão americano). Sua resposta preliminar: pela teologia da cruz; quem promove crueldade e mal em nome do cristianismo não a aceitou nem a compreendeu. Fonte: comentários do parecer.",
-    "mes": "2030-06",
-    "subs": [
-     {
-      "id": "a09-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a09-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a09-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a09-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a09-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a09-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a09-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a17",
-    "t": "Nacionalismo cristão e idolatria política: uma análise conceitual",
-    "n": "PROFIX: meta 10 (mês 48, frente 4). Versão de filosofia do tema do artigo do patriotismo: aplica o critério ao discurso público brasileiro e o põe à prova contra as invocações de Deus de qualquer orientação política (objetivo 4). Periódico em aberto.",
-    "mes": "2030-12",
-    "subs": [
-     {
-      "id": "a17-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a17-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a17-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a17-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a17-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a17-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a17-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a04",
-    "t": "O método exegético em Lutero",
-    "n": "MTSR ou Síntese. Também é carta de entrevista. Parecer sobre o capítulo de Lutero da tese: Lutero não se reduz ao \"sola scriptura\", anacronismo que achata sua interpretação e projeta no fim da Idade Média um individualismo pietista do séc. XVII; ele está mergulhado nos Padres e na exegese medieval, às vezes usa alegoria (contra Ebeling) e muitas vezes usa a doutrina para ler o texto. O parecer destaca sua fórmula da \"organic hermeneutics\", em que teologia, ética e política formam o mesmo tecido, e diz que o método serve também contra o literalismo da política e das redes. Fonte: comentários do parecer (01_ACADEMICO/02_PRODUCAO/TESE_DOUTORADO/TESE).",
-    "mes": "2031-01",
-    "subs": [
-     {
-      "id": "a04-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a04-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a04-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a04-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a04-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a04-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a04-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a10",
-    "t": "Ebeling: a palavra como evento e os atos de fala",
-    "n": "Síntese ou Estudos Teológicos. Absorve a ideia de \"proclamação\".",
-    "mes": "2031-02",
-    "subs": [
-     {
-      "id": "a10-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a10-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a10-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a10-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a10-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a10-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a10-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a11",
-    "t": "As faculdades da alma de Aristóteles em Lutero",
-    "n": "Cadernos de Filosofia Alemã ou Analytica.",
-    "mes": "2031-03",
-    "subs": [
-     {
-      "id": "a11-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a11-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a11-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a11-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a11-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a11-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a11-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
-    "id": "a12",
-    "t": "Spinoza, um filósofo do processo (E1p34)",
-    "n": "Cadernos Espinosanos ou Journal of Early Modern Studies. Absorve \"conatus e agência\".",
-    "mes": "2031-04",
-    "subs": [
-     {
-      "id": "a12-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a12-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a12-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a12-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a12-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a12-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a12-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
+      "id": "pd3-4",
+      "t": "Confirmar o Journal of Religious Ethics como veículo do artigo que sair do projeto"
      }
     ]
    }
+  ]
+ },
+ "ordem": {
+  "pipeline": [
+   "a01",
+   "a00",
+   "a13",
+   "a14",
+   "a06",
+   "a16",
+   "a05",
+   "a15",
+   "a09",
+   "a17",
+   "a03",
+   "a04",
+   "a12",
+   "a10",
+   "a11",
+   "a08",
+   "a02",
+   "a07"
   ]
  }
 }
