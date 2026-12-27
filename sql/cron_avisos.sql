@@ -100,7 +100,7 @@ begin
     return null;
   end if;
   -- Texto que não é token (o exemplo da instrução, um espaço colado) não vai
-  -- ao GitHub: seria só um 401 por disparo, quatro por dia.
+  -- ao GitHub: seria só um 401 por disparo, dois por dia.
   if tok not like 'github_pat_%' and tok not like 'ghp_%' then
     raise log 'cron_interno.disparar_avisos: o segredo github_avisos_token nao tem forma de token do GitHub';
     return null;
@@ -132,19 +132,23 @@ revoke all on function cron_interno.disparar_avisos() from public, anon, authent
 -- subir, e o notificador aceita até 15 minutos de antecedência.
 --
 --   momento  Brasília  disparo (Brasília)  disparo (UTC)
---   manha    06:30     06:28               09:28
---   tarde    13:00     12:58               15:58
---   noite    19:00     18:58               21:58
---   fim      23:00     22:58               01:58 (do dia seguinte, em UTC)
+--   12h      12:00     11:58               14:58
+--   18h      18:00     17:58               20:58
 --
 -- Mudar um horário é mudar DOIS lugares: a linha aqui e o MOMENTOS no
 -- avisos/dia.mjs. Fora da janela do momento, o notificador não manda o resumo.
-select cron.schedule('cronograma-avisos-manha', '28 9 * * *',  $$select cron_interno.disparar_avisos()$$);
-select cron.schedule('cronograma-avisos-tarde', '58 15 * * *', $$select cron_interno.disparar_avisos()$$);
-select cron.schedule('cronograma-avisos-noite', '58 21 * * *', $$select cron_interno.disparar_avisos()$$);
-select cron.schedule('cronograma-avisos-fim',   '58 1 * * *',  $$select cron_interno.disparar_avisos()$$);
+-- PRIMEIRO O CÓDIGO NO AR, depois esta seção: na ordem inversa, o notificador
+-- antigo recusa os dois horários novos e o dia passa calado.
+select cron.schedule('cronograma-avisos-12h', '58 14 * * *', $$select cron_interno.disparar_avisos()$$);
+select cron.schedule('cronograma-avisos-18h', '58 20 * * *', $$select cron_interno.disparar_avisos()$$);
 
--- O resumo do dia deixa quatro linhas por dia. Elas só servem para não repetir
+-- Os quatro de antes (06:30, 13:00, 19:00 e 23:00) saem. Lê da tabela, e por isso
+-- pode rodar de novo: `cron.unschedule` de um nome que não existe daria erro.
+select cron.unschedule(jobname) from cron.job
+ where jobname in ('cronograma-avisos-manha', 'cronograma-avisos-tarde',
+                   'cronograma-avisos-noite', 'cronograma-avisos-fim');
+
+-- O resumo do dia deixa até duas linhas por dia. Elas só servem para não repetir
 -- o aviso no mesmo dia; com um mês, saem. As outras identidades (vagas,
 -- chamadas, eventos) ficam: a chamada de fluxo contínuo vive meses, e esquecê-la
 -- faria o telefone tocar de novo por ela.

@@ -69,7 +69,7 @@ const APP_VERSION = "2026-12-28-semana-e-leituras";
    · `processo:"toefl"` (Fase 4) e a inversao: a rotina nao carrega mais o
      texto do que fazer — ela diz de QUE PROCESSO o dia depende, e o texto e
      pedido ao processo na hora de desenhar. Os cinco textos do TOEFL saem
-     daqui e vao para o TOEFL_SEMANA, letra por letra. E o mesmo movimento do
+     daqui e vao para a TOEFL_FILA, letra por letra. E o mesmo movimento do
      `link`/`painel`: quem sabe o conteudo e quem e dono dele. */
 const DIAS = {
   1:{nome:"Segunda", eixo:"Abertura ministerial & planejamento", anchors:[],
@@ -462,19 +462,44 @@ const ATRASO_KEY = "cron:hoje-dispensados";
    que o mapa cresca para sempre por causa de um bloco cujo proposito e
    justamente esquecer. */
 const CHK='<svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>';
-/* Plano TOEFL — as datas do desenho original. NAO SAO MAIS GATILHO.
+/* Plano TOEFL — as datas previstas. NAO SAO GATILHO.
    Ate 30/08 elas decidiam a fase: passou de 17/08, voce estava na Fase 2,
    tivesse feito o diagnostico ou nao. Isso mentia nos dois sentidos —
    empurrava para a frente quem estava atrasado e nao servia para nada de
    quem estava adiantado. Agora quem decide a fase e o NUCLEO cumprido, e
-   estas datas viram AVISO: "o calendario original previa X desde Y". */
+   estas datas viram AVISO: "o calendario previa X desde Y".
+
+   REFEITO EM 27/12/2026: a prova saiu de 30/11/2026 para outubro ou novembro de
+   2027, sem dia marcado. A conta precisa de um dia, entao `prova` e o sabado do
+   meio dessa janela, e `janela` e o que a tela diz enquanto ele for provisorio.
+   Prova marcada: o dia certo vai em `prova` e a linha `janela` sai. */
 const TOEFL_PLANO = {
-  inicio: "2026-07-20",   // começo do preparo
-  fase2:  "2026-08-17",   // o calendário original punha a Fase 2 aqui
-  fase3:  "2026-10-26",   // o calendário original punha a Fase 3 aqui
-  prova:  "2026-11-30"    // dia da prova — esta continua sendo uma data dura
+  fase2:  "2027-04-05",   // o calendário prevê a Fase 2 aqui
+  fase3:  "2027-08-30",   // e a Fase 3 aqui
+  prova:  "2027-10-30",   // provisório, ver `janela`
+  janela: "outubro ou novembro de 2027"
 };
-/* ============== O QUE O TOEFL MANDA FAZER EM CADA DIA — Fase 4 ==============
+/* ============== EM QUE DIAS O TOEFL APARECE — a rampa (27/12/2026) ==============
+   Ate a prova de 2026 ele pedia uma sessao em cada dia util. Com a prova no fim
+   de 2027 a semana comeca com dois dias e ganha um a cada etapa, ate voltar aos
+   cinco nas ultimas semanas.
+
+   Quarta e sexta vem primeiro porque segunda e terca sao do artigo. A segunda
+   entra em abril, depois do prazo de revisar e submeter; a quinta, em julho; a
+   terca, a mais cheia, so na etapa final.
+
+   CADA ETAPA COMECA NUMA SEGUNDA: a semana nunca muda no meio, e e dali que a
+   fila dos exercicios recomeca (toeflDoDia, no 20-regras.js). `dias` usa o numero
+   do dia da semana, como o DIAS (1 e segunda), em ordem. As rotinas *-toefl
+   continuam nos cinco dias uteis: elas sao o lugar, e a rampa diz quando ele e
+   usado. */
+const TOEFL_RAMPA = [
+  {de:"2027-01-04", dias:[3,5]},
+  {de:"2027-04-05", dias:[1,3,5]},
+  {de:"2027-07-05", dias:[1,3,4,5]},
+  {de:"2027-08-30", dias:[1,2,3,4,5]}
+];
+/* ============== O QUE O TOEFL MANDA FAZER EM CADA SESSAO — Fase 4 ==============
    OS CINCO TEXTOS ABAIXO SAO OS QUE JA EXISTIAM, LETRA POR LETRA. Eles moravam
    dentro do DIAS, um em cada dia da semana, e foram MOVIDOS para ca — nao
    reescritos. Nenhuma palavra de conteudo pedagogico mudou nesta fase.
@@ -485,29 +510,29 @@ const TOEFL_PLANO = {
    decisao que e do processo. Agora o Hoje PERGUNTA, e o processo responde.
    Sem isto, mover o guia de aba teria sido mudar HTML de lugar.
 
-   A COMPETENCIA E DO DIA DA SEMANA, e nao da fase. Tornar a acao sensivel a
-   fase (simulado na Fase 3, fundamentos na Fase 1) seria conteudo novo, e a
-   Fase 4 nao inventa conteudo. Fica registrado como possibilidade, nao como
-   promessa. */
-const TOEFL_SEMANA = {
-  1:{comp:"Reading",
-     t:"TOEFL · Reading: exercício + revisão dos erros",
-     n:"TestReady, seção Reading Practice. Fazer o exercício e revisar cada erro. ~20 min"},
-  2:{comp:"Listening",
-     t:"TOEFL · Listening: prática + 4 quadrantes",
-     n:"TestReady, seção Listening Practice, com o método dos 4 quadrantes. ~20 min"},
-  3:{comp:"Vocabulário",
-     t:"TOEFL · Vocabulário (Anki) + shadowing",
-     n:"Baralho Academic Word List no Anki, depois shadowing de um áudio em inglês. ~15 min"},
-  4:{comp:"Writing",
-     t:"TOEFL · Writing: um texto completo",
-     n:"TestReady, seção Writing Practice, alternando Write an Email e Academic Discussion. ~20 min"},
-  5:{comp:"Speaking",
-     t:"TOEFL · Speaking (PREP) ou 1 simulado",
-     n:"TestReady, seção Speaking Practice, esqueleto PREP. A cada 2–3 semanas, troque por um simulado completo no Magoosh. ~30 min"},
-  6:null,   /* sabado e domingo o plano nao pede TOEFL, e isso e do plano: */
-  0:null    /* "Descanso. Sem Uber, sem TOEFL". */
-};
+   A COMPETENCIA E DA FILA, e nao da fase nem do dia da semana. Era do dia da
+   semana ate a rampa: com dois dias por semana, tres competencias ficariam meses
+   sem treino. Agora cada sessao pede a proxima da lista, e com cinco dias a conta
+   volta a ser a de antes, segunda Reading e sexta Speaking. Tornar a acao
+   sensivel a fase (simulado na Fase 3, fundamentos na Fase 1) seria conteudo
+   novo, e fica registrado como possibilidade, nao como promessa. */
+const TOEFL_FILA = [
+  {comp:"Reading",
+   t:"TOEFL · Reading: exercício + revisão dos erros",
+   n:"TestReady, seção Reading Practice. Fazer o exercício e revisar cada erro. ~20 min"},
+  {comp:"Listening",
+   t:"TOEFL · Listening: prática + 4 quadrantes",
+   n:"TestReady, seção Listening Practice, com o método dos 4 quadrantes. ~20 min"},
+  {comp:"Vocabulário",
+   t:"TOEFL · Vocabulário (Anki) + shadowing",
+   n:"Baralho Academic Word List no Anki, depois shadowing de um áudio em inglês. ~15 min"},
+  {comp:"Writing",
+   t:"TOEFL · Writing: um texto completo",
+   n:"TestReady, seção Writing Practice, alternando Write an Email e Academic Discussion. ~20 min"},
+  {comp:"Speaking",
+   t:"TOEFL · Speaking (PREP) ou 1 simulado",
+   n:"TestReady, seção Speaking Practice, esqueleto PREP. A cada 2–3 semanas, troque por um simulado completo no Magoosh. ~30 min"}
+];
 
 const TOEFL_FASES = ["f1","f2","f3"];
 const TOEFL_ROTULO = {
@@ -587,7 +612,7 @@ const RECALIBRE_KEY = "cron:toefl-recalibrado";
 const PROCESSOS = [
   {id:"toefl", titulo:"TOEFL",
    resumo:    function(){ return toeflFase(); },        /* fase, dias, foco */
-   acaoDoDia: function(dia){ return TOEFL_SEMANA[dia] || null; },
+   acaoDoDia: function(dia){ return toeflDoDia(dia); },  /* dia: "aaaa-mm-dd" */
    corpo:     function(){ return renderGuia(); },
    /* As tres linhas de cabecalho SAIRAM do renderProcessos e vieram para ca,
       sem uma palavra mudada. Elas sempre foram do TOEFL — objetivo, fase e
@@ -601,8 +626,11 @@ const PROCESSOS = [
               processo e a unica data dura do TOEFL, e uma prova sem ano nao e
               um objetivo. Nao e formato novo: e o mesmo fmtData com o ano
               colado, na frase em portugues. */
-           '<span class="pl-v">Prova em '+fmtData(TOEFL_PLANO.prova)+
-             ' de '+TOEFL_PLANO.prova.slice(0,4)+'</span></div>'+
+           '<span class="pl-v">Prova em '+(TOEFL_PLANO.janela
+             ? TOEFL_PLANO.janela+', data a marcar. A contagem vai at\u00e9 '+fmtData(TOEFL_PLANO.prova)
+             : fmtData(TOEFL_PLANO.prova)+' de '+TOEFL_PLANO.prova.slice(0,4))+'</span></div>'+
+           '<div class="proc-linha"><span class="pl-r">Ritmo</span>'+
+           '<span class="pl-v">'+escapeHtml(toeflRitmo())+'</span></div>'+
            '<div class="proc-linha"><span class="pl-r">Fase</span>'+
            '<span class="pl-v">'+escapeHtml(r.fase)+' \u00b7 '+
              (r.falta ? r.falta+" no n\u00facleo faltando" : "n\u00facleo cumprido")+'</span></div>'+

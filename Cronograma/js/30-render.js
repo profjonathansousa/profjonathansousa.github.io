@@ -193,6 +193,9 @@ function recalibrarToefl(){
 function renderRecalibragem(){
   const r = LS(RECALIBRE_KEY, null);
   if(!r || !r.janelas || !r.janelas.length) return "";
+  /* A CONTA VALE PARA UMA PROVA. A guardada no aparelho antes de a prova mudar de
+     data distribui o que falta ate o dia antigo: nao se mostra. */
+  if(r.prova !== TOEFL_PLANO.prova) return "";
   const nomes = r.janelas.map(j=>TOEFL_ROTULO[j.fid].fase.replace(/ \u00b7 .*$/, "")+" at\u00e9 "+fmtData(j.ate));
   return `<div class="aviso-cal"><b>${r.porSemana}</b> tarefa${r.porSemana===1?"":"s"} por semana \u2014
     ${r.restantes} pendente${r.restantes===1?"":"s"} em ${r.semanas} semana${r.semanas===1?"":"s"}.
@@ -257,7 +260,7 @@ function renderProcessos(){
     const aberto = processoAberto(P.id);
     /* O processo diz se pede algo hoje; a aba nao adivinha. O derivado de
        trilho devolve null sempre, e por isso Processos nunca cria tarefa. */
-    const acao = P.acaoDoDia ? P.acaoDoDia(todayIdx) : null;
+    const acao = P.acaoDoDia ? P.acaoDoDia(dateKey) : null;
     /* O contador da direita so faz sentido com numero. O TOEFL conta os dias
        ate a prova; um trilho conta os dias desde o ultimo avanco, e pode nao
        ter nenhum ainda. */
@@ -590,9 +593,12 @@ function renderHoje(){
      nucleo sao contexto de EXECUCAO — o que voce precisa saber para fazer a
      tarefa de hoje. A estrutura (nucleo, reforco, calendario, recalibragem,
      links) saiu para a aba Processos. */
-  const temToefl = d.tasks.some(t=>t.processo==="toefl");
+  const temToefl = d.tasks.some(t=>t.processo==="toefl" && acaoDoDiaDoProcesso("toefl"));
   if(temToefl){ const f=toeflFase(); if(f){
-    html+=`<div class="toefl-fase">TOEFL · faltam ${f.dias} dia${f.dias===1?"":"s"} (~${f.sem} sem) · <b>${f.fase}</b><span>${
+    /* Com a prova sem dia marcado, a contagem e em semanas e diz que e aproximada. */
+    const falta = f.provisoria ? `faltam cerca de ${f.sem} semanas`
+                               : `faltam ${f.dias} dia${f.dias===1?"":"s"} (~${f.sem} sem)`;
+    html+=`<div class="toefl-fase">TOEFL · ${falta} · <b>${f.fase}</b><span>${
       f.falta ? "faltam "+f.falta+" do núcleo para a fase avançar. "+f.foco : "núcleo cumprido. "+f.foco}</span></div>`;
   }}
   /* O aviso da esteira NAO vem aqui: o bloco de metas, que e desenhado dentro
@@ -608,7 +614,7 @@ function renderHoje(){
      porque nao ha calculo nenhum entre os dois blocos. */
   html+=renderPrioridades();
   html+=`<div class="shead">Rotinas de ${d.nome.toLowerCase()}</div>`;
-  html+=`<ul class="tasks">`;
+  let rotinas="";
   const pc=pecaDoMes();
   d.tasks.forEach(t=>{
     const done=!!checks[t.id];
@@ -649,12 +655,14 @@ function renderHoje(){
       const alvo=(alvoPainel==="pipeline"&&pc)?`'${pc.id}'`:(prox?`'${prox.projId}'`:"null");
       extra+=`<button class="ptr" onclick="event.stopPropagation();irAoTrilho('${alvoPainel}',${alvo})">${P?P.titulo:alvoPainel}<span class="seta">\u203A</span></button>`;
     }
-    html+=`<li class="task ${done?'done':''}" onclick="toggleCheck('${t.id}')">
+    rotinas+=`<li class="task ${done?'done':''}" onclick="toggleCheck('${t.id}')">
       <span class="box">${CHK}</span>
       <div class="task-body"><div class="task-title">${titulo}</div>${nota?`<div class="task-note">${nota}</div>`:""}${extra}</div>
       ${tag(t.tag)}</li>`;
   });
-  html+=`</ul>`;
+  /* DIA SEM ROTINA NENHUMA EXISTE desde a rampa do TOEFL: a sexta so tinha ele. A
+     lista vazia parecia tela quebrada. */
+  html+= rotinas ? `<ul class="tasks">${rotinas}</ul>` : `<div class="vazio">Nada fixo hoje.</div>`;
   html+=renderRetomadas();
   /* O PAINEL DE ROTINAS NAO MARCADAS SAIU DA TELA, e so da tela: renderAtrasadas,
      atrasadas, marcarAtrasada, dispensarAtrasada e podarDispensados continuam
@@ -1719,7 +1727,8 @@ function renderSemana(){
   html+=`<div class="nums">`;
   html+=`<div class="num-c largo${(dias>=0&&dias<=30)?" atencao":""}"><div class="n">${
     dias>=0?dias:"—"}<small> dia${dias===1?"":"s"}</small></div>
-    <div class="t">até ${fmtData(TOEFL_PLANO.prova)} — a prova do TOEFL</div>
+    <div class="t">até ${fmtData(TOEFL_PLANO.prova)} — ${TOEFL_PLANO.janela
+      ? "data provisória da prova do TOEFL" : "a prova do TOEFL"}</div>
     <div class="s">${fase ? escapeHtml(fase.fase)+(fase.falta?" · "+fase.falta+" no núcleo":" · núcleo fechado")
                           : "a prova já passou"}</div></div>`;
 
@@ -1775,13 +1784,15 @@ function renderSemana(){
     ontoggle="save('cron:grade-open', this.open)">
     <summary><span class="tb-t">A grade fixa</span><span class="tb-sub">os sete dias, como sempre</span></summary>
     <div class="tb-body">`;
+  /* A data de cada dia desta semana: o processo responde por data (a rampa). */
+  const datas={}; _diasDaSemana(segundaDaSemana()).forEach(x=>{ datas[x.idx]=x.dia; });
   ORDEM_SEMANA.forEach(idx=>{
     const d=DIAS[idx], isToday=idx===todayIdx?1:0, linhas=[];
     d.anchors.forEach(a=>linhas.push(`<b>${a.t}</b> — ${a.n}`));
     /* A rotina de processo nao tem texto proprio: quem diz e o processo, como no
        Hoje. Sem isto a linha do TOEFL saia "undefined". */
     d.tasks.forEach(t=>{
-      const ac=t.processo?acaoDoDiaDoProcesso(t.processo, idx):null, texto=t.processo?(ac&&ac.t):t.t;
+      const ac=t.processo?acaoDoDiaDoProcesso(t.processo, datas[idx]):null, texto=t.processo?(ac&&ac.t):t.t;
       if(texto) linhas.push(texto);
     });
     html+=`<details class="wday" data-today="${isToday}" ${isToday?"open":""}>

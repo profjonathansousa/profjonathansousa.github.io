@@ -16,7 +16,7 @@ const path = require("path");
 const vm = require("vm");
 
 /* O RELOGIO DO TESTE E FIXO, numa quarta-feira. O Hoje muda com o dia da
-   semana — o TOEFL nao pede nada no sabado, e o domingo traz a revisao inteira
+   semana — sabado tem outras rotinas, e o domingo traz a revisao inteira
    para dentro da tela —, e este arquivo media o que a pagina desenha HOJE.
    Rodado no dia errado, ele falhava por causa do calendario e nao do codigo:
    duas asserções no sabado, quatro no domingo e cinco na segunda (as que usam
@@ -58,7 +58,7 @@ const CODIGO = FONTES.join("\n");
    CHK sao const, entao um epilogo os publica. Sem isto o teste enxergaria
    metade da pagina e acharia que a outra metade nao existe. */
 const FONTE = CODIGO +
-  "\n;globalThis.__const = {DIAS, PAINEIS, CHK, now, ymd, EVENTOS_NA_TELA, SCHEMA_VERSAO, monthKey, todayIdx, PROCESSOS, TOEFL_SEMANA, TOEFL_PLANO, TOEFL_GUIA, TOEFL_FASES};";
+  "\n;globalThis.__const = {DIAS, PAINEIS, CHK, now, ymd, EVENTOS_NA_TELA, SCHEMA_VERSAO, monthKey, todayIdx, PROCESSOS, TOEFL_FILA, TOEFL_RAMPA, TOEFL_PLANO, TOEFL_GUIA, TOEFL_FASES};";
 
 let falhas = [];
 function ok(cond, nome, detalhe) {
@@ -490,9 +490,12 @@ Object.keys(A.DIAS).forEach(k => (A.DIAS[k].tasks || []).forEach(t => {
      "a rotina " + t.id + " so aponta para o processo, sem texto proprio", t);
 }));
 ok(rotinasToefl === 5, "as cinco rotinas de TOEFL continuam existindo", rotinasToefl);
-/* E o texto resolvido e EXATAMENTE o que existia antes. */
+/* E o texto resolvido e EXATAMENTE o que existia antes. O processo responde por
+   DATA desde a rampa (27/12/2026), e a semana cheia, com um exercicio por dia
+   util, e a da etapa final: segunda, 06/09/2027. */
+const SEMANA_CHEIA = {1:"2027-09-06", 2:"2027-09-07", 3:"2027-09-08", 4:"2027-09-09", 5:"2027-09-10"};
 Object.keys(TOEFL_TEXTO_ORIGINAL).forEach(dia => {
-  const ac = A.acaoDoDiaDoProcesso("toefl", Number(dia));
+  const ac = A.acaoDoDiaDoProcesso("toefl", SEMANA_CHEIA[dia]);
   ok(!!ac, "o processo responde pelo dia " + dia);
   ok(ac && ac.t === TOEFL_TEXTO_ORIGINAL[dia].t,
      "e o titulo e o texto que ja existia: " + TOEFL_TEXTO_ORIGINAL[dia].t.slice(0, 42),
@@ -500,8 +503,8 @@ Object.keys(TOEFL_TEXTO_ORIGINAL).forEach(dia => {
   ok(ac && ac.n === TOEFL_TEXTO_ORIGINAL[dia].n,
      "e a nota tambem, letra por letra (dia " + dia + ")", ac && ac.n);
 });
-ok(A.acaoDoDiaDoProcesso("toefl", 6) === null &&
-   A.acaoDoDiaDoProcesso("toefl", 0) === null,
+ok(A.acaoDoDiaDoProcesso("toefl", "2027-09-11") === null &&
+   A.acaoDoDiaDoProcesso("toefl", "2027-09-12") === null,
    "sabado e domingo o processo nao pede nada");
 ok(typeof A.toeflFase === "function" && typeof A.renderGuia === "function",
    "e o mecanismo de fases/guia continua intacto");
@@ -707,7 +710,8 @@ ok(A.sinaisDeProcesso().length === 0,
    "e devolve vazio: esta fase nao inventa estrutura de Processo");
 
 console.log("\n=== 20. Processos: a aba existe e traz o TOEFL (Fase 4) ===");
-const PR = criarAparelho("proc");
+/* Numa quarta de janeiro de 2027, dia de TOEFL pela rampa. */
+const PR = criarNoDia("2027-01-13", "proc");
 ok(typeof PR.renderProcessos === "function", "renderProcessos existe");
 ok(Array.isArray(PR.PROCESSOS) && PR.PROCESSOS.length === 1,
    "ha exatamente um processo nesta fase — sem abstracao generica prematura",
@@ -717,8 +721,11 @@ PR.renderProcessos();
 const hProc = PR.document.getElementById("view-processos").innerHTML;
 ok(/TOEFL/.test(hProc), "a aba desenha o TOEFL", hProc.slice(0, 80));
 ok(/Fase 1|Fase 2|Fase 3/.test(hProc), "com a fase corrente");
-ok(/Objetivo/.test(hProc) && /30 de novembro de 2026/.test(hProc),
-   "o objetivo e a data da prova, com o ano");
+ok(/Objetivo/.test(hProc) && /outubro ou novembro de 2027, data a marcar/.test(hProc) &&
+   /contagem vai at\u00e9 30 de outubro/.test(hProc),
+   "o objetivo e a janela da prova, com o ano, e diz que a data e provisoria");
+ok(/Ritmo/.test(hProc) && /2 dias por semana: quarta e sexta\. A partir de 5 de abril, 3 dias/.test(hProc),
+   "o ritmo de agora e o da proxima etapa", (hProc.match(/Ritmo<\/span><span class="pl-v">[^<]*/) || [])[0]);
 ok(/N\u00facleo/.test(hProc), "o nucleo");
 ok(/Refor\u00e7o/.test(hProc), "o reforco");
 ok(/Recalibrar/.test(hProc), "o botao de recalibrar");
@@ -732,14 +739,12 @@ ok(!/class="tguia"/.test(hHoje), "a gaveta completa do guia saiu do Hoje");
 ok(!/Recalibrar o que falta/.test(hHoje), "e o botao de recalibrar tambem");
 ok(!/g-links/.test(hHoje), "e os links externos tambem");
 ok(/toefl-fase/.test(hHoje), "mas o banner de execucao FICOU: dias, fase e nucleo");
-const acHoje = PR.acaoDoDiaDoProcesso("toefl", PR.todayIdx);
-if (acHoje) {
-  ok(hHoje.indexOf(PR.escapeHtml(acHoje.t)) > -1,
-     "e a acao concreta do dia esta na tela", acHoje.t);
-  ok(/setView\('processos'\)/.test(hHoje), "com acesso discreto a aba Processos");
-} else {
-  ok(!/TOEFL \u00b7/.test(hHoje), "e no fim de semana nao aparece tarefa de TOEFL");
-}
+ok(/TOEFL \u00b7 faltam cerca de \d+ semanas/.test(hHoje),
+   "que conta em semanas enquanto a prova nao tem dia", (hHoje.match(/TOEFL \u00b7 faltam[^<]*/) || [])[0]);
+const acHoje = PR.acaoDoDiaDoProcesso("toefl");
+ok(acHoje && hHoje.indexOf(PR.escapeHtml(acHoje.t)) > -1,
+   "e a acao concreta do dia esta na tela", acHoje && acHoje.t);
+ok(/setView\('processos'\)/.test(hHoje), "com acesso discreto a aba Processos");
 
 console.log("\n=== 22. A Semana nao foi destruida ===");
 ok(typeof PR.renderSemana === "function", "renderSemana continua existindo");
@@ -816,9 +821,15 @@ VELHO.alternarProcesso("toefl", false);
 ok(VELHO.processoAberto("toefl") === false, "e a nova preferencia passa a mandar");
 ok(VELHO.LS("cron:toefl-guia-open", null) === true,
    "sem apagar a chave antiga", VELHO.LS("cron:toefl-guia-open", null));
+/* MUDOU EM 27/12/2026, com a prova de 2027: a conta guardada antes distribui o que
+   falta ate o dia antigo. Ela fica no aparelho, e a tela so mostra a que foi feita
+   para a prova que vale. */
 VELHO.renderProcessos();
-ok(/0,7|0\.7/.test(VELHO.document.getElementById("view-processos").innerHTML),
-   "e a recalibragem antiga continua sendo mostrada");
+const procVelho = () => VELHO.document.getElementById("view-processos").innerHTML;
+ok(!/recalibrado em/.test(procVelho()), "a recalibragem feita para a prova antiga nao aparece");
+VELHO.recalibrarToefl();
+ok(/recalibrado em/.test(procVelho()) && VELHO.LS("cron:toefl-recalibrado", {}).prova === VELHO.TOEFL_PLANO.prova,
+   "e a refeita agora aparece, com a prova que vale");
 
 console.log("\n=== 26. O guia grava a decisao; a recalibragem segue local ===");
 const Z = criarAparelho("zero4");
@@ -2183,8 +2194,9 @@ console.log("\n=== 49. A rotina nova so conta a partir da data dela, e a grade d
   S.save("cron:grade-open", true); S.renderSemana();
   const g = S.document.getElementById("view-semana").innerHTML, grade = g.slice(g.indexOf("A grade fixa"));
   ok(grade.length > 200 && !/undefined/.test(grade), "2. a grade fixa nao imprime 'undefined'");
-  ok((grade.match(/TOEFL \u00b7/g) || []).length === 5,
-     "   e o TOEFL aparece com a acao de cada dia, de segunda a sexta", (grade.match(/TOEFL \u00b7[^<]*/g) || []));
+  ok((grade.match(/TOEFL \u00b7[^<]*/g) || []).join(" | ") ===
+     "TOEFL \u00b7 Reading: exerc\u00edcio + revis\u00e3o dos erros | TOEFL \u00b7 Listening: pr\u00e1tica + 4 quadrantes",
+     "   e o TOEFL aparece so nos dias desta semana, com a acao de cada um", (grade.match(/TOEFL \u00b7[^<]*/g) || []));
 
   /* O PAINEL QUE AINDA NAO CHEGOU. O outro aparelho ja tem uma versao com um painel
      a mais, e o registro e a prioridade que apontam para ele chegam antes. */
@@ -2205,6 +2217,61 @@ console.log("\n=== 49. A rotina nova so conta a partir da data dela, e a grade d
      (tela("view-trilhos").match(/class="anchor"><span class="t">[^<]*/) || [])[0]);
   ok(["view-trilhos", "view-semana", "view-hoje"].every(id => !/Invalid Date|NaN|undefined/.test(tela(id))),
      "   e nenhuma das tres telas imprime data invalida");
+}
+
+console.log("\n=== 50. A rampa do TOEFL ate a prova de 2027 (27/12/2026) ===");
+{
+  const T = criarNoDia("2027-01-10", "rampa");
+  const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const dias = [];
+  for (let d = new DataReal(2026, 11, 28); iso(d) < "2027-11-15"; d.setDate(d.getDate() + 1)) {
+    const ac = T.acaoDoDiaDoProcesso("toefl", iso(d));
+    dias.push({dia: iso(d), sem: d.getDay(), comp: ac ? ac.comp : ""});
+  }
+  const semanas = [];
+  for (let k = 0; k < dias.length; k += 7) semanas.push(dias.slice(k, k + 7));
+  const conta = s => s.filter(x => x.comp).length;
+  const antesDaProva = semanas.filter(s => s[0].dia >= "2027-01-04" && s[0].dia < T.TOEFL_PLANO.prova);
+  ok(T.TOEFL_RAMPA.every(e => new DataReal(e.de + "T12:00:00").getDay() === 1),
+     "1. toda etapa comeca numa segunda");
+  ok(antesDaProva.every((s, k) => !k || conta(s) >= conta(antesDaProva[k - 1])),
+     "   e a semana nunca tem menos dias que a anterior", antesDaProva.map(conta).join(""));
+  const na = d => conta(semanas.find(s => s.some(x => x.dia === d)));
+  ok(na("2027-01-04") === 2 && na("2027-04-05") === 3 && na("2027-07-05") === 4 && na("2027-08-30") === 5,
+     "   dois dias em janeiro, tres em abril, quatro em julho e cinco na etapa final");
+  const de = (a, b) => [...new Set(dias.filter(x => x.comp && x.dia >= a && x.dia < b).map(x => x.sem))].sort().join("");
+  ok(de("2027-01-04", "2027-04-05") === "35" && de("2027-04-05", "2027-07-05") === "135" &&
+     de("2027-07-05", "2027-08-30") === "1345" && de("2027-08-30", "2027-10-30") === "12345",
+     "   segunda e terca livres ate abril, e a terca so entra no fim");
+  ok(!dias.some(x => x.comp && (x.dia < "2027-01-04" || x.dia >= T.TOEFL_PLANO.prova)),
+     "   nada antes do comeco, nem do dia da prova em diante");
+  /* Dentro de uma etapa, cinco sessoes seguidas sao as cinco competencias. Na virada
+     a fila recomeca, e por isso a segunda medida: o maior intervalo de cada uma. */
+  const sessoes = dias.filter(x => x.comp);
+  const etapaDe = d => T.TOEFL_RAMPA.filter(e => e.de <= d).length;
+  ok(sessoes.every((x, k) => { const s = sessoes.slice(k, k + 5);
+       return s.length < 5 || etapaDe(s[0].dia) !== etapaDe(s[4].dia) || new Set(s.map(y => y.comp)).size === 5; }),
+     "2. cinco sessoes seguidas da mesma etapa sao as cinco competencias");
+  const vistaEm = {}, espera = [];
+  sessoes.forEach(x => { if (vistaEm[x.comp]) espera.push((new DataReal(x.dia) - new DataReal(vistaEm[x.comp])) / 86400000); vistaEm[x.comp] = x.dia; });
+  ok(new Set(sessoes.map(x => x.comp)).size === 5 && Math.max(...espera) <= 21,
+     "   e nenhuma competencia passa de tres semanas sem treino", Math.max(...espera));
+
+  /* A REVISAO DE DOMINGO, 10/01: na semana, o TOEFL pediu quarta e sexta. */
+  const cobrou = T.atrasadas().filter(x => /toefl/.test(x.id));
+  ok(cobrou.map(x => x.id).join() === "qua-toefl,sex-toefl",
+     "3. o domingo so cobra os dias em que o TOEFL foi pedido", cobrou);
+  ok(cobrou.every(x => /^TOEFL \u00b7 /.test(x.t)), "   e com o nome do exercicio daquele dia", cobrou.map(x => x.t));
+
+  const tela = X => { X.renderHoje(); return X.document.getElementById("view-hoje").innerHTML; };
+  const seg = tela(criarNoDia("2027-01-11", "rampa-seg"));
+  ok(!/toefl-fase|TOEFL \u00b7/.test(seg) && /Artigo, 2 h/.test(seg),
+     "4. na segunda de janeiro nem a rotina nem a faixa do TOEFL aparecem");
+  ok(/toefl-fase/.test(tela(criarNoDia("2027-04-05", "rampa-abril"))), "   e na segunda de abril as duas voltam");
+  const vazia = tela(criarNoDia("2027-01-01", "rampa-vazia"));
+  ok(/Nada fixo hoje/.test(vazia) && !/<ul class="tasks"><\/ul>/.test(vazia),
+     "   sexta sem rotina nenhuma diz isso, em vez de uma lista em branco");
+  ok(!/Nada fixo hoje/.test(seg), "   e so quando nao ha nenhuma");
 }
 
 /* Um navegador com push, de mentira: so o que curarInscricao consulta. */

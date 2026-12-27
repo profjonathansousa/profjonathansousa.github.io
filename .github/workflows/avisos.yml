@@ -1,20 +1,23 @@
 name: Avisos do Cronograma
 
 # QUEM APERTA O BOTÃO É O SUPABASE. O pg_cron (sql/cron_avisos.sql) dispara
-# este workflow por workflow_dispatch às 06:28, 12:58, 18:58 e 22:58 de
-# Brasília, e o notificador descobre pela hora qual momento do resumo do dia
-# está valendo. O `schedule` do GitHub atrasa de três a oito horas, e por isso
-# ficou só como rede de segurança: uma vez por dia, para que vagas, chamadas e
-# datas continuem saindo se o disparo do Supabase falhar (token vencido, por
-# exemplo). Fora da janela de um momento, o resumo do dia não sai — chegar
-# atrasado é pior do que não chegar.
+# este workflow por workflow_dispatch às 11:58 e 17:58 de Brasília, e o
+# notificador descobre pela hora qual momento do resumo do dia está valendo. O
+# `schedule` do GitHub atrasa de três a oito horas, e por isso ficou só como
+# rede de segurança: uma vez por dia, para que vagas, chamadas e datas continuem
+# saindo se o disparo do Supabase falhar (token vencido, por exemplo). Fora da
+# janela de um momento, o resumo do dia não sai — chegar atrasado é pior do que
+# não chegar.
+#
+# A REDE VEM DEPOIS DO MEIO-DIA (15h17 UTC são 12h17 em Brasília), e nunca
+# antes: às 10h17, como era, ela mandaria sozinha a vaga que sai no aviso das 12h.
 on:
   schedule:
-    - cron: '17 13 * * *'
+    - cron: '17 15 * * *'
   workflow_dispatch:
     inputs:
       momento:
-        description: 'manha, tarde, noite ou fim. Vazio = o que estiver na hora.'
+        description: '12h ou 18h. Vazio = o que estiver na hora.'
         required: false
       hoje:
         description: 'Data a simular (aaaa-mm-dd). Vazio = hoje.'

@@ -1,10 +1,8 @@
 /* Cronograma — o resumo do dia por Web Push.
 
-   QUATRO MOMENTOS, e cada um diz uma coisa diferente:
-     manha  06:30  o dia inteiro: âncoras, prioridades, rotinas
-     tarde  13:00  o que ainda está aberto
-     noite  19:00  o que ainda dá para fazer hoje
-     fim    23:00  o que ficou sem marca, e o que amanhã pede
+   DOIS MOMENTOS, e cada um diz uma coisa diferente (eram quatro até 27/12/2026):
+     12h  o dia: prioridades e rotinas em aberto; na segunda, a decisão
+     18h  o que ainda dá para fazer hoje; no domingo, a revisão
 
    O AVISO NÃO TEM REGRA PRÓPRIA. Ele carrega o código do aplicativo — os
    mesmos arquivos, na mesma ordem do index.html — num contexto do `vm`, e
@@ -21,18 +19,16 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 export const MOMENTOS = [
-  { id: 'manha', hora: '06:30' },
-  { id: 'tarde', hora: '13:00' },
-  { id: 'noite', hora: '19:00' },
-  { id: 'fim',   hora: '23:00' }
+  { id: '12h', hora: '12:00' },
+  { id: '18h', hora: '18:00' }
 ];
 /* A JANELA DE CADA MOMENTO. O pg_cron dispara dois minutos antes, e o job
    leva perto de um minuto para subir; a folga de 15 minutos antes cobre isso.
-   Os 90 minutos depois cobrem um atraso do GitHub, e nada além: o resumo da
-   manhã chegando à tarde é pior do que não chegar. */
+   Os 90 minutos depois cobrem um atraso do GitHub, e nada além: o resumo do
+   meio-dia chegando no fim da tarde é pior do que não chegar. */
 export const ANTES_MIN = 15;
 export const DEPOIS_MIN = 90;
-/* Um resumo de 06:30 não serve às 09:00. O push service descarta depois disto. */
+/* O resumo do meio-dia não serve às 15h. O push service descarta depois disto. */
 export const TTL_DIA = 2 * 3600;
 
 /* Os domínios que o Hoje lê. Triagem, meta e evento ficam de fora: o resumo
@@ -191,48 +187,38 @@ function linhaSemPrioridade(r) {
 export function textoDoMomento(momento, hoje, amanha) {
   const abertas = hoje.rotinas.filter((x) => !x.feita);
   const feitas = hoje.rotinas.length - abertas.length;
-  const linhas = [];
-  let titulo = '';
+  const rotinas = !abertas.length ? ''
+    : 'Rotinas' + (feitas ? ' (' + feitas + ' de ' + hoje.rotinas.length + ' feitas)' : '') +
+      ': ' + lista(abertas.map((x) => x.titulo), 4);
+  /* `linhas` faz o telefone tocar; `carona` só acompanha. A sugestão do motor é
+     carona porque se repete a semana inteira enquanto nada é eleito, e na segunda
+     ela é a notícia. A hora marcada de hoje não entra: às 12h ela já passou. */
+  let titulo = '', linhas = [], carona = [];
 
-  if (momento === 'manha') {
+  if (momento === '12h') {
+    const semPrioridade = linhaSemPrioridade(hoje);
     titulo = hoje.nome + ' · ' + hoje.eixo;
-    hoje.ancoras.forEach((a) => linhas.push(a));
-    linhas.push(linhaPrioridades(hoje) || linhaSemPrioridade(hoje));
-    if (abertas.length) linhas.push('Rotinas: ' + lista(abertas.map((x) => x.titulo), 4));
-    if (hoje.dia === 0) linhas.push('A revisão da semana está no Hoje.');
-  } else if (momento === 'tarde' || momento === 'noite') {
-    const pr = linhaPrioridades(hoje);
-    /* NADA ABERTO, NADA A DIZER. O telefone só toca quando há o que dizer. */
-    if (!abertas.length && !pr) return null;
-    titulo = momento === 'tarde' ? 'Tarde · ainda aberto hoje' : 'Noite · o que ainda dá para fazer';
-    if (abertas.length) {
-      linhas.push('Rotinas (' + feitas + ' de ' + hoje.rotinas.length + ' feitas): ' +
-                  lista(abertas.map((x) => x.titulo)));
-    } else {
-      linhas.push('Rotinas: todas marcadas.');
-    }
-    if (pr) linhas.push(pr);
-  } else if (momento === 'fim') {
-    titulo = 'Fechamento · amanhã é ' + amanha.nome.toLowerCase();
-    linhas.push(abertas.length
-      ? 'Hoje ficou sem marca: ' + lista(abertas.map((x) => x.titulo))
-      : 'Hoje: todas as rotinas marcadas.');
-    amanha.ancoras.forEach((a) => linhas.push('Amanhã ' + a));
-    linhas.push(linhaPrioridades(amanha) || linhaSemPrioridade(amanha));
-    if (amanha.rotinas.length) {
-      linhas.push('Rotinas de amanhã: ' + lista(amanha.rotinas.map((x) => x.titulo), 4));
-    }
+    linhas = [linhaPrioridades(hoje), hoje.dia === 1 ? semPrioridade : '', rotinas];
+    carona = [hoje.dia > 1 ? semPrioridade : ''];      /* domingo é de descanso */
+  } else if (momento === '18h') {
+    titulo = 'O que ainda dá para fazer hoje';
+    linhas = [rotinas, linhaPrioridades(hoje),
+              hoje.dia === 0 ? 'A revisão da semana está no Hoje.' : ''];
+    carona = amanha ? amanha.ancoras.map((a) => 'Amanhã, ' + a) : [];
   } else {
     throw new Error('momento desconhecido: ' + momento);
   }
-  return { titulo, corpo: linhas.filter(Boolean).join('\n') };
+  linhas = linhas.filter(Boolean);
+  /* NADA ABERTO, NADA A DIZER. O telefone só toca quando há o que dizer. */
+  if (!linhas.length) return null;
+  return { titulo, corpo: linhas.concat(carona.filter(Boolean)).join('\n') };
 }
 
 export function montarAvisoDoDia(momento, hoje, amanha) {
   const t = textoDoMomento(momento, hoje, amanha);
   if (!t) return null;
-  /* UMA TAG PARA OS QUATRO: o aviso das 13h substitui o da manhã na central de
-     notificações, em vez de empilhar quatro por dia. */
+  /* UMA TAG PARA OS DOIS: o aviso das 18h substitui o das 12h na central de
+     notificações, em vez de empilhar. */
   return { ...t, tag: 'dia', url: './index.html', ttl: TTL_DIA, urgencia: 'high',
            ids: ['dia:' + hoje.data + ':' + momento] };
 }

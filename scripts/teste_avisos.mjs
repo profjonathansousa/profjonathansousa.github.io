@@ -267,92 +267,126 @@ ok(!/function buscarEstado/.test(nucleo) && !/function aplicar\w+DoEstado/.test(
    '(9G-3) e a descida também: buscarEstado e os aplicar*DoEstado não existem mais');
 
 /* ================= O resumo do dia ================= */
-console.log('\n=== Dia. Os quatro momentos ===');
+console.log('\n=== Dia. Os dois momentos ===');
 const D = await import('../avisos/dia.mjs');
-const em = (h, m) => new Date(2026, 9, 8, h, m);          /* quinta, 08/10 */
-ok(D.momentoDaHora(em(6, 30)) === 'manha', '(dia) 06:30 é a manhã');
-ok(D.momentoDaHora(em(6, 28)) === 'manha', '    e o disparo de 06:28 também (folga de 15 min)');
-ok(D.momentoDaHora(em(6, 14)) === null, '    mas 06:14 ainda não é nada');
-ok(D.momentoDaHora(em(7, 59)) === 'manha' && D.momentoDaHora(em(8, 0)) === null,
-   '    e a manhã fecha 90 min depois: atrasado demais não sai');
-ok(D.momentoDaHora(em(12, 58)) === 'tarde' && D.momentoDaHora(em(18, 58)) === 'noite' &&
-   D.momentoDaHora(em(22, 58)) === 'fim', '    tarde, noite e fim nos disparos do pg_cron');
-ok(D.momentoDaHora(em(10, 17)) === null,
-   '    a rede de segurança do GitHub fora da janela não manda resumo');
+const RAIZ_D = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const em = (h, m) => new Date(2027, 0, 13, h, m);          /* quarta, 13/01 */
+ok(D.MOMENTOS.map((m) => m.id + ' ' + m.hora).join(', ') === '12h 12:00, 18h 18:00', '(dia) são dois: 12h e 18h', D.MOMENTOS);
+ok(D.momentoDaHora(em(12, 0)) === '12h' && D.momentoDaHora(em(18, 0)) === '18h', '    cada um na sua hora');
+ok(D.momentoDaHora(em(11, 58)) === '12h' && D.momentoDaHora(em(17, 58)) === '18h',
+   '    e nos disparos do pg_cron, dois minutos antes (folga de 15 min)');
+ok(D.momentoDaHora(em(11, 44)) === null, '    mas 11:44 ainda não é nada');
+ok(D.momentoDaHora(em(13, 29)) === '12h' && D.momentoDaHora(em(13, 30)) === null,
+   '    e o das 12h fecha 90 min depois: atrasado demais não sai');
+ok([[6, 28], [6, 30], [10, 17], [22, 58], [23, 0]].every(([h, m]) => D.momentoDaHora(em(h, m)) === null),
+   '    de manhã cedo e no fim da noite não há resumo');
+
+/* O HORÁRIO MORA EM DOIS LUGARES, o MOMENTOS e o pg_cron. Eles têm de concordar, e a
+   rede de segurança do GitHub não pode tocar antes do primeiro. Brasília é UTC-3. */
+const minutosDe = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+const emBrasilia = (cron) => { const [m, h] = cron.split(' ').map(Number); return ((h * 60 + m) - 180 + 1440) % 1440; };
+const sqlAvisos = fs.readFileSync(path.join(RAIZ_D, 'sql', 'cron_avisos.sql'), 'utf8').replace(/^\s*--.*$/gm, '');
+const disparos = [...sqlAvisos.matchAll(/cron\.schedule\('cronograma-avisos-(\w+)', '([^']+)', \$\$select cron_interno\.disparar_avisos/g)]
+  .map((m) => m[1] + ' ' + emBrasilia(m[2]));
+ok(JSON.stringify(disparos) === JSON.stringify(D.MOMENTOS.map((m) => m.id + ' ' + (minutosDe(m.hora) - 2))),
+   '(relógio) o pg_cron dispara dois minutos antes de cada momento, e só deles', disparos);
+ok(['manha', 'tarde', 'noite', 'fim'].every((n) => new RegExp("unschedule[\\s\\S]*'cronograma-avisos-" + n + "'").test(sqlAvisos)),
+   '    e o SQL tira os quatro horários de antes');
+const ymlRelogio = fs.readFileSync(path.join(RAIZ_D, '.github', 'workflows', 'avisos.yml'), 'utf8');
+const rede = (ymlRelogio.match(/- cron: '([^']+)'/) || [])[1];
+ok(emBrasilia(rede) > minutosDe(D.MOMENTOS[0].hora), '    e a rede de segurança só toca depois do primeiro', rede);
 
 console.log('\n=== Dia. O aplicativo carregado, com linhas do cron_estado ===');
-const RAIZ_D = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const FONTE_APP = D.fonteDoApp(RAIZ_D);
 const ENTRADA = fs.readFileSync(path.join(RAIZ_D, 'Cronograma', 'entrada.json'), 'utf8');
 const L = (dominio, chave, valor, extra) => Object.assign(
-  { dominio, chave, valor, del: false, em: '2026-10-07T12:00:00.000Z', aparelho: 'outro',
-    servidor_em: '2026-10-07T12:00:01.000000Z' }, extra || {});
+  { dominio, chave, valor, del: false, em: '2027-01-12T12:00:00.000Z', aparelho: 'outro',
+    servidor_em: '2027-01-12T12:00:01.000000Z' }, extra || {});
 const LINHAS_DIA = [
-  L('prioridade', '2026-W41/p1', { tipo: 'livre', t: 'Pagar a conta', feito_em: '' }),
-  L('prioridade', '2026-W41/p2', { tipo: 'livre', t: 'Feita ontem', feito_em: '2026-10-07' }),
-  L('prioridade', '2026-W41/p3', { tipo: 'livre', t: 'Apagada', feito_em: '' }, { del: true }),
-  L('prioridade', '2026-W41/p4', { tipo: 'trilho', painel: 'pipeline', projId: 'a01', t: 'Lutero e Spinoza', feito_em: '' }),
-  L('rotina', '2026-10-08/qui-leit', { feito: true }),
-  L('rotina', '2026-10-07/qua-leit', { feito: true })
+  L('prioridade', '2027-W02/p1', { tipo: 'livre', t: 'Pagar a conta', feito_em: '' }),
+  L('prioridade', '2027-W02/p2', { tipo: 'livre', t: 'Feita ontem', feito_em: '2027-01-12' }),
+  L('prioridade', '2027-W02/p3', { tipo: 'livre', t: 'Apagada', feito_em: '' }, { del: true }),
+  L('prioridade', '2027-W02/p4', { tipo: 'trilho', painel: 'pipeline', projId: 'a01', t: 'Lutero e Spinoza', feito_em: '' }),
+  L('rotina', '2027-01-13/qua-leit', { feito: true }),
+  L('rotina', '2027-01-12/ter-art', { feito: true })
 ];
-const appQui = D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
-                               instante: em(6, 30).getTime() });
-const rQui = D.resumoDoDia(appQui);
-ok(rQui.data === '2026-10-08' && rQui.nome === 'Quinta', '(dia) o contexto vive na data pedida', [rQui.data, rQui.nome]);
-const nomesPr = rQui.prioridades.map((p) => p.nome);
+const resumo = (d, h, linhas) => D.resumoDoDia(D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA,
+  linhas: linhas || LINHAS_DIA, instante: new Date(2027, 0, d, h || 12, 0).getTime() }));
+const appQua = D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA, instante: em(12, 0).getTime() });
+const rQua = D.resumoDoDia(appQua);
+ok(rQua.data === '2027-01-13' && rQua.nome === 'Quarta', '(dia) o contexto vive na data pedida', [rQua.data, rQua.nome]);
+const nomesPr = rQua.prioridades.map((p) => p.nome);
 ok(nomesPr.indexOf('Pagar a conta') > -1, '    a prioridade da semana chegou pelo SYNC.aplicarRemoto', nomesPr);
 ok(nomesPr.indexOf('Feita ontem') < 0, '    a livre cumprida ontem sai, como no Hoje', nomesPr);
 ok(nomesPr.indexOf('Apagada') < 0, '    e a lápide vale', nomesPr);
-const trilho = rQui.prioridades.find((p) => p.nome === 'Lutero e Spinoza');
-ok(trilho && trilho.aberta && trilho.etapa === appQui.estagioDoTrilho('pipeline', 'a01').subT,
+const trilho = rQua.prioridades.find((p) => p.nome === 'Lutero e Spinoza');
+ok(trilho && trilho.aberta && trilho.etapa === appQua.estagioDoTrilho('pipeline', 'a01').subT,
    '    a de trilho traz o ESTÁGIO REAL, lido do trilho', trilho);
-const rotQui = rQui.rotinas.find((x) => x.id === 'qui-leit');
-ok(rotQui && rotQui.feita, '    a rotina marcada em outro aparelho vem marcada', rQui.rotinas);
-ok(rQui.rotinas.some((x) => /^TOEFL · Writing/.test(x.titulo)),
-   '    e a rotina de processo vira a ação do dia (quinta: Writing)', rQui.rotinas.map((x) => x.titulo));
-// O Joel está de férias até o planejamento de fevereiro de 2027: a quinta não tem
+const rotQua = rQua.rotinas.find((x) => x.id === 'qua-leit');
+ok(rotQua && rotQua.feita, '    a rotina marcada em outro aparelho vem marcada', rQua.rotinas);
+ok(rQua.rotinas.some((x) => /^TOEFL · Vocabulário/.test(x.titulo)),
+   '    e a rotina de processo vira a ação do dia', rQua.rotinas.map((x) => x.titulo));
+const rQui = resumo(14), rSex = resumo(15), rSab = resumo(16), rDom = resumo(17), rSeg = resumo(18);
+ok(!rQui.rotinas.some((x) => /TOEFL/.test(x.titulo)) && rSex.rotinas.some((x) => /^TOEFL · Writing/.test(x.titulo)),
+   '    o aviso segue a rampa: em janeiro, quarta e sexta', [rQui, rSex].map((r) => r.rotinas.map((x) => x.titulo)));
+// O Joel está de férias até o planejamento de fevereiro de 2027: a quarta não tem
 // hora de aula. A âncora continua chegando, e quem prova é o domingo.
-ok(rQui.ancoras.length === 0, '    e sem hora de aula: o Joel está de férias', rQui.ancoras);
-const rDom = D.resumoDoDia(D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
-                                           instante: new Date(2026, 9, 11, 12, 0).getTime() }));
+ok(rQua.ancoras.length === 0, '    e sem hora de aula: o Joel está de férias', rQua.ancoras);
 ok(rDom.nome === 'Domingo' && rDom.ancoras.length === 1 && /^9h00 · Escola Bíblica/.test(rDom.ancoras[0]),
    '    a âncora do domingo chega ao resumo', rDom.ancoras);
 
-const appSab = D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
-                               instante: D.instanteDeAmanha(new Date(2026, 9, 9, 23, 0)) });
-const rSab = D.resumoDoDia(appSab);
-ok(rSab.data === '2026-10-10' && rSab.nome === 'Sábado', '(dia) amanhã é outro contexto, ao meio-dia', [rSab.data, rSab.nome]);
-ok(!rSab.rotinas.some((x) => /TOEFL/.test(x.titulo)), '    e no sábado o TOEFL não pede nada');
-const appSeg = D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
-                               instante: new Date(2026, 9, 12, 12, 0).getTime() });
-const rSeg = D.resumoDoDia(appSeg);
-ok(rSeg.prioridades.length === 0, '(dia) segunda é semana nova: as prioridades da W41 não vêm junto', rSeg.prioridades);
+const rAmanha = D.resumoDoDia(D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
+                                              instante: D.instanteDeAmanha(new Date(2027, 0, 16, 18, 0)) }));
+ok(rAmanha.data === '2027-01-17' && rAmanha.nome === 'Domingo', '(dia) amanhã é outro contexto, ao meio-dia', [rAmanha.data, rAmanha.nome]);
+ok(rSeg.prioridades.length === 0, '(dia) segunda é semana nova: as prioridades da W02 não vêm junto', rSeg.prioridades);
 
 console.log('\n=== Dia. Os textos ===');
-const avManha = D.montarAvisoDoDia('manha', rQui, null);
-ok(avManha.titulo === 'Quinta · ' + rQui.eixo, '(dia) manhã: o título é o dia e o eixo', avManha.titulo);
-ok(/Pagar a conta/.test(avManha.corpo) && /Lutero e Spinoza → /.test(avManha.corpo),
-   '    com as prioridades abertas', avManha.corpo);
-ok(!/Leitura, 2 h/.test(avManha.corpo), '    sem a rotina já marcada', avManha.corpo);
-ok(avManha.tag === 'dia' && avManha.ttl === 2 * 3600 && avManha.urgencia === 'high',
-   '    tag única do dia, TTL curto e urgência alta', [avManha.tag, avManha.ttl, avManha.urgencia]);
-ok(JSON.stringify(avManha.ids) === '["dia:2026-10-08:manha"]', '    identidade dia:<data>:<momento>', avManha.ids);
+const av12 = D.montarAvisoDoDia('12h', rQua, null);
+ok(av12.titulo === 'Quarta · ' + rQua.eixo, '(12h) o título é o dia e o eixo', av12.titulo);
+ok(/Pagar a conta/.test(av12.corpo) && /Lutero e Spinoza → /.test(av12.corpo),
+   '    com as prioridades abertas', av12.corpo);
+ok(/Rotinas \(1 de 2 feitas\): TOEFL/.test(av12.corpo) && !/Leitura, 2 h/.test(av12.corpo),
+   '    e só as rotinas em aberto, dizendo quanto já foi', av12.corpo);
+ok(av12.tag === 'dia' && av12.ttl === 2 * 3600 && av12.urgencia === 'high',
+   '    tag única do dia, TTL curto e urgência alta', [av12.tag, av12.ttl, av12.urgencia]);
+ok(JSON.stringify(av12.ids) === '["dia:2027-01-13:12h"]', '    identidade dia:<data>:<momento>', av12.ids);
+const avSeg = D.montarAvisoDoDia('12h', rSeg, null);
+ok(/Segunda é decisão/.test(avSeg.corpo) && /Rotinas: Manutenção ministerial/.test(avSeg.corpo),
+   '    na segunda sem prioridade, lembra que é dia de eleger', avSeg.corpo);
+const avDom12 = D.montarAvisoDoDia('12h', rDom, rSeg);
+ok(!/9h00|Amanhã/.test(avDom12.corpo), '    e não repete a hora marcada que já passou', avDom12.corpo);
 
-const tudoFeito = { ...rQui, prioridades: [], rotinas: rQui.rotinas.map((x) => ({ ...x, feita: true })) };
-ok(D.montarAvisoDoDia('tarde', tudoFeito, null) === null && D.montarAvisoDoDia('noite', tudoFeito, null) === null,
-   '(dia) tarde e noite: nada aberto, nada a dizer');
-const avTarde = D.montarAvisoDoDia('tarde', rQui, null);
-ok(avTarde && /\(1 de 2 feitas\)/.test(avTarde.corpo), '    com algo aberto, diz quanto já foi', avTarde && avTarde.corpo);
+const av18 = D.montarAvisoDoDia('18h', rQua, rQui);
+ok(av18.titulo === 'O que ainda dá para fazer hoje' && /TOEFL/.test(av18.corpo) && /Pagar a conta/.test(av18.corpo),
+   '(18h) o que ainda dá para fazer hoje', av18);
+ok(/A revisão da semana está no Hoje/.test(D.montarAvisoDoDia('18h', rDom, rSeg).corpo) &&
+   !/revisão da semana/.test(av18.corpo), '    a revisão entra no domingo, e só nele');
+ok(/Amanhã, 9h00 · Escola Bíblica/.test(D.montarAvisoDoDia('18h', rSab, rDom).corpo),
+   '    e no sábado a hora marcada do domingo vai de carona', D.montarAvisoDoDia('18h', rSab, rDom).corpo);
 
-const avFim = D.montarAvisoDoDia('fim', { ...rSab, dia: 0, nome: 'Domingo' }, rSeg);
-ok(/amanhã é segunda/.test(avFim.titulo), '(dia) 23h: o fechamento olha para amanhã', avFim.titulo);
-ok(/Segunda é decisão/.test(avFim.corpo), '    e na véspera de segunda lembra de eleger as prioridades', avFim.corpo);
-ok(/Rotinas de amanhã: Manutenção ministerial/.test(avFim.corpo), '    com as rotinas de amanhã', avFim.corpo);
+/* A SUGESTÃO DO MOTOR se repete a semana inteira enquanto nada é eleito. */
+const comSugestao = (r) => ({ ...r, prioridades: [], sugeridas: [{ nome: 'Artigo X', etapa: 'Mapa' }] });
+const linhas12 = (r) => { const a = D.montarAvisoDoDia('12h', comSugestao(r), null); return a ? a.corpo.split('\n') : []; };
+ok(/^Rotinas/.test(linhas12(rQui)[0]) && /Sugestão: Artigo X → Mapa/.test(linhas12(rQui)[1]),
+   '(12h) a sugestão vem depois das rotinas', linhas12(rQui));
+ok(/^Segunda é decisão.*Sugestão: Artigo X/.test(linhas12(rSeg)[0]) && /^Rotinas/.test(linhas12(rSeg)[1]),
+   '    na segunda ela abre o aviso', linhas12(rSeg));
+ok(linhas12(rDom).every((l) => !/Sugestão/.test(l)), '    e no domingo não aparece', linhas12(rDom));
 
-const dadosComDia = { vagas: [], lote: null, eventos: {}, dia: avManha };
-ok(N.decidir(dadosComDia, { enviados: {} }, '2026-10-08')[0] === avManha,
+const feito = (r) => ({ ...r, prioridades: [], sugeridas: [], rotinas: r.rotinas.map((x) => ({ ...x, feita: true })) });
+ok(D.montarAvisoDoDia('12h', { ...feito(rQui), sugeridas: comSugestao(rQui).sugeridas }, null) === null,
+   '(dia) só por uma sugestão o telefone não toca');
+ok(D.montarAvisoDoDia('12h', feito(rQua), null) === null && D.montarAvisoDoDia('18h', feito(rQua), rQui) === null,
+   '(dia) nada aberto, nada a dizer: o telefone não toca');
+ok(D.montarAvisoDoDia('18h', feito(rSab), rDom) === null, '    nem só pela hora marcada de amanhã');
+let desconhecido = null;
+try { D.montarAvisoDoDia('manha', rQua, null); } catch (e) { desconhecido = e.message; }
+ok(/momento desconhecido/.test(desconhecido || ''), '    e um momento de antes não passa em silêncio', desconhecido);
+
+const dadosComDia = { vagas: [], lote: null, eventos: {}, dia: av12 };
+ok(N.decidir(dadosComDia, { enviados: {} }, '2027-01-13')[0] === av12,
    '(dia) o resumo entra primeiro no decidir');
-ok(N.decidir(dadosComDia, { enviados: { 'dia:2026-10-08:manha': '2026-10-08' } }, '2026-10-08').length === 0,
+ok(N.decidir(dadosComDia, { enviados: { 'dia:2027-01-13:12h': '2027-01-13' } }, '2027-01-13').length === 0,
    '    e o mesmo momento do mesmo dia não sai duas vezes');
 
 console.log('\n=== Chamadas ===');
@@ -392,26 +426,26 @@ console.log('\n=== Envio: urgência, TTL e o registro no Supabase ===');
 const opcoesVistas = [];
 const espiaoOpc = { webpush: { sendNotification: async (a, c, o) => { opcoesVistas.push(o); } },
                     api: async () => null, log: () => {} };
-await N.enviarAviso(avManha, INSCR, espiaoOpc);
+await N.enviarAviso(av12, INSCR, espiaoOpc);
 await N.enviarAviso({ titulo: 'x', corpo: 'y', tag: 'vagas', url: '.', ids: ['vagas:z'] }, INSCR, espiaoOpc);
 ok(opcoesVistas[0].TTL === 7200 && opcoesVistas[0].urgency === 'high', '(env) o resumo vai com TTL 2h e urgência alta', opcoesVistas[0]);
 ok(opcoesVistas[1].TTL === N.TTL && !opcoesVistas[1].urgency, '    e os outros como sempre', opcoesVistas[1]);
 
 const pedidos = [];
-const apiReg = async (c, o) => { pedidos.push([c, o]); return c.indexOf('/cron_aviso_enviado?') === 0 ? [{ id: 'dia:2026-10-08:manha', enviado_em: '2026-10-08' }] : null; };
+const apiReg = async (c, o) => { pedidos.push([c, o]); return c.indexOf('/cron_aviso_enviado?') === 0 ? [{ id: 'dia:2027-01-13:12h', enviado_em: '2027-01-13' }] : null; };
 const lidos = await N.lerEnviados(apiReg, { enviados: { 'vagas:2026-09-28': '2026-09-28' } });
-ok(lidos.enviados['vagas:2026-09-28'] && lidos.enviados['dia:2026-10-08:manha'],
+ok(lidos.enviados['vagas:2026-09-28'] && lidos.enviados['dia:2027-01-13:12h'],
    '(reg) o que já foi avisado = arquivo antigo + tabela', lidos.enviados);
-await N.gravarEnviados(apiReg, ['dia:2026-10-08:tarde'], '2026-10-08');
+await N.gravarEnviados(apiReg, ['dia:2027-01-13:18h'], '2027-01-13');
 const post = pedidos.find((p) => p[1] && p[1].method === 'POST');
 ok(post && post[0] === '/cron_aviso_enviado' && /ignore-duplicates/.test(post[1].headers.Prefer) &&
-   JSON.parse(post[1].body)[0].id === 'dia:2026-10-08:tarde',
+   JSON.parse(post[1].body)[0].id === 'dia:2027-01-13:18h',
    '    e o novo vai para a tabela, sem duplicar', post);
-await N.gravarEnviados(apiReg, [], '2026-10-08');
+await N.gravarEnviados(apiReg, [], '2027-01-13');
 ok(pedidos.filter((p) => p[1] && p[1].method === 'POST').length === 1, '    nada a gravar, nenhum pedido');
 
 const logs = [];
-await N.rodar({ vagas: [], lote: null, eventos: {}, dia: avManha }, { enviados: {} }, INSCR, '2026-10-08',
+await N.rodar({ vagas: [], lote: null, eventos: {}, dia: av12 }, { enviados: {} }, INSCR, '2027-01-13',
               { ...espiao([{}]), log: (m) => logs.push(m) });
 ok(logs.length && logs.every((m) => !/Pagar a conta|Lutero e Spinoza/.test(m)) && /corpo omitido/.test(logs[0]),
    '(log) o corpo do resumo do dia NUNCA vai ao log público do Actions', logs);

@@ -8,8 +8,8 @@ name: Agentes semanais — VAGAS e CHAMADAS
 # QUEM APERTA O BOTAO (2026-12-16). O `schedule` do Actions atrasa: a coleta
 # marcada para segunda 08h00 saiu na TERCA 05h26 em 15/12, quase um dia
 # depois. Desde 16/12 quem dispara e o pg_cron do Supabase, segunda 05h03 de
-# Brasilia, por workflow_dispatch (sql/cron_coleta.sql) — antes do resumo das
-# 06h30, que ja sai com as novidades.
+# Brasilia, por workflow_dispatch (sql/cron_coleta.sql) — antes do aviso das
+# 12h, que ja sai com as novidades.
 #
 # O `schedule` abaixo FICA, como reserva: se o disparo do Supabase falhar
 # (token vencido, banco pausado), a coleta ainda acontece, tarde. E para ele

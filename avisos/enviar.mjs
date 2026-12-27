@@ -4,8 +4,8 @@
    pode ler as inscrições.
 
    QUATRO FONTES:
-     · o resumo do dia (avisos/dia.mjs) — prioridades e rotinas, em quatro
-       momentos: 06:30, 13:00, 19:00 e 23:00;
+     · o resumo do dia (avisos/dia.mjs) — prioridades e rotinas, em dois
+       momentos: 12:00 e 18:00;
      · vagas relevantes do lote novo (arquivo do coletor);
      · chamadas relevantes ainda não triadas (arquivo do coletor);
      · eventos públicos do `cron_estado` (domínio `evento`) que entraram na
@@ -23,11 +23,11 @@
      VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT
    Opcionais:
      HOJE=2026-09-10  força a data (para testar)
-     MOMENTO=manha    força o momento do resumo (manha, tarde, noite, fim)
+     MOMENTO=12h      força o momento do resumo (12h ou 18h)
      SECO=1           calcula e mostra, mas não envia e não grava nada
 */
-/* O DIA É O DE SÃO PAULO. O runner do GitHub vive em UTC, e o resumo das 23h
-   sai às 02h UTC — já "amanhã" para ele. Fixado antes de qualquer Date. */
+/* O DIA É O DE SÃO PAULO. O runner do GitHub vive em UTC: das 21h daqui em
+   diante já é "amanhã" para ele. Fixado antes de qualquer Date. */
 process.env.TZ = process.env.TZ || 'America/Sao_Paulo';
 
 import fs from 'node:fs';
@@ -358,7 +358,7 @@ async function principal() {
   const SECO = process.env.SECO === '1';
   const pedido = (process.env.MOMENTO || '').trim();
   if (pedido && !DIA.MOMENTOS.some((m) => m.id === pedido)) {
-    console.error('MOMENTO desconhecido: ' + pedido + ' (use manha, tarde, noite ou fim)'); process.exit(1);
+    console.error('MOMENTO desconhecido: ' + pedido + ' (use 12h ou 18h)'); process.exit(1);
   }
   const agora = instanteDoResumo(new Date(), process.env.HOJE, pedido);
   const hojeISO = ymd(agora);
@@ -388,7 +388,7 @@ async function principal() {
     const entrada = fs.readFileSync(path.join(RAIZ, 'Cronograma', 'entrada.json'), 'utf8');
     const doDia = linhas.filter((l) => l.dominio !== 'triagem');
     const hoje = DIA.resumoDoDia(DIA.carregarApp({ fonte, entrada, linhas: doDia, instante: agora.getTime() }));
-    const amanha = momento === 'fim'
+    const amanha = momento === '18h'
       ? DIA.resumoDoDia(DIA.carregarApp({ fonte, entrada, linhas: doDia, instante: DIA.instanteDeAmanha(agora) }))
       : null;
     dados.dia = DIA.montarAvisoDoDia(momento, hoje, amanha);

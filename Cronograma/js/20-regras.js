@@ -19,9 +19,14 @@ function atrasadas(){
     var ck = LS("cron:checks:"+dia, {}) || {};
     D.tasks.forEach(function(t){
       if(t.desde && dia < t.desde) return;   /* ainda nao conta: ver DIAS */
+      /* O PROCESSO NAO PEDIU NADA NAQUELE DIA, ENTAO NADA FICOU PARA TRAS. Sem
+         isto a revisao cobraria o TOEFL nos dias que a rampa deixou livres. E o
+         nome sai dele, como no Hoje: a rotina de processo nao tem texto proprio. */
+      var ac = t.processo ? acaoDoDiaDoProcesso(t.processo, dia) : null;
+      if(t.processo && !ac) return;
       if(ck[t.id]) return;
       if(disp[dia+"|"+t.id]) return;
-      out.push({dia:dia, id:t.id, t:t.t, nome:D.nome});
+      out.push({dia:dia, id:t.id, t:(ac ? ac.t : t.t), nome:D.nome});
     });
   }
   return out;
@@ -34,13 +39,41 @@ function faseDoCalendario(){
   const P=TOEFL_PLANO, h=ymd(now);
   return h < P.fase2 ? "f1" : (h < P.fase3 ? "f2" : "f3");
 }
+/* A ETAPA DA RAMPA QUE VALE NUMA DATA ("aaaa-mm-dd"). null antes do comeco e do
+   dia da prova em diante: fora do plano, o TOEFL nao pede nada. */
+function toeflEtapa(iso){
+  if(iso >= TOEFL_PLANO.prova) return null;
+  return TOEFL_RAMPA.filter(function(e){ return e.de <= iso; }).pop() || null;
+}
+/* O EXERCICIO DE UMA DATA, ou null nos dias que a rampa deixa livres. A posicao na
+   fila e o numero de sessoes previstas desde o comeco da etapa. ELA SAI DA DATA, E
+   NAO DAS MARCAS: assim os dois aparelhos, o aviso e o widget chegam ao mesmo
+   exercicio, e a sessao que falhou nao empurra as seguintes. */
+function toeflDoDia(iso){
+  var et = toeflEtapa(iso); if(!et) return null;
+  var utc = function(s){ var p = s.split("-").map(Number); return Date.UTC(p[0], p[1]-1, p[2]); };
+  var lugar = et.dias.indexOf(new Date(utc(iso)).getUTCDay()); if(lugar < 0) return null;
+  var semanas = Math.floor((utc(iso) - utc(et.de)) / (7*86400000));
+  return TOEFL_FILA[(semanas*et.dias.length + lugar) % TOEFL_FILA.length];
+}
+/* O ritmo em palavras, para a aba Processos: o de agora e o da proxima etapa. */
+function toeflRitmo(){
+  var hoje = ymd(now), et = toeflEtapa(hoje);
+  var prox = TOEFL_RAMPA.filter(function(e){ return e.de > hoje; })[0];
+  var ritmo = function(e){
+    var nomes = e.dias.map(function(d){ return DIAS[d].nome.toLowerCase(); });
+    return e.dias.length+" dias por semana: "+nomes.slice(0,-1).join(", ")+" e "+nomes[nomes.length-1];
+  };
+  if(!et) return prox ? "Come\u00e7a em "+fmtData(prox.de)+". "+ritmo(prox) : "";
+  return ritmo(et)+(prox ? ". A partir de "+fmtData(prox.de)+", "+prox.dias.length+" dias" : "");
+}
 function toeflFase(){
   try{
     const dias = diasAte(TOEFL_PLANO.prova);
     if(dias < 0) return null;              // prova já passou
     const fid = currentFaseId(); if(!fid) return null;
     const r = TOEFL_ROTULO[fid], falta = nucleoQueFalta(fid);
-    return {dias, sem: Math.max(0, Math.ceil(dias/7)), fid,
+    return {dias, sem: Math.max(0, Math.ceil(dias/7)), fid, provisoria: !!TOEFL_PLANO.janela,
             fase:r.fase, foco:r.foco, falta:falta.length};
   }catch(e){ return null; }
 }
@@ -138,7 +171,8 @@ function calcularRecalibragem(){
     return {fid:f.fid, falta:f.falta, ate:ymd(d)};
   });
   if(janelas.length) janelas[janelas.length-1].ate = TOEFL_PLANO.prova;
-  return {quando:new Date().toISOString(), dias:dias, restantes:total,
+  /* `prova` diz para qual data a conta foi feita: ver renderRecalibragem. */
+  return {quando:new Date().toISOString(), prova:TOEFL_PLANO.prova, dias:dias, restantes:total,
           semanas:Math.round(semanas*10)/10,
           porSemana:Math.round((total/semanas)*10)/10, janelas:janelas};
 }
@@ -148,7 +182,7 @@ function avisoDoCalendario(){
   const marco = cal==="f2" ? TOEFL_PLANO.fase2 : TOEFL_PLANO.fase3;
   const nome = TOEFL_ROTULO[cal].fase.replace(/ \u00b7 .*$/, "");
   const atraso = diasAte(marco);
-  return `<div class="aviso-cal">O calend\u00e1rio original previa a <b>${nome}</b> desde ${
+  return `<div class="aviso-cal">O calend\u00e1rio previa a <b>${nome}</b> desde ${
     fmtData(marco)}${atraso<0?" \u2014 h\u00e1 "+(-atraso)+" dia"+(atraso===-1?"":"s"):""}.
     A fase agora anda pelo n\u00facleo, ent\u00e3o a data virou aviso: nada avan\u00e7a sozinho e nada congela.</div>`;
 }
@@ -246,7 +280,7 @@ function corpoDoTrilho(pid, pr){
   return h + '</div>';
 }
 /* SOMENTE LEITURA. Sem acoes e sem acao do dia — as duas por decisao, nao por
-   falta de dado. Um artigo nao tem semana como o TOEFL_SEMANA, e inventar uma
+   falta de dado. Um artigo nao tem semana como a TOEFL_RAMPA, e inventar uma
    seria inventar metadado; e concluir etapa continua sendo do Trilho, do Hoje e
    do pipeline, pelo toque `registro`. Um segundo lugar de marcar seria um
    segundo mecanismo de conclusao. */
@@ -278,10 +312,12 @@ function processosVisiveis(){
 }
 
 /* A PONTE PROCESSO -> HOJE. O Hoje nao sabe mais o que o TOEFL faz na terca:
-   ele pergunta. Devolve null quando o processo nao pede nada naquele dia. */
+   ele pergunta. Devolve null quando o processo nao pede nada naquele dia.
+   `dia` e uma DATA ("aaaa-mm-dd"), e sem ela vale hoje. Era o dia da semana ate a
+   rampa do TOEFL: a mesma segunda e livre em janeiro e tem sessao em abril. */
 function acaoDoDiaDoProcesso(pid, dia){
   const P = processoDef(pid); if(!P || !P.acaoDoDia) return null;
-  const a = P.acaoDoDia(typeof dia === "number" ? dia : todayIdx);
+  const a = P.acaoDoDia(dia || dateKey);
   return a ? {processo:pid, titulo:P.titulo, comp:a.comp, t:a.t, n:a.n} : null;
 }
 

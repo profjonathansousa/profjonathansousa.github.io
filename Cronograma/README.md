@@ -297,8 +297,8 @@ guia inteiro do TOEFL abria numa gaveta dentro do Hoje.
 ### TOEFL
 
 A aba responde: em que fase estou · o que falta para fechá-la · o que é núcleo e
-o que é reforço · qual o objetivo · se estou atrasado em relação ao calendário
-original · se preciso recalibrar · qual é a ação concreta agora.
+o que é reforço · qual o objetivo · em que ritmo · se estou atrasado em relação
+ao calendário previsto · se preciso recalibrar · qual é a ação concreta agora.
 
 Três decisões do modelo, todas anteriores à Fase 4 e todas preservadas:
 
@@ -307,7 +307,26 @@ Três decisões do modelo, todas anteriores à Fase 4 e todas preservadas:
 - **Núcleo × reforço.** `n:true` trava a fase seguinte; `n:false` vale a pena e
   não congela nada — é onde mora o que depende de terceiros.
 - **Recalibrar não reescreve o plano.** `TOEFL_PLANO` é a memória do que se
-  previu; a recalibragem acrescenta uma leitura.
+  previu; a recalibragem acrescenta uma leitura, e ela vale para a prova em que
+  foi feita: mudou a data da prova, a guardada deixa de aparecer.
+
+**A prova é em outubro ou novembro de 2027** (refeito em 27/12/2026; era
+30/11/2026). Sem dia marcado, a conta usa 30/10/2027, o sábado do meio da janela,
+e a tela diz que a data é provisória. Quando a prova for marcada: o dia certo vai
+em `TOEFL_PLANO.prova`, e a linha `janela` sai.
+
+**O ritmo sobe até a prova** (`TOEFL_RAMPA`). Antes era uma sessão em cada dia
+útil, o ano todo:
+
+| a partir de | dias por semana | quais | fase prevista |
+|---|---|---|---|
+| 04/01/2027 | 2 | quarta e sexta | 1 · Fundamentos |
+| 05/04/2027 | 3 | segunda, quarta e sexta | 2 · Drilagem dirigida |
+| 05/07/2027 | 4 | segunda, quarta, quinta e sexta | 2 · Drilagem dirigida |
+| 30/08/2027 | 5 | segunda a sexta | 3 · Simulados & refino |
+
+Toda etapa começa numa segunda. Fora do plano (antes do começo, e do dia da prova
+em diante) o TOEFL não pede nada, e o domingo só cobra os dias em que ele pediu.
 
 > **O `id` de cada item do `TOEFL_GUIA` não pode mudar** — nem ser reaproveitado
 > em outro item. Até a Fase 6A as marcações moravam em `cron:toefl-guia:<fase>`
@@ -318,11 +337,18 @@ Três decisões do modelo, todas anteriores à Fase 4 e todas preservadas:
 
 ### A ponte Processo → Hoje
 
-O Hoje não sabe o que o TOEFL faz na terça: **ele pergunta**.
+O Hoje não sabe o que o TOEFL faz na terça: **ele pergunta**, por data.
 
 ```
-TOEFL_SEMANA[diaDaSemana] ──► acaoDoDiaDoProcesso("toefl") ──► a linha do Hoje
+TOEFL_RAMPA (o dia pede?) + TOEFL_FILA (qual exercício)
+      ──► toeflDoDia("2027-01-06") ──► acaoDoDiaDoProcesso("toefl") ──► a linha do Hoje
 ```
+
+Cada sessão pede o próximo exercício da fila (Reading, Listening, Vocabulário,
+Writing, Speaking), e a fila recomeça a cada etapa. A posição sai da **data**, e
+não das marcas: iPhone, Mac, aviso e widget chegam ao mesmo exercício, e a sessão
+que falhou não empurra as outras. Com cinco dias por semana, a conta volta a ser a
+de antes: segunda Reading, sexta Speaking.
 
 As rotinas em `DIAS` carregam `processo:"toefl"` e nenhum texto. O `id` não
 mudou — é dele que `cron:checks:` depende. Sem essa inversão, mover o guia de
@@ -354,7 +380,7 @@ sobre o mesmo projeto. Concluído fica de fora.
 **O processo derivado é somente leitura.** `acaoDoDia()` devolve `null` e
 `acoes()` devolve vazio, as duas por decisão:
 
-- um artigo não tem semana como o `TOEFL_SEMANA`, e inventar uma seria inventar
+- um artigo não tem semana como a `TOEFL_RAMPA`, e inventar uma seria inventar
   metadado. Por isso **Processos nunca cria tarefa diária**;
 - concluir etapa continua sendo do Trilho, do Hoje e do pipeline, pelo toque
   `registro`. Um segundo lugar de marcar seria um segundo mecanismo de conclusão.
@@ -3066,16 +3092,17 @@ VERIFICADA" e mostra, no log, se respondem e três títulos de amostra.
 
 ## Avisos
 
-**O telefone só toca quando há o que dizer — e, desde 11/10/2026, há quatro
-momentos do dia em que há.** Cada assunto vira **um** aviso agregado, nunca um
-por item: quem recebe um aviso por tarefa aprende a ignorar todos.
+**O telefone só toca quando há o que dizer — e, desde 27/12/2026, em dois
+momentos do dia: 12h e 18h** (eram quatro). Cada assunto vira **um** aviso
+agregado, nunca um por item: quem recebe um aviso por tarefa aprende a ignorar
+todos.
 
 ```
 navegador (PWA na Tela de Início)
   └─ botão "Avisar neste aparelho" → pushManager.subscribe(VAPID pública)
        └─ INSERT em cron_push_inscricao        (o anon insere; ninguém lê)
 
-Supabase — pg_cron, 06:28 · 12:58 · 18:58 · 22:58 (Brasília)
+Supabase — pg_cron, 11:58 · 17:58 (Brasília)
   └─ cron_interno.disparar_avisos()  → workflow_dispatch do avisos.yml
                                        (token fine-grained guardado no Vault)
 
@@ -3092,14 +3119,12 @@ GitHub Actions — avisos.yml (só leitura no repositório)
 
 | momento | hora | o que diz |
 |---|---|---|
-| manhã | 06:30 | o dia inteiro: âncoras, prioridades abertas, rotinas; no domingo, a revisão |
-| tarde | 13:00 | o que ainda está aberto, com quantas rotinas já foram |
-| noite | 19:00 | o que ainda dá para fazer hoje |
-| fim | 23:00 | o que ficou sem marca, e o que amanhã pede |
+| `12h` | 12:00 | o dia: prioridades e rotinas em aberto, com quantas já foram; na segunda sem prioridade eleita, que **segunda é decisão** |
+| `18h` | 18:00 | o que ainda dá para fazer hoje; no domingo, a revisão |
 
-Todos os dias, domingo incluído. Tarde e noite **não saem** quando não há nada
-aberto. Na véspera e na manhã de segunda, sem prioridade eleita, o aviso lembra
-que **segunda é decisão**, com a sugestão do motor se houver.
+Todos os dias, domingo incluído. **Nenhum dos dois sai** quando não há nada
+aberto. Há o que só acompanha e nunca faz o telefone tocar sozinho: a sugestão do
+motor, às 12h, e a hora marcada de amanhã, às 18h.
 
 **O aviso não tem regra própria.** `avisos/dia.mjs` carrega os arquivos do
 aplicativo — os mesmos, na ordem do `index.html` — num contexto do `vm`, como o
@@ -3109,17 +3134,19 @@ por `SYNC.aplicarRemoto`, a mesma porta do iPhone. A prioridade de trilho chega
 ao telefone com o **estágio real** do trilho, e uma mudança no motor muda o
 aviso junto com a tela.
 
-**Uma tag para os quatro** (`dia`): o aviso das 13h substitui o da manhã na
-central de notificações. **TTL de 2 horas e urgência alta**: o iPhone entrega na
-hora, e o resumo da manhã nunca chega à tarde.
+**Uma tag para os dois** (`dia`): o aviso das 18h substitui o das 12h na central
+de notificações. **TTL de 2 horas e urgência alta**: o iPhone entrega na hora, e o
+resumo do meio-dia nunca chega à noite.
 
 **A janela de cada momento vai de 15 minutos antes a 90 depois.** Fora dela o
 resumo não sai — é isso que deixa a rede de segurança do GitHub (o `schedule`
-diário, que atrasa de três a oito horas) rodar sem mandar o resumo errado.
+diário, que atrasa de três a oito horas) rodar sem mandar o resumo errado. Ela é
+marcada para 12h17, depois do primeiro aviso: antes dele, mandaria sozinha a vaga
+ou a data que sai às 12h.
 
 **O texto aparece na tela bloqueada.** Isso é do iOS: Ajustes → Notificações →
-Mostrar Pré-visualizações → Sempre. Às 23h, um Foco de sono pode segurar o
-aviso; para que ele passe, inclua o Cronograma nos apps permitidos do Foco.
+Mostrar Pré-visualizações → Sempre. Um Foco ligado pode segurar o aviso; para
+que ele passe, inclua o Cronograma nos apps permitidos do Foco.
 
 ### As outras três fontes
 
@@ -3182,7 +3209,7 @@ diferença entre "já avisei" e "tentei avisar". As linhas `dia:` saem com um m�
 ### O toque no aviso abre o dia certo, na aba certa
 
 O aplicativo lê a data uma vez, no carregamento, e o iPhone guarda o app na
-memória por horas. Sem cuidado, o aviso das 6h30 abria o Hoje de ontem — e, na
+memória por horas. Sem cuidado, o aviso da manhã abria o Hoje de ontem — e, na
 segunda, as prioridades da semana passada. Agora:
 
 - voltar ao app (`visibilitychange`, `pageshow`) **recarrega se o dia virou**,
@@ -3280,7 +3307,7 @@ outra porta o que a base privada guarda. O log mostra o título (que vem do
 | `Cronograma/sw.js` | service worker: só push e notificationclick |
 | `Cronograma/manifest.webmanifest`, `Cronograma/icones/` | o que o iOS exige para instalar o app |
 | `avisos/enviar.mjs` | o emissor dos avisos, roda só no Actions |
-| `avisos/dia.mjs` | o resumo do dia: os quatro momentos e o aplicativo carregado num vm |
+| `avisos/dia.mjs` | o resumo do dia: os dois momentos e o aplicativo carregado num vm |
 | `avisos/package-lock.json` | as versões exatas do `web-push`, para o `npm ci` |
 | `sql/cron_push.sql` | a tabela das inscrições, com RLS |
 | `sql/cron_avisos.sql` | o relógio dos avisos: `cron_aviso_enviado`, pg_cron, pg_net e o disparo |
@@ -3387,7 +3414,7 @@ arquivo na aplicação não deixa o teste medindo outra coisa.
 | 9G-1 — notificador lê os eventos do `cron_estado` | concluída |
 | 9G-2 — subida legada cortada | concluída |
 | 9G-3 — cortar a descida (`buscarEstado`, `estado.json`) e aposentar o acervo | concluída |
-| 10 — Resumo do dia em quatro momentos, relógio no Supabase, chamadas no push | concluída (o relógio espera o token no Vault) |
+| 10 — Resumo do dia por push (dois momentos desde 27/12/2026), relógio no Supabase, chamadas no push | concluída |
 | Vagas 3a — "me candidatei", "desisti" e o motivo estruturado | concluída (15/10/2026) |
 
 ### Previsto e ainda não implementado
