@@ -293,7 +293,7 @@ const LINHAS_DIA = [
   L('prioridade', '2026-W41/p3', { tipo: 'livre', t: 'Apagada', feito_em: '' }, { del: true }),
   L('prioridade', '2026-W41/p4', { tipo: 'trilho', painel: 'pipeline', projId: 'a01', t: 'Lutero e Spinoza', feito_em: '' }),
   L('rotina', '2026-10-08/qui-leit', { feito: true }),
-  L('rotina', '2026-10-07/qua-aula', { feito: true })
+  L('rotina', '2026-10-07/qua-leit', { feito: true })
 ];
 const appQui = D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
                                instante: em(6, 30).getTime() });
@@ -310,7 +310,13 @@ const rotQui = rQui.rotinas.find((x) => x.id === 'qui-leit');
 ok(rotQui && rotQui.feita, '    a rotina marcada em outro aparelho vem marcada', rQui.rotinas);
 ok(rQui.rotinas.some((x) => /^TOEFL · Writing/.test(x.titulo)),
    '    e a rotina de processo vira a ação do dia (quinta: Writing)', rQui.rotinas.map((x) => x.titulo));
-ok(rQui.ancoras.length === 1 && /7h–14h30/.test(rQui.ancoras[0]), '    com a âncora da aula', rQui.ancoras);
+// O Joel está de férias até o planejamento de fevereiro de 2027: a quinta não tem
+// hora de aula. A âncora continua chegando, e quem prova é o domingo.
+ok(rQui.ancoras.length === 0, '    e sem hora de aula: o Joel está de férias', rQui.ancoras);
+const rDom = D.resumoDoDia(D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
+                                           instante: new Date(2026, 9, 11, 12, 0).getTime() }));
+ok(rDom.nome === 'Domingo' && rDom.ancoras.length === 1 && /^9h00 · Escola Bíblica/.test(rDom.ancoras[0]),
+   '    a âncora do domingo chega ao resumo', rDom.ancoras);
 
 const appSab = D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
                                instante: D.instanteDeAmanha(new Date(2026, 9, 9, 23, 0)) });

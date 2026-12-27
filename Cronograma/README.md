@@ -125,6 +125,12 @@ escrever em dia livre. Dois campos novos da rotina servem a isso:
   Hoje e se marca, mas a revisão de domingo não a cobra. As leituras contam a
   partir de 08/01/2027.
 
+**As férias do Joel (27/12/2026).** O horário de 2027 só sai no planejamento, no
+início de fevereiro. Até lá a semana não tem aula nem preparo: saíram as três
+rotinas de quarta (`qua-aula`, `qua-aval`, `qua-outras`) e as horas de aula de
+quinta (7h–14h30) e de sexta (7h–10h30). Quando o horário sair, as rotinas voltam
+com os **mesmos ids**, porque é por eles que a marca de cada dia é guardada.
+
 #### Rotinas não marcadas — fora da tela
 
 Havia aqui um `<details>` recolhido com as rotinas dos últimos sete dias que

@@ -47,6 +47,13 @@ const APP_VERSION = "2026-12-28-semana-e-leituras";
    grade de aulas mudar os dias, a regra e: ler em dia de aula ou de preparo,
    escrever em dia livre.
 
+   AS FERIAS DO JOEL (27/12/2026). O horario de 2027 so sai no planejamento, no
+   inicio de fevereiro, e ate la nao ha aula nem preparo. Sairam daqui, na
+   quarta, "Preparar aulas" (qua-aula), "Preparar e revisar avaliacoes"
+   (qua-aval) e "Revisar EM1 / EM2 se houver" (qua-outras); e as horas de aula,
+   7h-14h30 na quinta e 7h-10h30 na sexta. Quando o horario sair, as rotinas
+   voltam com os MESMOS ids: e por eles que a marca de cada dia e guardada.
+
    O que saiu daqui em 2026-09-01, e por que:
 
    · "Planejar a semana" (seg-plan) foi removida. Planejar nao e tarefa: e o
@@ -78,25 +85,20 @@ const DIAS = {
        {id:"ter-pos", t:"Pós-doutorado", n:"FAPERJ (janela de dezembro a janeiro), FAPESP e exterior", link:"posdoc"},
        {id:"ter-toefl", processo:"toefl", tag:"pulverizado"}
      ], uber:"Cowork quando der. Na fase de sprint: Momento 1 da EBD aqui"},
-  3:{nome:"Quarta", eixo:"Preparo Joel de Oliveira", anchors:[],
+  3:{nome:"Quarta", eixo:"Leitura", anchors:[],
      tasks:[
-       {id:"qua-aula", t:"Preparar aulas", n:"O preparo de quinta já cobre a sexta (as duas turmas são 3º ano)", tag:"exclusivo", ctx:"computador"},
-       {id:"qua-aval", t:"Preparar e revisar avaliações", n:"Correções, provas, o que vence na semana", ctx:"computador"},
-       {id:"qua-outras", t:"Revisar EM1 / EM2 se houver", n:"Só o que a semana pedir"},
        {id:"qua-leit", t:"Leitura, 2 h", n:"A lista da politeia; quando ela terminar, o núcleo de religious studies", link:"filosofia", depois:"leituras", desde:"2027-01-08"},
        {id:"qua-toefl", processo:"toefl", tag:"pulverizado"}
      ], uber:"Cowork quando der."},
-  4:{nome:"Quinta", eixo:"Aula no Joel de Oliveira",
-     anchors:[{t:"7h–14h30", n:"Aula no C.E. Prof. Joel de Oliveira"}],
+  4:{nome:"Quinta", eixo:"Leitura", anchors:[],
      tasks:[
-       {id:"qui-leit", t:"Leitura, 2 h", n:"Depois da aula. Na última quinta do mês, os sumários de JAAR, MTSR, Religion e JRE. Em semana apertada, é a primeira a cair", link:"filosofia", depois:"leituras", desde:"2027-01-08"},
+       {id:"qui-leit", t:"Leitura, 2 h", n:"Na última quinta do mês, os sumários de JAAR, MTSR, Religion e JRE. Em semana apertada, é a primeira a cair", link:"filosofia", depois:"leituras", desde:"2027-01-08"},
        {id:"qui-toefl", processo:"toefl", tag:"pulverizado"}
-     ], uber:"Só à tarde/noite (a manhã é aula). Cowork curto"},
-  5:{nome:"Sexta", eixo:"Aula & tarde livre",
-     anchors:[{t:"7h–10h30", n:"Aula no Joel (3º ano) — preparada na quarta"}],
+     ], uber:"Cowork quando der."},
+  5:{nome:"Sexta", eixo:"Dia livre", anchors:[],
      tasks:[
        {id:"sex-toefl", processo:"toefl", tag:"pulverizado"}
-     ], uber:"Depois da aula. Cowork quando der"},
+     ], uber:"Cowork quando der."},
   6:{nome:"Sábado", eixo:"Consolidação, pós-doc & técnico", anchors:[], tecnico:true,
      tasks:[
        {id:"sab-agentes", t:"Processar o que os agentes trouxeram", n:"Chamadas de publicação, vagas de pós-doc e concursos da semana", link:"concursos"},

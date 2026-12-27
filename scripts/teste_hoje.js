@@ -207,9 +207,14 @@ ok(foraHtml.indexOf("Candidatura Notre Dame") < pRot,
    "e o cartao dela continua no bloco de cima");
 ok(B.prioridadesDoDia().manuais.length === 1,
    "o contexto nao remove nem reordena prioridade nenhuma");
-ok(/pede computador/.test(foraHtml), "fora de casa apenas MARCA o que pede computador");
-B.setContexto("casa");
-ok(!/pede computador/.test((B.renderHoje(), B.document.getElementById("view-hoje").innerHTML)),
+/* NA TERCA, que tem o artigo no computador: a quarta ficou sem rotina de
+   computador quando o preparo das aulas saiu, nas ferias do Joel (27/12/2026). */
+const BT = criarNoDia("2026-10-06", "mac2-terca");
+BT.setContexto("fora");
+ok(/pede computador/.test((BT.renderHoje(), BT.document.getElementById("view-hoje").innerHTML)),
+   "fora de casa apenas MARCA o que pede computador");
+BT.setContexto("casa");
+ok(!/pede computador/.test((BT.renderHoje(), BT.document.getElementById("view-hoje").innerHTML)),
    "em casa o aviso some");
 
 console.log("\n=== 6. Retomadas: lembram sem acusar ===");
@@ -2072,6 +2077,11 @@ console.log("\n=== 48. A semana de 2027 e as leituras (27/12/2026) ===");
   ok(todas.indexOf("sex-esc") < 0 && todas.indexOf("qui-rec") < 0,
      "   a escrita de sexta e o livre da quinta sairam", todas);
   ok(new Set(todas).size === todas.length, "   e nenhum id se repete na semana", todas);
+  ok(["qua-aula", "qua-aval", "qua-outras"].every(id => todas.indexOf(id) < 0) &&
+     [3, 4, 5].every(d => W.DIAS[d].anchors.length === 0) &&
+     !/Joel|aula/i.test(JSON.stringify(W.DIAS)),
+     "   e nas ferias do Joel nao ha aula nem preparo em dia nenhum",
+     [3, 4, 5].map(d => W.DIAS[d].eixo));
 
   /* (2) A LISTA NOVA, e a leitura da vez desenhada no Hoje de quarta. */
   const lista = W.getProjs("filosofia");
