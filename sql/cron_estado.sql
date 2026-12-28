@@ -158,7 +158,10 @@ grant  execute on function public.cron_e_dono() to authenticated;
 --   prioridade      AAAA-Wnn/id              {tipo, painel, projId, t, feito_em}
 --   toefl           idDoItemDoGuia           {feito}
 --   retomada        painel/projeto           {ate}
---   rotina          AAAA-MM-DD/idDaRotina    {feito}
+--   rotina          AAAA-MM-DD/idDaRotina    {feito}              a marca de um dia; expira em 90
+--                   def/idDaRotina           {t, dias, desde}     a rotina que você criou pelo app
+--                   (28/12/2026: comentário apenas. A definição não expira, e
+--                   sair é lápide, sem o nome. Nada no esquema mudou.)
 --   dispensa        rotina/AAAA-MM-DD/id     {}   |   meta-aviso/AAAA-MM   {}
 --
 -- POR QUE `item` E `estrutura_sub` SÃO LINHAS SEPARADAS PARA O MESMO SUBITEM.

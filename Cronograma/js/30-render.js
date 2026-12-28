@@ -48,6 +48,121 @@ function tocarRotina(dia, id, feito){
 }
 function toggleCheck(id){ tocarRotina(dateKey, id, !checks[id]); renderHoje(); }
 
+/* ================== AS ROTINAS QUE VOCE CRIA (28/12/2026) ==================
+   Ate aqui a rotina so nascia no codigo. Agora ela tem nome e dias da semana, e vale nos
+   dois aparelhos: entra no DIAS pelo montarRotinas(), e dali aparece no Hoje, na grade da
+   Semana, na revisao de domingo, no aviso do telefone e no widget.
+
+   `desde` E O DIA EM QUE ELA PASSOU A VALER NESTES DIAS. Criada na quarta, a revisao de
+   domingo nao cobra a segunda; mudada de terca para quinta, nao cobra a quinta passada.
+   Trocar so o nome nao mexe nele.
+
+   ESTE E O UNICO LUGAR QUE A ESCREVE, aqui e la, com um instante so: e por ele que as
+   duas copias se comparam. A remocao sobe como lapide, sem o nome. */
+function tocarMinhaRotina(r, apagada){
+  if(!r || !r.id) return null;
+  r.em = instanteISO();
+  var lista = getRotinas().filter(function(x){ return x.id !== r.id; });
+  setRotinas(apagada ? lista : lista.concat([r]));
+  try{
+    if(typeof SYNC !== "undefined" && SYNC.guarda()){
+      SYNC.salvarAlteracao("rotina", "def/" + r.id,
+        apagada ? {} : {t:r.t, dias:r.dias, desde:r.desde}, {em: r.em, del: !!apagada});
+    }
+  }catch(e){ try{ console.error("sync: a rotina nao subiu:", e); }catch(e2){} }
+  return r.em;
+}
+/* O FORMULARIO FICA NUMA VARIAVEL, e nao so na tela: o Hoje e redesenhado inteiro a cada
+   marca, sua ou do outro aparelho, e o que voce estava escrevendo sumiria no meio. */
+var ROTINA_FORM = null;
+function abrirRotina(id){
+  var r = getRotinas().find(function(x){ return x.id === id; });
+  if(id && !r) return;
+  ROTINA_FORM = {id: r ? r.id : "", t: r ? r.t : "", dias: r ? diasValidos(r.dias) : [], falta:""};
+  renderHoje();
+  var cx = document.getElementById("rotina-form"), nome = document.getElementById("rotina-nome");
+  if(cx && cx.scrollIntoView) cx.scrollIntoView({block:"nearest"});
+  if(!r && nome) nome.focus();
+}
+function fecharRotina(){ ROTINA_FORM = null; renderHoje(); }
+function nomeDaRotina(t){ if(ROTINA_FORM) ROTINA_FORM.t = t; }
+/* Tocar num dia pinta so os botoes: redesenhar fecharia o teclado. */
+function diaDaRotina(d){
+  if(!ROTINA_FORM) return;
+  var todos = [0,1,2,3,4,5,6], tem = ROTINA_FORM.dias;
+  ROTINA_FORM.dias = d === "todos" ? (tem.length === 7 ? [] : todos)
+                                   : todos.filter(function(x){ return (tem.indexOf(x) > -1) !== (x === d); });
+  document.querySelectorAll("#rotina-form [data-dia]").forEach(function(b){
+    var on = ROTINA_FORM.dias.indexOf(Number(b.dataset.dia)) > -1;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  });
+}
+function faltaNaRotina(f){
+  return !f.t.replace(/\s+/g, " ").trim() ? "Escreva o nome da rotina."
+       : !f.dias.length ? "Escolha pelo menos um dia." : "";
+}
+/* O Enter do teclado salva quando ja ha nome e dia; antes disso, so o fecha. */
+function teclaDaRotina(ev){
+  if(ev.key !== "Enter") return;
+  ev.preventDefault();
+  if(ROTINA_FORM && !faltaNaRotina(ROTINA_FORM)) salvarRotina(); else ev.target.blur();
+}
+function salvarRotina(){
+  var f = ROTINA_FORM; if(!f) return;
+  f.falta = faltaNaRotina(f);
+  if(f.falta){
+    var aviso = document.getElementById("rotina-falta");
+    if(aviso) aviso.textContent = f.falta;
+    return;
+  }
+  var antes = getRotinas().find(function(x){ return x.id === f.id; });
+  var t = f.t.replace(/\s+/g, " ").trim(), dias = diasValidos(f.dias);
+  var mesmosDias = !!antes && diasValidos(antes.dias).join() === dias.join();
+  if(!antes || antes.t !== t || !mesmosDias){
+    tocarMinhaRotina({id: f.id || "rot-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6),
+                      t:t, dias:dias, desde: mesmosDias ? antes.desde : dateKey}, false);
+  }
+  /* A que nao e de hoje nao aparece na lista do dia: a gaveta aberta mostra que ela ficou. */
+  if(dias.indexOf(todayIdx) < 0) save("cron:rotinas-open", true);
+  fecharRotina();
+}
+function removerRotina(id){
+  var r = getRotinas().find(function(x){ return x.id === id; });
+  if(!r || !confirm('Remover "' + r.t + '"? Ela sai de todos os aparelhos. O que voc\u00ea j\u00e1 marcou continua na conta da semana.')) return;
+  tocarMinhaRotina(r, true);
+  fecharRotina();
+}
+function diasPorExtenso(dias){
+  var l = ORDEM_SEMANA.filter(function(d){ return dias.indexOf(d) > -1; });
+  return l.length === 7 ? "todos os dias" : l.join() === "1,2,3,4,5" ? "de segunda a sexta"
+       : l.map(function(d){ return DIA_CURTO[d]; }).join(" \u00b7 ");
+}
+/* O botao, ou o formulario no lugar dele, e a gaveta com todas as suas. */
+function renderMinhasRotinas(){
+  var f = ROTINA_FORM, l = getRotinas();
+  var h = !f ? '<button class="add-row" onclick="abrirRotina()">+ Nova rotina</button>' :
+    '<div class="rot-form" id="rotina-form"><div class="rot-h">' + (f.id ? "Mudar a rotina" : "Nova rotina") + '</div>' +
+    '<input id="rotina-nome" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" placeholder="Nome da rotina" aria-label="Nome da rotina" value="' +
+      escapeHtml(f.t) + '" oninput="nomeDaRotina(this.value)" onkeydown="teclaDaRotina(event)">' +
+    '<div class="rot-l"><span>Em que dias?</span><button class="carry-b" onclick="diaDaRotina(\'todos\')">todos</button></div>' +
+    '<div class="rot-dias">' + ORDEM_SEMANA.map(function(d){
+      var on = f.dias.indexOf(d) > -1;
+      return '<button data-dia="' + d + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '" aria-label="' + DIAS[d].nome +
+             '" onclick="diaDaRotina(' + d + ')">' + DIA_CURTO[d] + '</button>';
+    }).join("") + '</div>' +
+    '<div class="rot-falta" id="rotina-falta" role="alert">' + escapeHtml(f.falta) + '</div>' +
+    '<div class="rot-acoes"><button class="rot-ok" onclick="salvarRotina()">' + (f.id ? "Salvar" : "Criar rotina") + '</button>' +
+      '<button class="carry-b" onclick="fecharRotina()">cancelar</button>' +
+      (f.id ? '<button class="carry-b rot-tirar" onclick="removerRotina(\'' + f.id + '\')">remover</button>' : "") + '</div></div>';
+  if(!l.length) return h;
+  return h + '<details class="carry recolhido rot-gaveta" ' + (LS("cron:rotinas-open", false) ? "open" : "") +
+    ' ontoggle="save(\'cron:rotinas-open\', this.open)"><summary>Rotinas que voc\u00ea criou \u00b7 ' + l.length + '</summary><div class="c-corpo">' +
+    l.map(function(r){
+      return '<div class="carry-i"><span class="carry-t">' + escapeHtml(r.t) + '<small>' + diasPorExtenso(diasValidos(r.dias)) + '</small></span>' +
+             '<button class="carry-b" onclick="abrirRotina(\'' + r.id + '\')">mudar</button></div>';
+    }).join("") + '</div></details>';
+}
+
 /* ================== O QUE FICOU PARA TRAS ==================
    As marcacoes do dia sao por DATA (cron:checks:AAAA-MM-DD). Isso e certo — o
    dia de ontem nao pode ser reescrito por um toque de hoje —, mas tem um
@@ -81,9 +196,9 @@ function marcarAtrasada(dia, id){
 
    AS DUAS FORMAS DA CHAVE. No aparelho a entrada e `AAAA-MM-DD|id`, com barra
    vertical; no estado online e `rotina/AAAA-MM-DD/id`, o formato que o esquema
-   declara desde a 9A (ha uma segunda forma prevista la, `meta-aviso/AAAA-MM`,
-   que nada ainda escreve). O prefixo existe porque a tabela guarda os dois
-   tipos de dispensa na mesma chave composta.
+   declara desde a 9A. O prefixo existe porque a tabela guarda os dois tipos de
+   dispensa na mesma chave composta: o outro, `meta-aviso/AAAA-MM`, e o do aviso
+   de metas em aberto, e quem o escreve e o dispensarAviso() (28/12/2026).
 
    NAO HA LAPIDE, e a ausencia e do dominio: nao existe "desdispensar". A
    entrada some sozinha quando o dia sai da janela de sete dias — e do servidor,
@@ -619,6 +734,8 @@ function renderHoje(){
   d.tasks.forEach(t=>{
     const done=!!checks[t.id];
     let extra="";
+    /* A rotina que voce criou se muda daqui mesmo. As fixas moram no codigo. */
+    const mudar = t.minha ? `<button class="vida-btn" onclick="event.stopPropagation();abrirRotina('${t.id}')" title="mudar ou remover" aria-label="Mudar ou remover esta rotina">&#8943;</button>` : "";
     /* A ACAO CONCRETA VEM DO PROCESSO. A rotina so diz de qual processo o dia
        depende; o texto e resolvido agora, na fonte. O id NAO muda — e ele que
        o cron:checks: usa, e mudar o id apagaria a marcacao de hoje e o
@@ -659,12 +776,13 @@ function renderHoje(){
     if(P2) extra+=` <button class="ptr" onclick="event.stopPropagation();irAoTrilho('${P2.id}',null)">${P2.titulo}<span class="seta">\u203A</span></button>`;
     rotinas+=`<li class="task ${done?'done':''}" onclick="toggleCheck('${t.id}')">
       <span class="box">${CHK}</span>
-      <div class="task-body"><div class="task-title">${titulo}</div>${nota?`<div class="task-note">${nota}</div>`:""}${extra}</div>
-      ${tag(t.tag)}</li>`;
+      <div class="task-body"><div class="task-title">${escapeHtml(titulo)}</div>${nota?`<div class="task-note">${nota}</div>`:""}${extra}</div>
+      ${tag(t.tag)}${mudar}</li>`;
   });
   /* DIA SEM ROTINA NENHUMA EXISTE desde a rampa do TOEFL: a sexta so tinha ele. A
      lista vazia parecia tela quebrada. */
   html+= rotinas ? `<ul class="tasks">${rotinas}</ul>` : `<div class="vazio">Nada fixo hoje.</div>`;
+  html+=renderMinhasRotinas();
   html+=renderRetomadas();
   /* O PAINEL DE ROTINAS NAO MARCADAS SAIU DA TELA, e so da tela: renderAtrasadas,
      atrasadas, marcarAtrasada, dispensarAtrasada e podarDispensados continuam
@@ -772,7 +890,17 @@ function trazerTodas(){
   p.forEach(function(o){ tocarMeta(o.mes, o.meta, true); });
   renderMetas();
 }
-function dispensarAviso(){save("cron:metas-aviso:"+monthKey,true);renderMetas();}
+/* FECHAR O AVISO VALE EM TODOS OS APARELHOS (28/12/2026). Ate aqui valia so onde voce o
+   fechava. E uma dispensa como a da rotina: sem lapide, porque nao ha como desfechar, e
+   com validade, porque em 90 dias ninguem mais pergunta por aquele mes. */
+function dispensarAviso(){
+  save("cron:metas-aviso:"+monthKey, true);
+  try{
+    if(typeof SYNC !== "undefined" && SYNC.guarda())
+      SYNC.salvarAlteracao("dispensa", "meta-aviso/" + monthKey, {}, {expira_em: rotinaExpira(monthKey + "-01")});
+  }catch(e){ try{ console.error("sync: o aviso de metas nao subiu:", e); }catch(e2){} }
+  renderMetas();
+}
 function trocarMes(k){mesAtivo=k;renderMetas();}
 /* UMA META VIAJA POR ID, nao pela lista do mes. Se o mes inteiro viajasse,
    duas metas criadas em aparelhos diferentes no mesmo mes se apagariam: a
@@ -1895,7 +2023,7 @@ function renderSemana(){
        Hoje. Sem isto a linha do TOEFL saia "undefined". */
     d.tasks.forEach(t=>{
       const ac=t.processo?acaoDoDiaDoProcesso(t.processo, datas[idx]):null, texto=t.processo?(ac&&ac.t):t.t;
-      if(texto) linhas.push(texto);
+      if(texto) linhas.push(escapeHtml(texto));
     });
     html+=`<details class="wday" data-today="${isToday}" ${isToday?"open":""}>
       <summary><span class="w-day">${d.nome}${isToday?" · hoje":""}</span><span class="w-eixo">${d.eixo}</span></summary>

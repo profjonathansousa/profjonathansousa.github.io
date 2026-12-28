@@ -97,6 +97,8 @@ try{
     save(CACHE_REAPLICADO_KEY, APP_VERSION);
   }
 }catch(e){ console.error("repasse do cache falhou:", e); }
+/* As rotinas que voce criou entram na semana antes do primeiro desenho. */
+try{ montarRotinas(); }catch(e){ console.error("rotinas suas falharam:", e); }
 /* Depois do repasse, para a sua decisao sobre a lista ja estar aqui. */
 try{ abrirListasDoArtigo(); }catch(e){ console.error("abertura das listas do artigo falhou:", e); }
 /* Antes de qualquer descida: o aparelho precisa falar por `id` para que o

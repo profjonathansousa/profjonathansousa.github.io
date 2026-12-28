@@ -27,7 +27,7 @@ const AVISOS = {
   VAPID: "BFtj6rzJSQXtACGAi-aX4-o8K-Ezr7GqIx6qz3zYuTjmGPhbaERTyxWHi3SotPKvBVVB71nMslj-cqTOmjKURJM"
 };
 
-const APP_VERSION = "2026-12-28-nucleo-e-reserva";
+const APP_VERSION = "2026-12-28-rotinas-no-app";
 /* `link` e `painel` NAO sao a mesma coisa, e a diferenca e a Fase 2 inteira.
 
    `painel` e so o botao: leva ao trilho e nao escolhe nada.
@@ -504,6 +504,13 @@ const ATRASO_DIAS = 7;
    ninguem. Podar o rastro de uma rotina que morreu de velha nao contraria
    "nada se perde" — aquilo vale para decisao, e a marca do dia nao e uma. */
 const ROTINA_VIDA_DIAS = 90;
+/* AS ROTINAS QUE VOCE CRIA PELO APP (28/12/2026). A lista mora aqui e no estado online;
+   a marca de cada dia continua em cron:checks, como a das fixas. O id comeca por `rot-`:
+   e o que diz que a marca foi de uma rotina sua, mesmo depois de ela mudar de dia ou
+   sair. Ver getRotinas(), no 10-nucleo.js. */
+const ROTINAS_KEY = "cron:rotinas";
+const ROTINA_ID = /^rot-[a-z0-9-]+$/;
+const DIA_CURTO = ["dom", "seg", "ter", "qua", "qui", "sex", "s\u00e1b"];
 const ATRASO_KEY = "cron:hoje-dispensados";
 /* A chave de dispensa so precisa viver os sete dias da janela: passado isso o
    item ja saiu por conta propria e a marca vira lixo. Podar na escrita evita

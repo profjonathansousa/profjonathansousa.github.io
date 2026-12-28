@@ -99,9 +99,9 @@ incluído: cumprir no computador aparece cumprido no celular.
 blocos são desenhados separados, manuais primeiro. Ver *Motor de prioridades*.
 
 ### 2. Rotinas
-As tarefas fixas do dia (`DIAS[diaDaSemana].tasks`). Marcação por data
-(`cron:checks:AAAA-MM-DD`), e desde a 9D.4 ela atravessa aparelhos pelo domínio
-`rotina` do `cron_estado`.
+As tarefas fixas do dia (`DIAS[diaDaSemana].tasks`) e, depois delas, as que você cria
+pelo app. Marcação por data (`cron:checks:AAAA-MM-DD`), e desde a 9D.4 ela atravessa
+aparelhos pelo domínio `rotina` do `cron_estado`.
 
 Duas regras duras:
 
@@ -142,6 +142,38 @@ início de fevereiro. Até lá a semana não tem aula nem preparo: saíram as tr
 rotinas de quarta (`qua-aula`, `qua-aval`, `qua-outras`) e as horas de aula de
 quinta (7h–14h30) e de sexta (7h–10h30). Quando o horário sair, as rotinas voltam
 com os **mesmos ids**, porque é por eles que a marca de cada dia é guardada.
+
+**As rotinas que você cria (28/12/2026).** As fixas moram no código, porque levam ligação
+com os trilhos, e mudar uma pede publicação. As suas têm só nome e dias da semana, e são
+dado: ficam em `cron:rotinas` (`[{id, t, dias, desde, em}]`, domingo em 0) e atravessam
+aparelhos. O botão "+ Nova rotina" fica embaixo da lista do Hoje. Para mudar ou remover,
+os três pontos na própria rotina ou a gaveta "Rotinas que você criou".
+
+- **Elas entram no `DIAS`** (`montarRotinas`), nos dias delas e depois das fixas. É por
+  isso que o Hoje, a grade da Semana, a revisão, o aviso do telefone e o widget as
+  mostram: todos já liam essa lista. As fixas ficam no lugar, sem cópia, porque há
+  título calculado na hora da leitura.
+- **`desde` é o dia em que ela passou a valer nesses dias.** Nasce no dia da criação e
+  recomeça quando os dias mudam, para a revisão não cobrar o que ainda não existia.
+  Trocar só o nome não mexe nele.
+- **Um domínio, duas chaves.** A marca é `AAAA-MM-DD/id`, como a das fixas. A rotina é
+  `def/<id>`, com `{t, dias, desde}`. Remover é lápide, sem o nome; e essa linha não
+  tem `expira_em`, porque a rotina dura até você tirar. Quem escreve é só o
+  `tocarMinhaRotina`; quem recebe, o `mesclarRotina`.
+- **O `id` começa por `rot-`** e é conferido na chegada, porque vai parar num `onclick`.
+  É também o que diz, na revisão da semana, que a marca foi de uma rotina sua: ela conta
+  mesmo depois de a rotina mudar de dia ou sair.
+- **O nome é texto livre.** Onde ele aparece, passa pelo `escapeHtml`.
+- **O formulário fica numa variável** (`ROTINA_FORM`), e não só na tela, porque o Hoje é
+  redesenhado inteiro a cada marca, sua ou do outro aparelho.
+- **Versão que não conhece a forma `def/`** a guarda no cache sem usar. A primeira
+  abertura da versão nova a repassa, junto com a do aviso de metas, e só essas duas: a
+  marca do dia toda versão conhece (`reaplicarDoCache`).
+
+O aviso das 12h e das 18h lista até seis rotinas em aberto, para as suas não caírem no
+"e mais 1" do sábado, que já tem quatro fixas.
+
+Testes: `teste_sync.js`, seções 87 e 88; `teste_hoje.js`, seção 48d; `teste_avisos.mjs`.
 
 #### Rotinas não marcadas — fora da tela
 
@@ -700,7 +732,8 @@ Todo dado do Cronograma, com o seu escritor, o seu destino e a decisão da fase.
 | abrir a ficha de uma chamada | `cron:posdocfora` | `abrirFicha` | nasceu em 27/12/2026, já online: `estrutura_proj` e `estrutura_sub` |
 | arquivar / restaurar | `cron:arquivo` | `delProj`, `delSub`, `restaurarArquivo` | mecanismo próprio, fora do toque |
 | rotinas marcadas | `cron:checks:AAAA-MM-DD` | `toggleCheck` | histórico público permanente por um valor semanal |
-| avisos dispensados | `cron:hoje-dispensados`, `cron:metas-aviso:AAAA-MM` | `dispensarAtrasada`, `dispensarAviso` | idem |
+| rotinas criadas pelo app | `cron:rotinas` | `tocarMinhaRotina` | nasceram em 28/12/2026, já online: `rotina`, na chave `def/<id>` |
+| avisos dispensados | `cron:hoje-dispensados`, `cron:metas-aviso:AAAA-MM` | `dispensarAtrasada`, `dispensarAviso` | idem; o de metas, só em 28/12/2026 |
 
 **Continua local, e a razão sobrevive:**
 
@@ -880,7 +913,7 @@ Os onze domínios de `cron_estado`, com a chave de cada um:
 | `prioridade` | `AAAA-Wnn/id` | `{tipo, painel, projId, t, feito_em}` |
 | `toefl` | id do item do guia | `{feito}` |
 | `retomada` | `painel/projeto` | `{ate}` |
-| `rotina` | `AAAA-MM-DD/idDaRotina` | `{feito}` |
+| `rotina` | `AAAA-MM-DD/idDaRotina`, a marca, ou `def/idDaRotina`, a rotina que você criou | `{feito}` ou `{t, dias, desde}` |
 | `dispensa` | `rotina/AAAA-MM-DD/id` ou `meta-aviso/AAAA-MM` | `{}` |
 
 A lista é fechada por um `CHECK`, e a rigidez é de propósito: acrescentar
@@ -1832,11 +1865,13 @@ dispensas. Sete domínios de estado mais a tabela do registro.
 | no estado online | `rotina/AAAA-MM-DD/id` |
 
 O prefixo não é enfeite: a tabela guarda os dois tipos de dispensa na mesma
-chave composta. O esquema prevê desde a 9A uma segunda forma,
-`meta-aviso/AAAA-MM`, que **nada ainda escreve** — e o aplicador a **ignora**
-em vez de adivinhar. Gravar um formato que nenhum leitor entende sujaria a
-gaveta sem ninguém notar. Uma chave de três partes com o prefixo errado é o
-caso que só a checagem do prefixo pega, e há teste para ele.
+chave composta. O segundo, `meta-aviso/AAAA-MM`, estava previsto desde a 9A e
+passou a ser escrito em 28/12/2026: é o aviso de metas em aberto de meses
+anteriores, fechado no Hoje. No aparelho ele é a chave `cron:metas-aviso:AAAA-MM`,
+e fechá-lo num aparelho o fecha nos outros. Qualquer outra forma o aplicador
+**ignora** em vez de adivinhar. Gravar um formato que nenhum leitor entende
+sujaria a gaveta sem ninguém notar. Uma chave de três partes com o prefixo
+errado é o caso que só a checagem do prefixo pega, e há teste para ele.
 
 #### Sem lápide
 

@@ -342,6 +342,19 @@ ok(aNoite() === 'Leitura à noite: Taylor' && aNoite([TAYLOR_LIDO]) === 'Leitura
    aNoite([TAYLOR_LIDO, ABRIU]) === 'Leitura à noite: Durkheim' && aNoite([ABRIU]) === 'Leitura à noite: Taylor',
    '    a leitura da noite diz o autor da vez: Taylor até terminar, e depois a lista aberta', [aNoite(), aNoite([TAYLOR_LIDO]), aNoite([TAYLOR_LIDO, ABRIU])]);
 
+// A ROTINA QUE VOCÊ CRIOU PELO APP (28/12/2026) entra no aviso como qualquer outra.
+const CRIADA = L('rotina', 'def/rot-teste-1', { t: 'Caminhada', dias: [3, 6], desde: '2027-01-01' });
+const comCriada = (d, mais) => resumo(d, 12, LINHAS_DIA.concat([CRIADA], mais || []));
+const dela = (r) => r.rotinas.filter((x) => x.id === 'rot-teste-1').map((x) => x.titulo + ':' + x.feita).join();
+ok(dela(comCriada(13)) === 'Caminhada:false' && dela(comCriada(14)) === '' &&
+   dela(comCriada(13, [L('rotina', '2027-01-13/rot-teste-1', { feito: true })])) === 'Caminhada:true',
+   '    a rotina criada pelo app entra nos dias dela, com a marca', [dela(comCriada(13)), dela(comCriada(14))]);
+ok(dela(comCriada(13, [Object.assign({}, CRIADA, { valor: {}, del: true, em: '2027-01-12T13:00:00.000Z' })])) === '',
+   '    e, removida, sai do aviso');
+const corpoSab = D.montarAvisoDoDia('12h', comCriada(16), null).corpo;
+ok(/; Caminhada$/m.test(corpoSab) && !/e mais/.test(corpoSab) && comCriada(16).rotinas.length === 5,
+   '    e no sábado, que já tem quatro, ela não fica escondida num "e mais 1"', corpoSab);
+
 const rAmanha = D.resumoDoDia(D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
                                               instante: D.instanteDeAmanha(new Date(2027, 0, 16, 18, 0)) }));
 ok(rAmanha.data === '2027-01-17' && rAmanha.nome === 'Domingo', '(dia) amanhã é outro contexto, ao meio-dia', [rAmanha.data, rAmanha.nome]);

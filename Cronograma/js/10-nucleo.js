@@ -489,6 +489,34 @@ function getMetas(k){k=k||mesAtivo;
 function setMetas(m,k){save("cron:metas:"+(k||mesAtivo),m);}
 function getEventos(){return LS("cron:eventos", JSON.parse(JSON.stringify(EVENTOS_DEFAULT)));}
 function setEventos(e){save("cron:eventos",e);}
+/* ---- As rotinas que voce cria (28/12/2026) ----
+   As do DIAS moram no codigo, e mudar uma pede publicacao. As suas sao dado:
+   [{id, t, dias:[0 a 6], desde, em}], com o domingo em 0, como no DIAS.
+
+   ELAS ENTRAM NO PROPRIO DIAS, cada uma nos dias dela e depois das fixas. E por isso que
+   o Hoje, a grade da Semana, a revisao, o aviso do telefone e o widget as mostram: todos
+   ja leem essa lista, e nenhum precisou aprender que existe outra.
+
+   AS FIXAS FICAM COMO ESTAO, sem copia: ha titulo calculado na hora em que se le (o autor
+   da leitura da noite), e uma copia o congelaria. */
+function diasValidos(l){
+  return [0,1,2,3,4,5,6].filter(function(d){ return Array.isArray(l) && l.indexOf(d) > -1; });
+}
+function getRotinas(){
+  var v = LS(ROTINAS_KEY, []);
+  return (Array.isArray(v) ? v : [])
+    .filter(function(r){ return !!r && ROTINA_ID.test(r.id) && !!r.t && diasValidos(r.dias).length > 0; })
+    .sort(function(a, b){ return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; });   /* a ordem de criacao, em todo aparelho */
+}
+function setRotinas(l){ save(ROTINAS_KEY, l); montarRotinas(); }
+function montarRotinas(){
+  var minhas = getRotinas();
+  Object.keys(DIAS).forEach(function(k){
+    DIAS[k].tasks = DIAS[k].tasks.filter(function(t){ return !t.minha; }).concat(
+      minhas.filter(function(r){ return diasValidos(r.dias).indexOf(Number(k)) > -1; })
+            .map(function(r){ return {id:r.id, t:r.t, desde:r.desde || "", minha:true}; }));
+  });
+}
 /* ---- Painéis de projetos: estado persistente, sem data ---- */
 function painelDef(pid){ for(var i=0;i<PAINEIS.length;i++){ if(PAINEIS[i].id===pid) return PAINEIS[i]; } return null; }
 /* PAINEL QUE ESTE CODIGO NAO CONHECE E UM PAINEL VAZIO (27/12/2026). O outro
@@ -762,17 +790,25 @@ function aplicarEstruturaSubOnline(linha){
    peca ou etapa que o mesclarEntrada cria, e a primeira abertura de cada versao
    (40-app.js).
 
-   A estrutura vai primeiro, porque a marca precisa encontrar a etapa. */
+   A estrutura vai primeiro, porque a marca precisa encontrar a etapa.
+
+   E DUAS FORMAS QUE O CODIGO VELHO RECEBE E NAO ENTENDE (28/12/2026): a rotina que voce
+   criou no outro aparelho (`def/`) e o aviso de metas que voce fechou la (`meta-aviso/`).
+   So elas: a marca do dia todo codigo conhece, e repassa-la poderia desfazer uma marca
+   feita aqui quando o aparelho estava fora da conta. */
 function reaplicarDoCache(){
   if(typeof syncCache !== "function") return 0;
   var cache = {}, n = 0;
   try{ cache = syncCache() || {}; }catch(e){ return 0; }
   [["estrutura_proj", aplicarEstruturaProjOnline],
    ["estrutura_sub",  aplicarEstruturaSubOnline],
-   ["item",           aplicarItemOnline]].forEach(function(par){
+   ["item",           aplicarItemOnline],
+   ["rotina",         aplicarRotinaOnline,   "def/"],
+   ["dispensa",       aplicarDispensaOnline, "meta-aviso/"]].forEach(function(par){
     Object.keys(cache).forEach(function(kk){
       var sep = kk.indexOf("␟"), c = cache[kk];
       if(sep < 0 || !c || kk.slice(0, sep) !== par[0]) return;
+      if(par[2] && kk.indexOf(par[2], sep) !== sep + 1) return;
       try{
         var r = par[1]({chave: kk.slice(sep + 1), valor: c.valor, del: c.del, em: c.em});
         if(r && r.length) n++;
@@ -1563,6 +1599,7 @@ function aplicarRotinaOnline(linha){
   if(corte < 0) return [];
   var dia = chave.slice(0, corte), id = chave.slice(corte + 1);
   if(!dia || !id) return [];
+  if(dia === "def") return aplicarMinhaRotinaOnline(id, linha);
   var feito = !!(linha.valor && linha.valor.feito);
   var ck = LS("cron:checks:"+dia, {}) || {};
   if(!!ck[id] === feito) return [];          /* nada mudou: nao repinta a toa */
@@ -1577,12 +1614,41 @@ function aplicarRotinaOnline(linha){
   return ["renderHoje", "renderVistaRevisao"];
 }
 
+/* A ROTINA QUE VOCE CRIOU NO OUTRO APARELHO (28/12/2026). Mesmo dominio da marca, com a
+   chave `def/<id>`: criar, mudar o nome ou os dias e remover sao a mesma linha, e a mais
+   nova vale. DIFERENTE DA MARCA, ha lapide, porque remover precisa atravessar, e ela nao
+   morre de velha: a rotina dura ate voce tirar.
+
+   A VERSAO QUE NAO CONHECE ESTA FORMA nao a estraga: le `def` como se fosse um dia, nao
+   acha marca nenhuma e deixa a linha no cache. Ver reaplicarDoCache().
+
+   O ID E CONFERIDO porque vai parar dentro de um onclick. */
+function mesclarRotina(lista, id, r){
+  if(!r || !r.quando || !ROTINA_ID.test(id)) return false;
+  var j = -1;
+  for(var n=0;n<lista.length;n++){ if(lista[n].id === id){ j = n; break; } }
+  if(j > -1 && (lista[j].em || "") >= r.quando) return false;
+  if(r.del){ if(j > -1){ lista.splice(j,1); return true; } return false; }
+  var nova = {id:id, t:String(r.t || "").trim(), dias:diasValidos(r.dias), desde:r.desde || "", em:r.quando};
+  if(!nova.t || !nova.dias.length) return false;      /* sem nome ou sem dia, nao ha o que mostrar */
+  if(j < 0) lista.push(nova); else lista[j] = nova;
+  return true;
+}
+function aplicarMinhaRotinaOnline(id, linha){
+  var v = linha.valor || {}, lista = getRotinas();
+  if(!mesclarRotina(lista, id, {quando:linha.em, del:!!linha.del, t:v.t, dias:v.dias, desde:v.desde})) return [];
+  setRotinas(lista);
+  /* A grade da Semana tambem a mostra, e a revisao conta o que ficou para tras. */
+  return ["renderHoje", "renderSemana", "renderVistaRevisao"];
+}
+
 /* A descida das dispensas (Fase 9D.5).
 
-   TRADUZ A CHAVE: `rotina/AAAA-MM-DD/id` vira `AAAA-MM-DD|id`. Uma chave de
-   outra forma — a `meta-aviso/AAAA-MM` que o esquema preve e que nada ainda
-   escreve — e IGNORADA, e nao adivinhada: gravar um formato que nenhum leitor
-   entende sujaria a gaveta sem ninguem notar.
+   DUAS CHAVES. `rotina/AAAA-MM-DD/id` vira `AAAA-MM-DD|id`, na gaveta das dispensas.
+   `meta-aviso/AAAA-MM` (28/12/2026) e o aviso de metas em aberto de meses anteriores,
+   que voce fechou no outro aparelho: vira a chave daquele mes. Qualquer outra forma e
+   IGNORADA, e nao adivinhada: gravar um formato que nenhum leitor entende sujaria a
+   gaveta sem ninguem notar.
 
    SEM MESCLA COM `em` LOCAL, e sem lapide, pelas mesmas razoes da rotina: a
    entrada e `{chave: true}` e nunca guardou instante, quem decide o relogio e o
@@ -1592,6 +1658,12 @@ function aplicarRotinaOnline(linha){
 function aplicarDispensaOnline(linha){
   if(!linha || !linha.chave) return [];
   var partes = String(linha.chave).split("/");
+  if(partes.length === 2 && partes[0] === "meta-aviso"){
+    var gaveta = "cron:metas-aviso:" + partes[1];
+    if(!/^\d{4}-\d{2}$/.test(partes[1]) || LS(gaveta, false)) return [];
+    save(gaveta, true);
+    return ["renderMetas"];                  /* o aviso e desenhado dentro do bloco de metas */
+  }
   if(partes.length !== 3 || partes[0] !== "rotina") return [];
   var dia = partes[1], id = partes[2];
   if(!dia || !id) return [];

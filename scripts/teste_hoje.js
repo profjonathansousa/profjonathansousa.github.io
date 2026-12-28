@@ -2272,6 +2272,83 @@ console.log("\n=== 48c. Religious studies: o nucleo e as listas em reserva (28/1
   ok(comArtigo(ps => fecha(ps, "a08"), {"cron:sync-cache": JSON.stringify(decidiu)}) === "0:rs1", "   guardada por voce, ela nao reabre");
 }
 
+console.log("\n=== 48d. As rotinas que voce cria pelo app (28/12/2026) ===");
+{
+  const W = criarAparelho("rotinas"), hoje = X => { X.renderHoje(); return X.document.getElementById("view-hoje").innerHTML; };
+  const lista = X => { const h = hoje(X), i = h.indexOf("Rotinas de"); return h.slice(i, h.indexOf('id="metas-wrap"')); };
+  const cartoes = X => (lista(X).match(/toggleCheck\('[^']+'\)/g) || []).map(x => x.slice(13, -2));
+  const criar = (X, t, dias) => { X.abrirRotina(); X.nomeDaRotina(t); dias.forEach(X.diaDaRotina); X.salvarRotina(); return X.getRotinas().filter(r => r.t === t).map(r => r.id)[0]; };
+  const falta = X => X.document.getElementById("rotina-falta").textContent || "";
+  const fixasDeHoje = cartoes(W);
+
+  /* 1. O BOTAO E O FORMULARIO. Hoje e quarta. */
+  ok((lista(W).match(/abrirRotina\(\)/g) || []).length === 1 && !/rot-gaveta|rotina-form/.test(lista(W)), "1. abaixo da lista ha o botao de criar, e mais nada");
+  W.abrirRotina();
+  const dias = () => (lista(W).match(/<button data-dia="\d" class="[^"]*"/g) || []).map(x => x.match(/"(\d)"/)[1] + (/class="on"/.test(x) ? "*" : "")).join(" ");
+  ok(dias() === "1 2 3 4 5 6 0" && !/abrirRotina\(\)/.test(lista(W)), "   ele da lugar ao formulario, com a semana de segunda a domingo e nenhum dia escolhido", dias());
+  W.nomeDaRotina('Ler "Etica" <b>'); W.diaDaRotina(3); W.diaDaRotina(5); W.diaDaRotina(5); W.toggleCheck("qua-leit"); W.toggleCheck("qua-leit");
+  ok(/value="Ler &quot;Etica&quot; &lt;b&gt;"/.test(lista(W)) && dias() === "1 2 3* 4 5 6 0", "   e marcar uma rotina no meio nao perde o que ja foi escrito", dias());
+  W.diaDaRotina("todos"); ok(dias() === "1* 2* 3* 4* 5* 6* 0*", "   `todos` escolhe os sete"); W.diaDaRotina("todos");
+  ok(dias() === "1 2 3 4 5 6 0", "   e, com os sete, limpa");
+  W.salvarRotina();
+  ok(/pelo menos um dia/.test(falta(W)) && /pelo menos um dia/.test(lista(W)) && W.getRotinas().length === 0, "2. sem dia, o app diz o que falta e nao cria", falta(W));
+  W.nomeDaRotina("   "); W.diaDaRotina(3); W.salvarRotina();
+  ok(/Escreva o nome/.test(falta(W)) && W.getRotinas().length === 0, "   sem nome, tambem", falta(W));
+  const enter = X => { let preveniu = 0, fechou = 0; X.teclaDaRotina({key: "Enter", preventDefault: () => preveniu++, target: {blur: () => fechou++}}); return [preveniu, fechou, X.getRotinas().length].join(); };
+  ok(enter(W) === "1,1,0", "   e o Enter so fecha o teclado enquanto falta algo", enter(W));
+  W.nomeDaRotina('Ler "Etica" <b>'); const e = enter(W);
+  ok(e === "1,0,1" && W.ROTINA_FORM === null, "3. com nome e dia, o Enter cria", e);
+
+  /* 4. NA LISTA DO DIA: depois das fixas, com o nome escrito, e nao interpretado. */
+  const id = W.getRotinas()[0].id;
+  ok(cartoes(W).join() === fixasDeHoje.concat([id]).join() && /Ler &quot;Etica&quot; &lt;b&gt;<\/div>/.test(lista(W)) && !/Ler "Etica" <b>/.test(lista(W)), "4. ela entra depois das fixas, e o nome e so texto", cartoes(W));
+  ok((lista(W).match(/class="vida-btn"/g) || []).length === 1 && lista(W).indexOf("abrirRotina('" + id + "')") > -1, "   so ela tem os tres pontos: as fixas nao se mudam pelo app");
+  const marca = () => (W.LS("cron:checks:" + dataYMD(0), {}) || {})[id];
+  W.toggleCheck(id);
+  ok(marca() === true && /task done" onclick="toggleCheck\('rot-/.test(lista(W)), "   e marca como as outras", marca());
+  W.limparHoje(); ok(marca() === false, "   e desmarca com elas", marca());
+  ok(/rot-gaveta" ontoggle|rot-gaveta"  ontoggle/.test(lista(W)) && !W.LS("cron:rotinas-open", false), "   a gaveta com todas fica fechada");
+
+  /* 5. A QUE NAO E DE HOJE nao aparece na lista: a gaveta abre e a mostra. */
+  const id2 = criar(W, "Oficina", [4, 2]);
+  ok(cartoes(W).indexOf(id2) < 0 && W.LS("cron:rotinas-open", false) === true && /rot-gaveta" open/.test(lista(W)) && /Oficina<small>ter \u00b7 qui<\/small>/.test(lista(W)), "5. a de outro dia aparece na gaveta, que abre sozinha");
+  ok([[1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6], [6, 0], [1]].map(W.diasPorExtenso).join("; ") === "de segunda a sexta; todos os dias; s\u00e1b \u00b7 dom; seg", "   com os dias por extenso", [[1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5, 6], [6, 0], [1]].map(W.diasPorExtenso));
+
+  /* 6. MUDAR E REMOVER. */
+  W.abrirRotina(id2); ok(/value="Oficina"/.test(lista(W)) && dias() === "1 2* 3 4* 5 6 0" && /removerRotina\('/.test(lista(W)), "6. mudar abre o formulario preenchido, com o remover", dias());
+  W.diaDaRotina(3); W.salvarRotina(); ok(cartoes(W).indexOf(id2) > -1, "   com a quarta escolhida, ela passa a aparecer hoje");
+  let perguntou = ""; W.confirm = m => { perguntou = m; return false; }; W.removerRotina(id2);
+  ok(/Oficina/.test(perguntou) && W.getRotinas().length === 2, "   remover pergunta antes, com o nome", perguntou);
+  W.confirm = () => true; W.abrirRotina(id2); W.removerRotina(id2);
+  ok(W.getRotinas().length === 1 && cartoes(W).indexOf(id2) < 0 && W.ROTINA_FORM === null, "   e, confirmado, ela sai");
+  W.abrirRotina(id2); ok(W.ROTINA_FORM === null, "   a que ja saiu nao abre");
+  W.abrirRotina(id); W.fecharRotina(); ok(W.getRotinas()[0].t === 'Ler "Etica" <b>' && !/rotina-form/.test(lista(W)), "   cancelar nao muda nada");
+
+  /* 7. ELA ENTRA NO DIAS, e as fixas continuam sendo as mesmas, com o titulo vivo. */
+  const S = criarNoDia("2027-01-09", "sabado-rot", {storage: {"cron:rotinas": JSON.stringify([
+    {id: "rot-b", t: "Segunda criada", dias: [6], desde: "2027-01-01", em: "x"}, {id: "rot-a", t: "Primeira criada", dias: [6, 0], desde: "2027-01-01", em: "x"}])}});
+  const sab = () => S.DIAS[6].tasks.map(t => t.id).join(" "), leit = () => S.DIAS[6].tasks.find(t => t.id === "sab-leit").t;
+  ok(sab() === "sab-agentes sab-consol sab-tec sab-leit rot-a rot-b", "7. ao abrir, as suas entram na ordem em que nasceram", sab());
+  const l0 = leit(); S.marcarDoHoje("leituras", "rs1", "rs1-3", true); S.montarRotinas(); S.montarRotinas();
+  ok(sab() === "sab-agentes sab-consol sab-tec sab-leit rot-a rot-b" && /Taylor/.test(l0) && !/Taylor/.test(leit()), "   montar de novo nao repete, e o titulo da leitura continua sendo calculado", [sab(), l0, leit()]);
+  S.renderSemana(); const g = S.document.getElementById("view-semana").innerHTML, grade = g.slice(g.indexOf("A grade fixa"));
+  ok((grade.match(/<div>Primeira criada<\/div>/g) || []).length === 2 && (grade.match(/<div>Segunda criada<\/div>/g) || []).length === 1, "   a grade da semana as mostra nos dias delas");
+  W.renderSemana(); const gW = W.document.getElementById("view-semana").innerHTML; ok(/Ler &quot;Etica&quot; &lt;b&gt;<\/div>/.test(gW) && !/Etica" <b>/.test(gW), "   e la o nome tambem e so texto");
+  ok(Array.isArray(S.motorDePrioridades([])) && S.painelDaRotina(S.DIAS[6].tasks[4]) === "" && S.estagioDaRotina(S.DIAS[6].tasks[4]) === null, "   e as sugestoes passam por elas sem tropecar");
+
+  /* 8. O DOMINGO: cobra so a partir do comeco, e conta o que foi feito mesmo que ela tenha mudado. */
+  const D = criarNoDia("2027-01-10", "domingo-rot", {storage: {
+    "cron:rotinas": JSON.stringify([{id: "rot-a", t: "Da quarta em diante", dias: [1, 3, 5], desde: "2027-01-06", em: "x"}]),
+    "cron:checks:2027-01-05": JSON.stringify({"rot-saiu": true, "rot-a": true, "rot-nao": false}), "cron:checks:2027-01-08": JSON.stringify({"rot-a": true})}});
+  ok(D.atrasadas().filter(x => x.id === "rot-a").map(x => x.dia).join() === "2027-01-06", "8. a revisao nao cobra os dias de antes dela, nem o que foi feito", D.atrasadas().filter(x => x.id === "rot-a"));
+  ok(D.revisaoDaSemana().concluido.rotinas === 3, "   e conta a marca da que mudou de dia e a da que saiu", D.revisaoDaSemana().concluido.rotinas);
+
+  /* 9. O AVISO DE METAS sai pela porta nova, na tela tambem. */
+  W.setMetas([{id: "m-velha", t: "Meta de antes", done: false}], "2026-09"); W.renderMetas();
+  const metas = () => W.document.getElementById("metas-wrap").innerHTML;
+  ok(/Meta de antes/.test(metas()), "9. o aviso de metas em aberto aparece"); W.dispensarAviso(); ok(!/Meta de antes/.test(metas()), "   e, fechado, some");
+}
+
 console.log("\n=== 49. A rotina nova so conta a partir da data dela, e a grade diz tudo (27/12/2026) ===");
 {
   /* As leituras contam a partir de 08/01/2027, uma sexta. */

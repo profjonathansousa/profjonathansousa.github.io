@@ -189,7 +189,9 @@ export function textoDoMomento(momento, hoje, amanha) {
   const feitas = hoje.rotinas.length - abertas.length;
   const rotinas = !abertas.length ? ''
     : 'Rotinas' + (feitas ? ' (' + feitas + ' de ' + hoje.rotinas.length + ' feitas)' : '') +
-      ': ' + lista(abertas.map((x) => x.titulo), 4);
+      /* SEIS, e não quatro (28/12/2026): as rotinas que você cria vêm depois das fixas,
+         e no sábado as fixas já são quatro. */
+      ': ' + lista(abertas.map((x) => x.titulo), 6);
   /* `linhas` faz o telefone tocar; `carona` só acompanha. A sugestão do motor é
      carona porque se repete a semana inteira enquanto nada é eleito, e na segunda
      ela é a notícia. A hora marcada de hoje não entra: às 12h ela já passou. */

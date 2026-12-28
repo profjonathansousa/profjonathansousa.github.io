@@ -27,7 +27,7 @@ const CAMINHOS = (HTML.match(/<script[^>]*\ssrc="[^"]+"[^>]*><\/script>/g) || []
   .map(t => t.match(/src="([^"]+)"/)[1]).map(s => s.split("?")[0]);
 const FONTE = CAMINHOS
   .map(src => fs.readFileSync(path.join(RAIZ, "Cronograma", src), "utf8"))
-  .join("\n") + "\n;globalThis.__const = {SINCRONIA, SYNC_FILA_KEY, SYNC_CACHE_KEY, SYNC_MARCA_KEY, SYNC_MARCA_REG_KEY, SYNC_LIGADO_KEY, SYNC_SESSAO_KEY, dateKey, monthKey, now, TOEFL_FASES, TOEFL_GUIA, ROTEIRO, ROTEIRO_ANTERIOR};\n;globalThis.__checks = function(){ return checks; };";
+  .join("\n") + "\n;globalThis.__const = {DIAS, SINCRONIA, SYNC_FILA_KEY, SYNC_CACHE_KEY, SYNC_MARCA_KEY, SYNC_MARCA_REG_KEY, SYNC_LIGADO_KEY, SYNC_SESSAO_KEY, dateKey, monthKey, now, TOEFL_FASES, TOEFL_GUIA, ROTEIRO, ROTEIRO_ANTERIOR};\n;globalThis.__checks = function(){ return checks; };";
 
 /* O 20-regras.js entra nos guardas de lista desde a 9E: o funil do TOEFL
    (marcarGuia) mora la, e um guarda que so varresse o 30-render.js diria que o
@@ -1078,7 +1078,7 @@ console.log("\n=== 27. Um escritor so para Meta e Evento (9C-0) ===");
      que NENHUM dominio entre online sem uma fase que o autorize: os proximos
      (triagem, toefl, retomada, rotina, dispensa, item, estrutura_*) sao 9D. */
   const online = ((fonte + regrasSrc).match(/SYNC\.salvarAlteracao\(\s*"(\w+)"/g) || [])
-    .map(x => x.match(/"(\w+)"/)[1]).sort();
+    .map(x => x.match(/"(\w+)"/)[1]).filter((d, i, l) => l.indexOf(d) === i).sort();
   ok(JSON.stringify(online) === JSON.stringify(["dispensa", "evento", "item", "meta", "prioridade", "retomada", "rotina", "toefl", "triagem"]),
      "12. os nove dominios online (9B, 9C, 9D e o progresso da 9E)", online);
   ok(["estrutura_proj","estrutura_sub"]
@@ -1411,7 +1411,7 @@ console.log("\n=== 35. O que a 9C-2 NAO mudou ===");
   /* Eventos permanecem intocados. */
   const fonte = fs.readFileSync(path.join(RAIZ, "Cronograma", "js", "30-render.js"), "utf8");
   const dominiosOnline = ((fonte + regrasSrc).match(/SYNC\.salvarAlteracao\(\s*"(\w+)"/g) || [])
-    .map(x => x.match(/"(\w+)"/)[1]).sort();
+    .map(x => x.match(/"(\w+)"/)[1]).filter((d, i, l) => l.indexOf(d) === i).sort();
   ok(JSON.stringify(dominiosOnline) === JSON.stringify(["dispensa", "evento", "item", "meta", "prioridade", "retomada", "rotina", "toefl", "triagem"]),
      "13. os tres da 9C, os quatro da 9D e os dois da 9E", dominiosOnline);
   const app = fs.readFileSync(path.join(RAIZ, "Cronograma", "js", "40-app.js"), "utf8");
@@ -1661,7 +1661,7 @@ console.log("\n=== 41. Legado e online no mesmo ato, e o que nao mudou (9C-3) ==
   const render = fs.readFileSync(path.join(RAIZ, "Cronograma", "js", "30-render.js"), "utf8");
   const app = fs.readFileSync(path.join(RAIZ, "Cronograma", "js", "40-app.js"), "utf8");
   const dominios = ((render + regrasSrc).match(/SYNC\.salvarAlteracao\(\s*"(\w+)"/g) || [])
-    .map(x => x.match(/"(\w+)"/)[1]).sort();
+    .map(x => x.match(/"(\w+)"/)[1]).filter((d, i, l) => l.indexOf(d) === i).sort();
   ok(JSON.stringify(dominios) === JSON.stringify(["dispensa", "evento", "item", "meta", "prioridade", "retomada", "rotina", "toefl", "triagem"]),
      "os nove dominios de estado escrevem online", dominios);
   const assinados = (app.match(/assinarDominio\("(\w+)"/g) || []).map(x => x.match(/"(\w+)"/)[1]).sort();
@@ -1805,7 +1805,7 @@ console.log("\n=== 44. Conflito, eco e limites da 9C-4 ===");
   /* L. nenhum dominio da 9D foi antecipado. */
   const render = fs.readFileSync(path.join(RAIZ, "Cronograma", "js", "30-render.js"), "utf8");
   const online = ((render + regrasSrc).match(/SYNC\.salvarAlteracao\(\s*"(\w+)"/g) || [])
-    .map(x => x.match(/"(\w+)"/)[1]).sort();
+    .map(x => x.match(/"(\w+)"/)[1]).filter((d, i, l) => l.indexOf(d) === i).sort();
   ok(JSON.stringify(online) === JSON.stringify(["dispensa", "evento", "item", "meta", "prioridade", "retomada", "rotina", "toefl", "triagem"]),
      "L. nove dominios online — a 9E acrescentou item e toefl", online);
 }
@@ -1992,7 +1992,7 @@ console.log("\n=== 49. O que a 9D NAO mudou (9D) ===");
   const render = fs.readFileSync(path.join(RAIZ, "Cronograma", "js", "30-render.js"), "utf8");
   const app = fs.readFileSync(path.join(RAIZ, "Cronograma", "js", "40-app.js"), "utf8");
   const online = ((render + regrasSrc).match(/SYNC\.salvarAlteracao\(\s*"(\w+)"/g) || [])
-    .map(x => x.match(/"(\w+)"/)[1]).sort();
+    .map(x => x.match(/"(\w+)"/)[1]).filter((d, i, l) => l.indexOf(d) === i).sort();
   ok(JSON.stringify(online) === JSON.stringify(["dispensa", "evento", "item", "meta", "prioridade", "retomada", "rotina", "toefl", "triagem"]),
      "O. nove dominios online: 9C, 9D e o progresso da 9E", online);
   ok(["estrutura_proj", "estrutura_sub"]
@@ -2201,7 +2201,7 @@ console.log("\n=== 54. Um escritor, um merge, e o que a 9D.2 NAO mudou ===");
 
   /* Seis dominios online, e nenhum a mais. */
   const online = ((render + regrasSrc).match(/SYNC\.salvarAlteracao\(\s*"(\w+)"/g) || [])
-    .map(x => x.match(/"(\w+)"/)[1]).sort();
+    .map(x => x.match(/"(\w+)"/)[1]).filter((d, i, l) => l.indexOf(d) === i).sort();
   ok(JSON.stringify(online) === JSON.stringify(["dispensa", "evento", "item", "meta", "prioridade", "retomada", "rotina", "toefl", "triagem"]),
      "nove dominios online: 9B, 9C, 9D e o progresso da 9E", online);
   ok(["estrutura_proj", "estrutura_sub"]
@@ -2548,8 +2548,10 @@ console.log("\n=== 60. Um funil, tres escritores, e o que a 9D.4 NAO tem (9D.4) 
   const regras = fs.readFileSync(path.join(RAIZ, "Cronograma", "js", "20-regras.js"), "utf8");
   const corpoDe = (f, n) => { const p = f.split("function " + n + "(")[1]; return p ? p.split("\n}")[0] : ""; };
 
-  ok((render.match(/SYNC\.salvarAlteracao\(\s*"rotina"/g) || []).length === 1,
-     "ha UM unico ponto que escreve rotina online");
+  const pontos = (f, d) => (f.match(new RegExp('salvarAlteracao\\(\\s*"' + d + '"', "g")) || []).length;
+  ok(pontos(render, "rotina") === 2 && pontos(corpoDe(render, "tocarRotina"), "rotina") === 1 &&
+     pontos(corpoDe(render, "tocarMinhaRotina"), "rotina") === 1,
+     "ha DOIS pontos que escrevem rotina online: o da marca e, desde 28/12/2026, o da rotina que voce cria");
   const grava = (render.match(/save\("cron:checks:"/g) || []).length +
                 (nucleo.match(/save\("cron:checks:"/g) || []).length;
   ok(grava === 2, "e so DOIS lugares gravam cron:checks: o funil e a descida", grava);
@@ -2560,9 +2562,7 @@ console.log("\n=== 60. Um funil, tres escritores, e o que a 9D.4 NAO tem (9D.4) 
   });
 
   /* NAO HA CAMINHO LEGADO PARA ESTE DOMINIO, e nao se inventou um. */
-  ok((render.match(/salvarAlteracao\(\s*"rotina"/g) || []).length === 1 &&
-     (nucleo.match(/salvarAlteracao\(\s*"rotina"/g) || []).length === 0,
-     "rotina tem UM escritor, e ele mora no funil — nenhum segundo apareceu");
+  ok(pontos(nucleo, "rotina") === 0, "e nenhum mora no nucleo: receber nao escreve");
   ok(typeof A.enfileirarToque === "undefined",
      "e nao ha mais toque nenhum a emitir: a subida legada saiu na 9G-2");
   /* A assercao media isto contra o corpo do buscarEstado, que saiu na 9G-3 —
@@ -2618,8 +2618,9 @@ console.log("\n=== 61. Dispensar uma rotina atrasada atravessa aparelhos (9D.5) 
 
   /* Chave de outra forma e IGNORADA, e nao adivinhada. */
   const antes = JSON.stringify(B.LS("cron:hoje-dispensados", {}));
-  ok(B.aplicarDispensaOnline({chave: "meta-aviso/2026-09"}).length === 0,
-     "a forma meta-aviso (prevista no esquema, sem escritor) e ignorada");
+  /* A forma `meta-aviso/AAAA-MM` vale desde 28/12/2026: ver a secao 88. */
+  ok(["meta-aviso/", "meta-aviso/2026-9", "outra/2026-09"].every(k => B.aplicarDispensaOnline({chave: k}).length === 0),
+     "uma chave de duas partes que nao e o aviso de um mes e ignorada");
   ok(B.aplicarDispensaOnline({chave: "rotina/so-duas-partes"}).length === 0,
      "e uma chave malformada tambem");
   /* O caso que so o PREFIXO pega: tres partes, forma errada. */
@@ -2667,8 +2668,10 @@ console.log("\n=== 62. Um funil, sem caminho legado, e a 9D fechada (9D.5) ===")
   const regras = fs.readFileSync(path.join(RAIZ, "Cronograma", "js", "20-regras.js"), "utf8");
   const corpoDe = (f, n) => { const p = f.split("function " + n + "(")[1]; return p ? p.split("\n}")[0] : ""; };
 
-  ok((render.match(/SYNC\.salvarAlteracao\(\s*"dispensa"/g) || []).length === 1,
-     "ha UM unico ponto que escreve dispensa online");
+  const pontos = (f, d) => (f.match(new RegExp('salvarAlteracao\\(\\s*"' + d + '"', "g")) || []).length;
+  ok(pontos(render, "dispensa") === 2 && pontos(corpoDe(render, "tocarDispensa"), "dispensa") === 1 &&
+     pontos(corpoDe(render, "dispensarAviso"), "dispensa") === 1,
+     "ha DOIS pontos que escrevem dispensa online: o da rotina e, desde 28/12/2026, o do aviso de metas");
   const grava = (render.match(/save\(ATRASO_KEY/g) || []).length +
                 (nucleo.match(/save\(ATRASO_KEY/g) || []).length +
                 (regras.match(/save\(ATRASO_KEY/g) || []).length;
@@ -2681,9 +2684,7 @@ console.log("\n=== 62. Um funil, sem caminho legado, e a 9D fechada (9D.5) ===")
      "a poda local dos sete dias continua acontecendo na escrita");
 
   /* Sem caminho legado — nao havia, e nao se inventou um. */
-  ok((render.match(/salvarAlteracao\(\s*"dispensa"/g) || []).length === 1 &&
-     (nucleo.match(/salvarAlteracao\(\s*"dispensa"/g) || []).length === 0,
-     "dispensa tem UM escritor, e ele mora no funil — nenhum segundo apareceu");
+  ok(pontos(nucleo, "dispensa") === 0, "e nenhum mora no nucleo: receber nao escreve");
   ok(typeof A.enfileirarToque === "undefined",
      "e nao ha mais toque nenhum a emitir: a subida legada saiu na 9G-2");
 
@@ -4680,6 +4681,118 @@ console.log("\n=== 86. As listas de religious studies atravessam aparelhos (28/1
   const depois = X => criarAparelho("depois", srv, {storage: {"cron:leituras": JSON.stringify(X.getProjs(pid)), "cron:cache-reaplicado": JSON.stringify("outra-versao")}});
   const F = criarAparelho("fora-da-conta", srv); F.restaurarProj(pid, "rs2"); F.localStorage.removeItem("cron:sync-cache");
   ok(abertas(depois(F)) === "rs2 rs1", "5. na versao seguinte, a lista que voce abriu continua aberta", abertas(depois(F)));
+}
+
+console.log("\n=== 87. A rotina que voce cria atravessa aparelhos (28/12/2026) ===");
+{
+  const srv = criarServidor();
+  const A = criarAparelho("cel", srv).__conectar(), B = criarAparelho("mac", srv).__conectar();
+  await A.SYNC.assinarMudancas(); await B.SYNC.assinarMudancas();
+  const escrever = (X, t, dias, id) => { X.abrirRotina(id); X.nomeDaRotina(t); X.ROTINA_FORM.dias = []; dias.forEach(X.diaDaRotina); X.salvarRotina(); };
+  const semana = X => [1, 2, 3, 4, 5, 6, 0].map(d => X.DIAS[d].tasks.filter(t => t.minha).map(t => t.t).join("+")).join("|");
+  const fixas = X => Object.keys(X.DIAS).map(d => X.DIAS[d].tasks.filter(t => !t.minha).map(t => t.id).join()).join("|");
+  const linha = id => srv.linhas.find(l => l.dominio === "rotina" && l.chave === "def/" + id);
+  const antes = fixas(B);
+
+  /* 1. CRIAR. */
+  escrever(A, "  Caminhada   leve ", [3, 1]);
+  await A.SYNC.drenarFila();
+  const id = A.getRotinas()[0].id;
+  ok(semana(A) === "Caminhada leve||Caminhada leve||||" && semana(B) === semana(A) && B.getRotinas()[0].id === id,
+     "1. criada no celular, aparece no Mac, nos mesmos dias", [semana(A), semana(B)]);
+  ok(fixas(B) === antes && B.DIAS[1].tasks[B.DIAS[1].tasks.length - 1].id === id, "   depois das fixas, que seguem as mesmas");
+  const l = linha(id);
+  ok(/^rot-[a-z0-9-]+$/.test(id) && l && JSON.stringify(l.valor) === JSON.stringify({t: "Caminhada leve", dias: [1, 3], desde: A.dateKey}) && l.del === false && !l.expira_em,
+     "   na chave def/<id>, com nome, dias e a data, e sem validade", l);
+  ok(A.getRotinas()[0].em === l.em && B.getRotinas()[0].em === l.em, "   e o instante guardado nos dois e o que subiu");
+  ok(B.SYNC.situacao().fila === 0, "   receber nao enfileira de volta", B.SYNC.situacao().fila);
+  ok(JSON.stringify(B.aplicarRotinaOnline(Object.assign({}, l, {em: "2099-01-01T00:00:00.000Z", valor: Object.assign({}, l.valor, {t: "Outra"})}))) ===
+     '["renderHoje","renderSemana","renderVistaRevisao"]' && B.aplicarRotinaOnline(Object.assign({}, l, {em: "2099-01-01T00:00:00.000Z"})).length === 0,
+     "   a mudanca pede as tres telas que a mostram, e a repetida nenhuma");
+  B.setRotinas(A.getRotinas());
+
+  /* 2. A MARCA segue o caminho de sempre. */
+  B.tocarRotina("2026-09-07", id, true); await B.SYNC.drenarFila();
+  ok(A.LS("cron:checks:2026-09-07", {})[id] === true, "2. marcada no Mac, fica marcada no celular");
+
+  /* 3. MUDAR. So o nome nao mexe na data; os dias, sim. */
+  const recua = X => X.setRotinas(X.getRotinas().map(r => Object.assign(r, {desde: "2026-01-05"})));
+  recua(A); recua(B);
+  escrever(B, "Caminhada longa", [1, 3], id); await B.SYNC.drenarFila();
+  ok(semana(A) === "Caminhada longa||Caminhada longa||||" && A.getRotinas()[0].desde === "2026-01-05", "3. o nome trocado chega, e a data de comeco fica", A.getRotinas()[0]);
+  escrever(B, "Caminhada longa", [2], id); await B.SYNC.drenarFila();
+  ok(semana(A) === "|Caminhada longa|||||" && A.getRotinas()[0].desde === A.dateKey, "   mudar os dias recomeca a contagem hoje", [semana(A), A.getRotinas()[0].desde]);
+  const n = srv.linhas.filter(x => /^def\//.test(x.chave)).length, escritas = srv.escritas;
+  escrever(B, "Caminhada longa", [2], id); await B.SYNC.drenarFila();
+  ok(n === 1 && srv.escritas === escritas, "   e uma linha so, e salvar sem mudar nada nao sobe nada", [n, srv.escritas - escritas]);
+
+  /* 4. REMOVER e lapide, sem o nome, e uma linha velha nao a desfaz. */
+  A.removerRotina(id); await A.SYNC.drenarFila();
+  ok(semana(A) === "||||||" && semana(B) === "||||||" && fixas(B) === antes, "4. removida no celular, some no Mac", [semana(A), semana(B)]);
+  ok(linha(id).del === true && JSON.stringify(linha(id).valor) === "{}" && !linha(id).expira_em, "   como lapide, sem o nome", linha(id));
+  ok(B.SYNC.aplicarRemoto({dono: "dono-1", dominio: "rotina", chave: "def/" + id, valor: l.valor, del: false, em: "2026-01-01T00:00:00.000Z", aparelho: "x"}).aplicou === false && semana(B) === "||||||",
+     "   e a linha antiga nao a traz de volta");
+  ok(B.LS("cron:checks:2026-09-07", {})[id] === true, "   sem apagar o que ja foi marcado");
+
+  /* 5. O QUE NAO SERVE NAO ENTRA. */
+  const tenta = (chave, valor) => B.aplicarRotinaOnline({chave: "def/" + chave, valor: valor, em: "2098-01-01T00:00:00.000Z"}).length;
+  ok([["rot-x');alert(1)//", {t: "a", dias: [1]}], ["seg-min", {t: "a", dias: [1]}], ["rot-a", {t: "  ", dias: [1]}], ["rot-a", {t: "a", dias: []}], ["rot-a", {t: "a", dias: [9, "1"]}], ["rot-a", {t: "a", dias: "123"}], ["rot-a", {}]]
+       .every(([k, v]) => tenta(k, v) === 0) && B.getRotinas().length === 0, "5. id estranho, sem nome ou sem dia valido: ignorada", B.getRotinas());
+  B.save("cron:rotinas", {}); ok(B.getRotinas().length === 0, "   e a gaveta estragada vale como vazia");
+  B.save("cron:rotinas", []);
+
+  /* 6. DUAS CRIADAS SEM REDE, uma em cada aparelho: ficam as duas. */
+  escrever(A, "Do celular", [5]); escrever(B, "Do Mac", [5]);
+  await A.SYNC.drenarFila(); await B.SYNC.drenarFila();
+  ok(A.getRotinas().length === 2 && semana(A) === semana(B), "6. uma em cada aparelho ao mesmo tempo: ficam as duas, na mesma ordem", [semana(A), semana(B)]);
+
+  /* O INSTANTE E UM SO, aqui e la, mesmo com o relogio do aparelho atras do ultimo toque. */
+  const srvC = criarServidor(), C = criarAparelho("cel", srvC).__conectar(), depois = Date.now() + 60000;
+  C.save("cron:relogio", depois); escrever(C, "Com o relogio atras", [1]); await C.SYNC.drenarFila();
+  ok(C.getRotinas()[0].em === srvC.linhas[0].em && new Date(C.getRotinas()[0].em).getTime() === depois + 1, "   e o instante daqui e o de la, mesmo com o relogio atras", [C.getRotinas()[0].em, srvC.linhas[0].em]);
+
+  /* 7. FORA DA CONTA, espera na fila e sobe ao entrar. */
+  const F = criarAparelho("fora", srv, {ligado: false});
+  escrever(F, "Criada fora", [6]);
+  ok(semana(F) === "|||||Criada fora|" && !srv.linhas.some(x => x.valor && x.valor.t === "Criada fora"), "7. fora da conta, vale no aparelho e espera");
+  F.save("cron:sync-ligado", true); F.__conectar(); await F.SYNC.carregarEstado(); await F.SYNC.drenarFila();
+  ok(/Criada fora/.test(semana(A)) && /Do celular/.test(semana(F)), "   ao entrar, ela sobe, e as outras descem", [semana(A), semana(F)]);
+
+  /* 8. QUEM RECEBEU NA VERSAO ANTERIOR guardou a linha sem entende-la. So a definicao e
+     repassada: a marca do dia, nao, porque a daqui pode ter sido desfeita fora da conta. */
+  const cache = {}, G = "\u241f";
+  cache["rotina" + G + "def/rot-antes"] = {valor: {t: "Recebida antes", dias: [4], desde: "2026-12-28"}, del: false, em: "2026-12-28T10:00:00.000Z", aparelho: "cel"};
+  cache["rotina" + G + "def/rot-saiu"] = {valor: {}, del: true, em: "2026-12-28T10:00:00.000Z", aparelho: "cel"};
+  cache["rotina" + G + "2026-12-28/seg-min"] = {valor: {feito: true}, del: false, em: "2026-12-28T10:00:00.000Z", aparelho: "cel"};
+  const V = criarAparelho("velho", criarServidor(), {storage: {"cron:sync-cache": JSON.stringify(cache), "cron:checks:2026-12-28": '{"seg-min":false}'}});
+  ok(semana(V) === "|||Recebida antes|||" && V.LS("cron:checks:2026-12-28", {})["seg-min"] === false, "8. a versao nova a encontra no cache, e nao mexe na marca do dia", [semana(V), V.LS("cron:checks:2026-12-28", {})]);
+  const V2 = criarAparelho("velho", criarServidor(), {storage: Object.assign({}, V.__armazem)});
+  ok(semana(V2) === "|||Recebida antes|||", "   e abrir de novo a mantem", semana(V2));
+}
+
+console.log("\n=== 88. O aviso de metas fechado num aparelho some no outro (28/12/2026) ===");
+{
+  const srv = criarServidor();
+  const A = criarAparelho("cel", srv).__conectar(), B = criarAparelho("mac", srv).__conectar();
+  await B.SYNC.assinarMudancas();
+  const p = A.monthKey.split("-").map(Number), ant = p[1] === 1 ? (p[0] - 1) + "-12" : p[0] + "-" + String(p[1] - 1).padStart(2, "0");
+  [A, B].forEach(X => X.setMetas([{id: "m-velha", t: "Meta de antes", done: false}], ant));
+  const aviso = X => /Meta de antes/.test(X.renderPendencias());
+  ok(aviso(A) && aviso(B), "1. com meta em aberto de antes, os dois mostram o aviso");
+  A.dispensarAviso(); await A.SYNC.drenarFila();
+  ok(!aviso(A) && !aviso(B), "2. fechado no celular, some no Mac", [aviso(A), aviso(B)]);
+  const l = srv.linhas.find(x => x.dominio === "dispensa");
+  ok(l && l.chave === "meta-aviso/" + A.monthKey && JSON.stringify(l.valor) === "{}" && l.del === false &&
+     (new Date(l.expira_em) - new Date(A.monthKey + "-01T00:00:00.000Z")) / 86400000 === 90, "   pela chave do mes, com validade de 90 dias", l);
+  ok(B.SYNC.situacao().fila === 0 && B.aplicarDispensaOnline(l).length === 0, "   sem voltar a subir, e a repetida nao pede tela");
+  const O = criarAparelho("outro", srv).__conectar(); O.setMetas(A.getMetas(ant), ant);
+  ok(JSON.stringify(O.aplicarDispensaOnline(l)) === '["renderMetas"]' && !aviso(O), "   e a que chega redesenha so as metas");
+  ok(O.getMetas(ant).length === 1, "3. as metas continuam la: fechar o aviso nao mexe nelas");
+  /* Recebido na versao anterior, que nao conhecia a forma. */
+  const cache = {}; cache["dispensa\u241f" + l.chave] = {valor: {}, del: false, em: l.em, aparelho: "cel"};
+  cache["dispensa\u241frotina/2026-09-08/ter-art"] = {valor: {}, del: false, em: l.em, aparelho: "cel"};
+  const V = criarAparelho("velho", criarServidor(), {storage: {"cron:sync-cache": JSON.stringify(cache)}}); V.setMetas(A.getMetas(ant), ant);
+  ok(!aviso(V) && Object.keys(V.LS("cron:hoje-dispensados", {})).length === 0, "4. quem recebeu na versao anterior tambem o encontra fechado");
 }
 
 console.log("\n==============================================================");

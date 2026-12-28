@@ -400,7 +400,10 @@ function revisaoDaSemana(){
   dias.forEach(function(D){
     if(D.dia > hojeStr) return;
     var ck = LS("cron:checks:"+D.dia, {}) || {};
-    ((DIAS[D.idx] || {}).tasks || []).forEach(function(t){ if(ck[t.id]) rotinasFeitas++; });
+    ((DIAS[D.idx] || {}).tasks || []).forEach(function(t){ if(ck[t.id] && !t.minha) rotinasFeitas++; });
+    /* AS SUAS CONTAM PELA MARCA (28/12/2026), e nao pela grade: a que mudou de dia, ou que
+       voce ja tirou, foi feita do mesmo jeito. */
+    Object.keys(ck).forEach(function(id){ if(ck[id] && ROTINA_ID.test(id)) rotinasFeitas++; });
   });
 
   /* ---- PRIORIDADES · cada tipo na sua fonte de verdade ---- */
