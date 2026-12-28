@@ -358,7 +358,7 @@ function renderGuia(){
 
    O REGISTRO ABAIXO NAO E UMA ABSTRACAO GENERICA, e nao deve virar uma
    enquanto houver um processo so. Ele e uma lista com quatro funcoes por
-   entrada, todas ja existentes no caso do TOEFL. Quando o Notre Dame chegar,
+   entrada, todas ja existentes no caso do TOEFL. Quando chegar outro,
    ele implementa as mesmas quatro e entra na lista; se nessa hora o contrato
    nao servir, ele muda com dois casos reais na mao, que e a unica hora em que
    se sabe qual abstracao serve. */

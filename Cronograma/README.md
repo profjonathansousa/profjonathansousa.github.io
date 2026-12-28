@@ -16,20 +16,22 @@ Usado principalmente pelo celular. Qualquer alteração preserva isso.
 
 **O ARQUIVO DESCREVE, O APARELHO DECIDE.**
 
-Os arquivos de dados dizem o que as coisas *são*. O que você *decidiu* mora no
-aparelho e viaja por toques. Os dois eixos convivem e nunca se sobrescrevem.
+Os arquivos dizem o que as coisas *são*. O que você *decidiu* nasce no aparelho, sobe
+para o banco e desce nos outros. Os dois eixos convivem e nunca se sobrescrevem.
 
 ```
-entrada.json ──► estrutura (quais peças, quais etapas, os títulos)
-                      │
-                      ├──► mesclarEntrada() ──► localStorage do aparelho
-                      │
-estado.json  ──► progresso (st, vida, quando)
-      ▲
-      │  escrito SÓ por scripts/dobrar_toques.py
-      │
-  Cronograma/toques/  ◄── a página enfileira; nunca escreve no estado.json
+00-config.js e entrada.json ──► estrutura (quais peças, quais etapas, os títulos)
+                                    │
+                                    ▼
+                          o aparelho (localStorage) ──► a tela
+                                    ▲ │
+                      o que desce   │ │   o que você decide
+                                    │ ▼
+                          cron_estado (Supabase) ◄── o Cowork, quando fecha uma etapa
 ```
+
+Até setembro de 2026 o caminho era o GitHub (`toques/` e `estado.json`). Ele saiu na
+Fase 9G e não volta.
 
 ---
 
@@ -37,9 +39,9 @@ estado.json  ──► progresso (st, vida, quando)
 
 | Aba | O que é |
 |---|---|
-| **Hoje** | execução do dia: prioridades, rotinas, retomadas, datas, indicador de vagas |
+| **Hoje** | execução do dia: prioridades, rotinas, retomadas, metas do mês, datas, indicador de vagas |
 | **Processos** | a estrutura completa dos trabalhos complexos em curso: o TOEFL e os projetos de Trilho já iniciados |
-| **Trilhos** | estruturas de longo prazo: esteira de artigos, PhD, pós-doc no Brasil, pós-doc no exterior, concursos, técnico |
+| **Trilhos** | estruturas de longo prazo: esteira de artigos, leituras, PhD, pós-doc no Brasil, pós-doc no exterior, concursos, técnico |
 | **Vagas** | triagem de oportunidades acadêmicas coletadas semanalmente |
 
 A **revisão dominical** não tem aba: no domingo ela abre dentro do Hoje, e nos
@@ -54,7 +56,7 @@ permanece no rodapé como "A semana em números".
 
 ## Hoje
 
-Cinco blocos, nesta ordem:
+Seis blocos, nesta ordem:
 
 ### 1. Prioridades
 
@@ -123,7 +125,7 @@ escrever em dia livre. Dois campos novos da rotina servem a isso:
 - **`desde`** — o dia em que a rotina passa a contar. Antes dele ela aparece no
   Hoje e se marca, mas a revisão de domingo não a cobra. As leituras contam a
   partir de 08/01/2027.
-- **`fixa`** (28/12/2026) — a leitura que é só daquela rotina: Taylor, nas noites
+- **`fixa`** (27/12/2026) — a leitura que é só daquela rotina: Taylor, nas noites
   de sábado e domingo. Ela aparece ali até terminar, e nos outros dias a vez passa
   por cima dela. O título dessas duas rotinas diz o autor da vez (`tituloDaLeitura`),
   porque o aviso e o widget só mostram o título.
@@ -143,7 +145,7 @@ rotinas de quarta (`qua-aula`, `qua-aval`, `qua-outras`) e as horas de aula de
 quinta (7h–14h30) e de sexta (7h–10h30). Quando o horário sair, as rotinas voltam
 com os **mesmos ids**, porque é por eles que a marca de cada dia é guardada.
 
-**As rotinas que você cria (28/12/2026).** As fixas moram no código, porque levam ligação
+**As rotinas que você cria (27/12/2026).** As fixas moram no código, porque levam ligação
 com os trilhos, e mudar uma pede publicação. As suas têm só nome e dias da semana, e são
 dado: ficam em `cron:rotinas` (`[{id, t, dias, desde, em}]`, domingo em 0) e atravessam
 aparelhos. O botão "+ Nova rotina" fica embaixo da lista do Hoje. Para mudar ou remover,
@@ -247,14 +249,19 @@ de ideias espera de propósito e também sai.
 
 O texto é sempre "N dias sem avanço" + **o estágio real do Trilho**.
 
-### 4. Datas importantes
+### 4. Metas do mês
+Uma lista por mês, sua. O app semeia só as entregas da esteira, que em 2027 caem em
+março e em dezembro. Meta em aberto não atravessa o mês sozinha: aparece um aviso com o
+botão de trazer, e fechá-lo num aparelho o fecha nos outros.
+
+### 5. Datas importantes
 Cinco eventos futuros na primeira tela, da mais próxima para a mais distante,
 com o contador grande. As demais ficam atrás de "ver todas" e **nunca são
 apagadas** de `cron:eventos`.
 
 Cada evento é endereçado pelo **id**, nunca pelo índice da tela.
 
-### 5. Indicador de Vagas
+### 6. Indicador de Vagas
 Uma linha (`6 novas · 2 para revisar`). A triagem inteira continua na aba Vagas.
 
 ---
@@ -310,19 +317,11 @@ O digest rotula as três origens. Uma sugestão do motor aparece como *"o sistem
 sugeriu X; não foi adotada"* — **nunca** como escolha sua. Sugestão adotada
 some da lista por construção: o motor já exclui o que virou manual.
 
-### Rotinas marcadas são deste aparelho
+### As rotinas marcadas contam as de todos os aparelhos
 
-`cron:checks:` sempre foi local — marcar no computador não aparece no celular.
-Por isso a linha diz **"9 rotinas concluídas · neste aparelho"**. Apresentar
-esse número sem a ressalva seria dar dado local como estado de todos. As etapas
-de trilho, metas, prioridades e eventos são sincronizados e aparecem sem
-ressalva.
-
-> **Isto tem prazo.** A ressalva descreve um limite técnico, não uma decisão de
-> produto: `cron:checks:` era local porque sincronizá-lo custaria histórico
-> permanente em repositório público. A Fase 9 remove esse custo, as rotinas
-> passam a viajar, e **a ressalva sai da tela**. Ver *Fase 9 — Estado
-> compartilhado online*.
+`cron:checks:` foi local até a Fase 9D.4, e por isso a linha dizia *"neste aparelho"*.
+Desde então a marca da rotina viaja como as etapas, as metas, as prioridades e os
+eventos, e a ressalva saiu da tela.
 
 ### Nada é gravado
 
@@ -420,7 +419,7 @@ nenhum cadastro paralelo, nenhuma chave de `localStorage`, nenhum tipo de toque.
 **Iniciado é uma definição só.** `projetoComecou(pr)` — alguma etapa em andamento ou
 feita (`st > 0`) — é a mesma regra do motor de prioridades e das retomadas. Nomeá-la
 é o que impede a aba de discordar do motor sobre o mesmo projeto. Concluído fica de
-fora. Até 28/12/2026 bastava a data (`em`): uma etapa marcada e logo desmarcada punha
+fora. Até 27/12/2026 bastava a data (`em`): uma etapa marcada e logo desmarcada punha
 o bloco em Processos, e ele era cobrado como parado. Adiar também não inicia. O número
 à direita do cartão são os dias do calendário desde a última mudança ("hoje", se foi hoje).
 
@@ -433,8 +432,8 @@ o bloco em Processos, e ele era cobrado como parado. Adiar também não inicia. 
   `registro`. Um segundo lugar de marcar seria um segundo mecanismo de conclusão.
 
 **A medida honesta é "X de Y etapas".** O campo `sub.medida` (`{feito, total}`)
-existe no esquema e já é desenhado nos Trilhos, mas está **vazio nos 78 subitens
-reais** — usá-lo aqui seria inventar tamanho. Ele continua opcional e vazio;
+existe no esquema e já é desenhado nos Trilhos, mas está **vazio em todos os
+subitens** — usá-lo aqui seria inventar tamanho. Ele continua opcional e vazio;
 preenchê-lo é trabalho do Cowork, não desta tela. Subitem `inaplicavel` sai da
 conta: não é etapa que falta, é etapa que não existe para aquele projeto.
 
@@ -448,7 +447,9 @@ cada marcação.
 
 ## Contexto: casa / fora de casa
 
-Só dois estados. Fora de casa significa que o telefone é o que existe.
+Só dois estados. Fora de casa significa que o telefone é o que existe. Os dois botões
+saíram da tela em 10/09/2026, porque ninguém trocava de lugar à mão: o valor ficou em
+"casa", e a regra abaixo espera um gatilho melhor do que um botão.
 
 **Restringe, não pontua.** Uma prioridade sua continua no topo esteja você onde
 estiver — só ganha o aviso "pede computador". Rebaixar a escolha do usuário por
@@ -508,7 +509,7 @@ confundir com o da etapa. Em 2027 só a lista da politeia fica aberta; as outras
 entram no `FILOSOFIA_DEFAULT` quando a peça abrir. A lista diz o que ler, e não o
 que falta obter.
 
-**As de religious studies são um núcleo e quatro listas em reserva (28/12/2026).** Eram
+**As de religious studies são um núcleo e quatro listas em reserva (27/12/2026).** Eram
 seis blocos abertos com 29 leituras. Agora só o núcleo (`rs1`, seis leituras) está
 aberto; teoria e método, ética religiosa, introdução à religião, e sociologia e
 antropologia (`rs2` a `rs5`) esperam a situação que pede cada uma.
@@ -533,33 +534,33 @@ Testes: `teste_hoje.js`, seções 48 e 48c; `teste_sync.js`, seção 86.
 ### Conclusão automática
 
 ```
-pipeline de produção do texto
+pipeline de produção do texto, no Cowork
    └─► etapa concluída
-        └─► scripts/dobrar_toques.py --registrar painel/projeto/etapa --para 2
-             └─► Cronograma/toques/
-                  └─► dobra ──► estado.json
-                       └─► a página desce pelo relógio ──► Hoje e Trilhos
+        └─► cron_pipeline_marcar('painel/projeto/etapa'), pelo conector do Supabase
+             └─► cron_estado ──► Hoje e Trilhos, em segundos
 ```
 
-Você não precisa voltar ao Cronograma para marcar o que o pipeline fechou.
+Você não precisa voltar ao Cronograma para marcar o que o pipeline fechou. O detalhe
+está em *A marcação instantânea pelo Cowork*.
 
-**`prova: "estrela"`** marca a etapa cuja conclusão é decisão sua. O
-`--registrar` **recusa** essas etapas (só com `--forcar`), porque o relógio do
-Cowork venceria a sua decisão e a apagaria. O Hoje mostra o selo "depende de
-você" nelas.
+**`prova: "estrela"`** marca a etapa cuja conclusão é decisão sua. A função
+**recusa** essas etapas, porque o relógio do Cowork venceria a sua decisão e a
+apagaria. O Hoje mostra o selo "depende de você" nelas.
 
 Nunca criar um segundo mecanismo de conclusão.
 
 ---
 
-## Sincronização
+## Sincronização pelo GitHub (a antiga)
 
-> Esta seção descreve o mecanismo **em produção** — toques, `dobrar_toques.py` e
-> `estado.json`. Ele continua inteiro e continua sendo a verdade operacional. O
-> mecanismo que o sucede está em *Fase 9 — Estado compartilhado online*, e não
-> desliga este antes da etapa 9G.
+> **Este caminho não existe mais.** Os toques, a dobra e o `estado.json` saíram na
+> Fase 9G. O de hoje está em *Fase 9 — Estado compartilhado online*, e o resumo, em
+> *Estado atual*, no fim dela. A seção fica porque explica decisões que continuam
+> valendo: por que o TOEFL não tem lápide, por que o silêncio da retomada é uma data,
+> por que a recalibragem não viaja. Só o que ela diz das rotinas mudou: a marca do dia
+> e a dispensa, aqui locais, viajam desde a 9D.
 
-Sete coisas atravessam aparelhos, cada uma com um tipo de toque:
+Sete coisas atravessavam aparelhos, cada uma com um tipo de toque:
 
 | Tipo | Vai para | Chave |
 |---|---|---|
@@ -663,6 +664,10 @@ marcada e o de quem foi desmarcada, que para a tela são a mesma coisa.
 
 ## Fase 9 — Estado compartilhado online
 
+> **Isto é um registro.** Cada etapa está escrita como era no dia dela, e o que uma
+> deixou em aberto outra resolveu depois. O resumo do que vale hoje está em *Estado
+> atual*, no fim. Quando duas partes discordam, vale a de data mais nova.
+
 A Fase 8 fechou o ciclo de notificação. A Fase 9 muda a coisa de baixo: **o
 estado do Cronograma deixa de pertencer ao aparelho e passa a pertencer à
 conta.** Qualquer alteração feita em qualquer aba, em qualquer aparelho, chega
@@ -732,8 +737,8 @@ Todo dado do Cronograma, com o seu escritor, o seu destino e a decisão da fase.
 | abrir a ficha de uma chamada | `cron:posdocfora` | `abrirFicha` | nasceu em 27/12/2026, já online: `estrutura_proj` e `estrutura_sub` |
 | arquivar / restaurar | `cron:arquivo` | `delProj`, `delSub`, `restaurarArquivo` | mecanismo próprio, fora do toque |
 | rotinas marcadas | `cron:checks:AAAA-MM-DD` | `toggleCheck` | histórico público permanente por um valor semanal |
-| rotinas criadas pelo app | `cron:rotinas` | `tocarMinhaRotina` | nasceram em 28/12/2026, já online: `rotina`, na chave `def/<id>` |
-| avisos dispensados | `cron:hoje-dispensados`, `cron:metas-aviso:AAAA-MM` | `dispensarAtrasada`, `dispensarAviso` | idem; o de metas, só em 28/12/2026 |
+| rotinas criadas pelo app | `cron:rotinas` | `tocarMinhaRotina` | nasceram em 27/12/2026, já online: `rotina`, na chave `def/<id>` |
+| avisos dispensados | `cron:hoje-dispensados`, `cron:metas-aviso:AAAA-MM` | `dispensarAtrasada`, `dispensarAviso` | idem; o de metas, só em 27/12/2026 |
 
 **Continua local, e a razão sobrevive:**
 
@@ -1857,7 +1862,7 @@ nunca atravessou aparelho, pela mesma razão registrada no esquema, e também
 Com ela a **Fase 9D está completa**: vagas, retomadas, registro, rotinas e
 dispensas. Sete domínios de estado mais a tabela do registro.
 
-#### As duas formas da chave
+#### As formas da chave
 
 | | forma |
 |---|---|
@@ -1866,7 +1871,7 @@ dispensas. Sete domínios de estado mais a tabela do registro.
 
 O prefixo não é enfeite: a tabela guarda os dois tipos de dispensa na mesma
 chave composta. O segundo, `meta-aviso/AAAA-MM`, estava previsto desde a 9A e
-passou a ser escrito em 28/12/2026: é o aviso de metas em aberto de meses
+passou a ser escrito em 27/12/2026: é o aviso de metas em aberto de meses
 anteriores, fechado no Hoje. No aparelho ele é a chave `cron:metas-aviso:AAAA-MM`,
 e fechá-lo num aparelho o fecha nos outros. O terceiro, `abriu/AAAA-MM-DD`, também é
 de 28/12/2026 e não tem forma no aparelho: diz só que o app foi aberto naquele dia
@@ -2100,6 +2105,8 @@ ambiente do job. O uuid do dono vem da própria `cron_dono` — dois donos é
 ambiguidade, e o pipeline para e diz, em vez de escolher.
 
 #### Parte B — a estrutura continua bloqueada, por duas decisões suas ⛔
+
+> Resolvidas depois: a B1 em *9G-0 B1* e a B2 em *9G-0 B2*, abaixo.
 
 Não improvisei. Os dois pontos abaixo não são de código:
 
@@ -3101,13 +3108,16 @@ não vai para repositório nenhum desde a 9G, e a tela ainda dizia que ia.
 ### Estado atual
 
 **A Fase 9 está fechada (9A a 9G-3).** O estado mora no `cron_estado` do
-Supabase, os nove domínios sobem e descem pelo SYNC, e o GitHub deixou de ser
+Supabase, os onze domínios sobem e descem pelo SYNC, e o GitHub deixou de ser
 caminho de sincronização entre aparelhos nos dois sentidos. O `sql/cron_estado.sql`
 está aplicado e a `cron_dono` tem a sua conta. Um aparelho só sincroniza depois
-de *Entrar* em **Sincronização → Estado online**.
+de *Entrar*, em **Sincronização**, no rodapé. Fora da conta, o aviso fica acima das
+abas, e o que você fizer espera na fila.
 
-O que ainda depende de decisão sua está em *A marcação pelo artefato* (o `slug`
-no gerador do `entrada.json`) e no **Roadmap**.
+**Só fica em cada aparelho** o que é da tela (aberto ou fechado), a leitura da
+recalibragem do TOEFL e o lugar (casa ou fora), que hoje não tem botão.
+
+O que ainda falta está no fim de *A marcação pelo artefato* e no **Roadmap**.
 
 ---
 
@@ -3453,10 +3463,10 @@ sendo o `PushManager` —, e fica fora do prefixo `cron:` para não ir ao backup
 
 `Cronograma/sw.js` tem `push` e `notificationclick`, e mais nada. **A ausência
 do ouvinte de `fetch` é o ponto**, não um esquecimento: sem ele o worker não
-intercepta requisição nenhuma, e `estado.json`, `entrada.json` e
-`api.github.com` passam direto. Com cache, `estado.json` — que é mesma origem —
-seria servido velho e a dobra pareceria não ter chegado. Por isso não há cache,
-e por isso não há funcionamento offline. Há teste que falha se um `fetch`
+intercepta requisição nenhuma, e o código, o `entrada.json` e as listas de vagas
+passam direto. Com cache, a versão nova do app seria servida velha e pareceria não
+ter chegado. Por isso não há cache, e por isso não há garantia de abrir sem rede. O que
+você faz com o app aberto e sem rede fica na fila. Há teste que falha se um `fetch`
 aparecer ali.
 
 ### Segredos
@@ -3515,12 +3525,14 @@ outra porta o que a base privada guarda. O log mostra o título (que vem do
 | `Cronograma/index.html` | o shell: só o HTML e as tags que carregam o resto |
 | `Cronograma/css/cronograma.css` | os estilos |
 | `Cronograma/js/00-config.js` | constantes, sementes e chaves de `localStorage` |
-| `Cronograma/js/10-nucleo.js` | armazenamento, aparelho, entrada, estado, toques, sincronização |
+| `Cronograma/js/10-nucleo.js` | armazenamento, aparelho, entrada, estado e o que desce de cada domínio |
 | `Cronograma/js/15-sync.js` | Fase 9A: estado online, fila offline, Realtime, render seguro |
+| `Cronograma/js/lib/supabase-2.121.0.js` | a biblioteca do Supabase, sem alteração; entra só com a sincronia ligada |
 | `Cronograma/js/20-regras.js` | domínio: trilhos, prioridades, retomadas, processos, TOEFL, vagas, revisão |
 | `Cronograma/js/30-render.js` | os `render*` e os handlers presos ao DOM |
 | `Cronograma/js/40-app.js` | bootstrap: migrações, sementes, primeiros desenhos, ouvintes |
-| `Cronograma/entrada.json` | estrutura das peças. Escrita pelo Cowork |
+| `Cronograma/entrada.json` | estrutura das peças da esteira. Não se edita à mão: ver "A esteira é uma fila" |
+| `scripts/gerar_entrada_esteira.js` | monta o `entrada.json` com a ordem, o mês e a nota da semente |
 | `scripts/dobrar_toques.py` | o `--registrar` (pede a marcação à `cron_pipeline_marcar`), o `--publicar-estrutura` e a dobra, parada desde 2026-10-13 |
 | `scripts/coletor.py` | coletor semanal de vagas e chamadas |
 | `criterios_vagas.json`, `criterios_chamadas.json` | critérios (na raiz) |
@@ -3532,6 +3544,7 @@ outra porta o que a base privada guarda. O log mostra o título (que vem do
 | `avisos/package-lock.json` | as versões exatas do `web-push`, para o `npm ci` |
 | `sql/cron_push.sql` | a tabela das inscrições, com RLS |
 | `sql/cron_avisos.sql` | o relógio dos avisos: `cron_aviso_enviado`, pg_cron, pg_net e o disparo |
+| `sql/cron_coleta.sql` | o relógio da coleta de segunda |
 | `sql/cron_contagem.sql` | a contagem na tela bloqueada: o relógio das 20h e das 23h e o gatilho que a apaga |
 | `scripts/teste_contagem.py` | a contagem contra um Postgres de verdade, com o PushWard de mentira |
 | `sql/cron_estado.sql` | Fase 9A: estado, registro e base da estrutura, com RLS |
@@ -3553,7 +3566,7 @@ sobrescreve progresso, conclusão ou ciclo de vida.
 ## Como o código é carregado
 
 Até a Fase 7 tudo morava num `index.html` de 4.989 linhas. Agora ele é um shell
-e o código está em cinco arquivos, carregados **nesta ordem**:
+e o código está em seis arquivos, carregados **nesta ordem**:
 
 ```
 css/cronograma.css
@@ -3597,7 +3610,7 @@ domingo e segunda por causa do calendário. Para medir outro dia:
 `TESTE_HOJE=2026-10-10 node scripts/teste_hoje.js`.
 
 O `teste_hoje.js` lê do próprio `index.html` a lista de `<script src>`, carrega
-os cinco arquivos **na ordem em que o HTML os declara** e avalia o resultado num
+os seis arquivos **na ordem em que o HTML os declara** e avalia o resultado num
 contexto do `vm`, com `localStorage` e `document` de mentira. O que se testa é o
 código que vai para o ar, não uma cópia dele — e acrescentar ou reordenar um
 arquivo na aplicação não deixa o teste medindo outra coisa.
@@ -3640,6 +3653,10 @@ arquivo na aplicação não deixa o teste medindo outra coisa.
 | 9G-3 — cortar a descida (`buscarEstado`, `estado.json`) e aposentar o acervo | concluída |
 | 10 — Resumo do dia por push (dois momentos desde 27/12/2026), relógio no Supabase, chamadas no push | concluída |
 | Vagas 3a — "me candidatei", "desisti" e o motivo estruturado | concluída (15/10/2026) |
+| 11 — Semana de 2027, TOEFL para o fim de 2027 e esteira em fila | concluída (27/12/2026) |
+| 12 — Leituras por artigo e em reserva, pós-doc em dois painéis | concluída (27/12/2026) |
+| 13 — Aparelho fora da conta, rotinas criadas pelo app, aviso de metas em todos os aparelhos | concluída (27/12/2026) |
+| 14 — Contagem na tela bloqueada | concluída (28/12/2026) |
 
 ### Previsto e ainda não implementado
 
@@ -3653,13 +3670,8 @@ arquivo na aplicação não deixa o teste medindo outra coisa.
 - **Dependências entre projetos.** Não existem no dado, e a Fase 3 não as
   inventou. A única dependência real hoje é `prova: "estrela"` — etapa travada
   esperando decisão sua.
-- **Sincronização de `cron:hoje-dispensados` e `cron:checks:`.** Ficaram fora
-  da Fase 6B porque sincronizá-los custaria histórico permanente em repositório
-  público por um valor que morre numa semana. **Decidido na Fase 9: os dois
-  passam a viajar**, com poda por `expira_em`, assim que a base privada existir.
 - **Sinais de Processo** alimentando o motor de prioridades, pelo seam
   `sinaisDeProcesso()`, que devolve `[]`.
-- **Processo Notre Dame.** A estrutura o recebe sem refatoração; ele não existe.
 
 ---
 
@@ -3673,7 +3685,7 @@ arquivo na aplicação não deixa o teste medindo outra coisa.
 6. Não eliminar o painel de Vagas.
 7. Não colocar a triagem de Vagas dentro do digest dominical.
 8. Não quebrar o GitHub Actions semanal.
-9. Não quebrar o mecanismo de toques.
+9. Não quebrar a sincronia entre os aparelhos (eram os toques; hoje é a fila do `SYNC`).
 10. Não criar um segundo mecanismo de conclusão.
 11. Não recriar a cópia pública do estado (`estado.json`, `toques/`): o estado
     mora no Supabase.

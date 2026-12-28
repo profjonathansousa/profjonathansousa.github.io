@@ -178,10 +178,10 @@ ok(A.estagioDoTrilho("pipeline", "a01").subT ===
    a01.subs.find(x => x.id === depois).t, "e continua sendo o texto do trilho");
 
 console.log("\n=== 4. Prioridade manual fica acima das rotinas ===");
-const B = criarAparelho("mac2", { prompt: "Candidatura Notre Dame" });
+const B = criarAparelho("mac2", { prompt: "Prioridade livre de teste" });
 B.addPrioridadeLivre();
 const pr = B.prioridadesDoDia();
-ok(pr.manuais.length === 1 && pr.manuais[0].t === "Candidatura Notre Dame",
+ok(pr.manuais.length === 1 && pr.manuais[0].t === "Prioridade livre de teste",
    "prioridade livre criada", pr.manuais);
 /* Fase 3: sugeridas deixou de ser vazio. O que continua valendo, e e o que
    importa, e o teto: manuais + sugeridas nunca passa de tres. */
@@ -203,7 +203,7 @@ const foraHtml = B.document.getElementById("view-hoje").innerHTML;
 const pPrio = foraHtml.indexOf("Prioridades da semana");
 const pRot = foraHtml.indexOf("Rotinas de");
 ok(pPrio < pRot, "fora de casa, a prioridade continua acima das rotinas");
-ok(foraHtml.indexOf("Candidatura Notre Dame") < pRot,
+ok(foraHtml.indexOf("Prioridade livre de teste") < pRot,
    "e o cartao dela continua no bloco de cima");
 ok(B.prioridadesDoDia().manuais.length === 1,
    "o contexto nao remove nem reordena prioridade nenhuma");
@@ -295,7 +295,7 @@ ok(/Ja passou/.test(evHtml), "inclusive as que ja passaram");
 
 console.log("\n=== 8. Prioridade atravessa aparelhos (o caminho dos toques) ===");
 /* O computador elege. */
-const MAC = criarAparelho("mac", { prompt: "Pos-doc Notre Dame" });
+const MAC = criarAparelho("mac", { prompt: "Prioridade livre do computador" });
 MAC.addPrioridadeLivre();
 MAC.addPrioridadeTrilho("pipeline/a00");
 /* 9G-2: NAO HA MAIS FILA DE TOQUES. O que a decisao produz agora e a propria
@@ -338,7 +338,7 @@ ok(CEL.prioridadesDoDia().manuais.length === 0, "o celular comeca sem prioridade
 descer(CEL, linhasDe(MAC));
 const noCel = CEL.prioridadesDoDia().manuais;
 ok(noCel.length === 2, "computador -> celular: as duas chegaram", noCel.length);
-ok(noCel.some(p => p.t === "Pos-doc Notre Dame"), "a livre chegou com o texto");
+ok(noCel.some(p => p.t === "Prioridade livre do computador"), "a livre chegou com o texto");
 const trilhoNoCel = noCel.find(p => p.tipo === "trilho");
 ok(trilhoNoCel && trilhoNoCel.projId === "a00", "a de trilho chegou pelo endereco");
 const etCel = CEL.estagioDoTrilho(trilhoNoCel.painel, trilhoNoCel.projId);
@@ -852,7 +852,7 @@ ok(Z.LS("cron:toefl-recalibrado", null) !== null &&
    Object.keys(Z.LS("cron:toefl-guia", {})).every(k => k !== "recalibrado"),
    "e ela nao vira marca do guia");
 /* prioridades, motor, vagas e trilhos seguem */
-const Y = criarAparelho("depois4", { prompt: "Notre Dame" });
+const Y = criarAparelho("depois4", { prompt: "Prioridade livre de teste" });
 Y.addPrioridadeLivre();
 ok(Y.getPrio().length === 1 && !!Y.getPrio()[0].em,
    "prioridade manual continua funcionando");

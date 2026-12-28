@@ -810,7 +810,7 @@ function ordenarSugestoes(a, b){
   return ea < eb ? -1 : (ea > eb ? 1 : 0);
 }
 
-/* SEAM PARA A FASE 4. Processos (TOEFL, candidatura Notre Dame) ainda nao
+/* SEAM PARA A FASE 4. Processos (o TOEFL e os que vierem) ainda nao
    existem como estrutura, e esta fase nao os inventa. Quando existirem, e daqui
    que os sinais deles entram: mesma forma de candidato, mesma classificacao,
    mesmo desempate. Devolver [] ate la mantem o motor honesto — ele nao finge
