@@ -144,6 +144,13 @@ function lapideDaMeta(k, id){
   try{ var c = syncCache()[SYNC.chave("meta", k+"/"+id)]; return (c && c.del) ? c : null; }
   catch(e){ return null; }
 }
+/* A TROCA QUE NAO SOBE NAO GANHA HORA (27/12/2026). Fora da conta ela fica so aqui (ver
+   SYNC.guarda), e com a hora de agora recusaria, ao entrar, a marca que voce fez antes no
+   outro aparelho: a meta ficava concluida num e aberta no outro. */
+function instanteDaTroca(k, m){
+  var iso = tocarMeta(k, m, false);
+  return SYNC.guarda() ? iso : null;
+}
 if(LS("cron:metas-seed", null) !== METAS_SEED){
   var _trocadas = [], _retiradas = [], _intocadas = [];
   var _meses = Object.keys(ROTEIRO);
@@ -174,14 +181,14 @@ if(LS("cron:metas-seed", null) !== METAS_SEED){
         var lapide = lapideDaMeta(k, id);
         if(lapide && (lapide.valor||{}).t === t) continue;
         m = {id:id, t:t, done:false}; atual.push(m);
-        if(lapide){ save("cron:metas:"+k, atual); m.em = tocarMeta(k, m, false) || m.em; }
+        if(lapide){ save("cron:metas:"+k, atual); m.em = instanteDaTroca(k, m) || m.em; }
         continue;
       }
       if(!antigo || antigo === t || m.t === t) continue;
       if(m.t === antigo && !m.done && !m.de){
         m.t = t;
         save("cron:metas:"+k, atual);
-        m.em = tocarMeta(k, m, false) || m.em;
+        m.em = instanteDaTroca(k, m) || m.em;
         _trocadas.push(k+"/"+id);
       } else {
         _intocadas.push({mes:k, id:id, t:m.t, done:!!m.done});
@@ -193,6 +200,9 @@ if(LS("cron:metas-seed", null) !== METAS_SEED){
                                      trocadas:_trocadas, retiradas:_retiradas, intocadas:_intocadas});
   save("cron:metas-seed", METAS_SEED);
 }
+/* DAQUI PARA BAIXO, QUEM ESCREVE E VOCE (27/12/2026). O que o app grava sozinho ao abrir
+   ja foi, e nao entra na fila de um aparelho fora da conta. Ver SYNC.guarda(). */
+SYNC_ABRINDO = false;
 renderOrdo(); renderHoje(); renderSemana(); renderTrilhos();
 try{
   abrirPeloEndereco(location.hash);
@@ -310,14 +320,14 @@ try{ SYNC.assinarDominio("estrutura_sub", aplicarEstruturaSubOnline); }
 catch(e){ console.error("sincronia: dominio estrutura_sub:", e); }
 try{ SYNC.assinarDominio("toefl", aplicarToeflOnline); }
 catch(e){ console.error("sincronia: dominio toefl:", e); }
-try{ renderSincroniaOnline(); }catch(e){}
+try{ renderConta(); }catch(e){}
 /* DEPOIS do iniciar(), e nao antes: a publicacao das decisoes anteriores ao
    corte precisa da sincronia LIGADA para ter onde escrever, e o iniciar() e
    quem estabelece a sessao. Rodando antes, ela devolveria na primeira linha e
    gravaria a trava sem ter publicado nada — o pior dos dois mundos. */
 try{
   SYNC.iniciar().then(function(){
-    try{ renderSincroniaOnline(); }catch(e){}
+    try{ renderConta(); }catch(e){}
     try{
       var pub = publicarDecisoesAntigas();
       if(pub && (pub.triagem || pub.itens)){

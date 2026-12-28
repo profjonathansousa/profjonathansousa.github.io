@@ -11,9 +11,10 @@
    pipeline.
 
    E ESTÁ DESLIGADO POR PADRÃO. Sem cron:sync-ligado, iniciar() devolve na
-   primeira linha e o aparelho segue exatamente como sempre foi. É o que torna
-   esta fase acrescentável a um app em uso: ligar é uma decisão, não um efeito
-   colateral de atualizar.
+   primeira linha: entrar na conta é uma decisão, não um efeito colateral de
+   atualizar. Desde 27/12/2026 o aparelho que está fora diz isso no topo da tela e
+   guarda na fila o que se decide nele, para subir quando entrar. Ver "FORA DA
+   CONTA", abaixo.
 
    Carrega depois de 10-nucleo.js — de onde vêm LS, save, ymd, aparelhoId e o
    instanteDoToque — e antes de 20-regras.js. NÃO tem código de topo: quem
@@ -32,6 +33,9 @@ var SYNC_DRENANDO    = false;
 var SYNC_SITUACAO    = "desligado";  /* desligado|conectando|sem-dono|pronto|offline|erro */
 var SYNC_ULTIMO_ERRO = "";
 var SYNC_ESPERANDO_FOCO = false;
+var SYNC_FORA        = "";     /* "" | "sessao" | "dono": ver SYNC.foraDaConta() */
+var SYNC_ABRINDO     = true;   /* ate o 40-app.js acabar o que grava sozinho: ver SYNC.guarda() */
+var SYNC_INICIANDO   = 0;      /* quando comecou o iniciar() em curso; 0 = nenhum */
 
 var SYNC = {};
 
@@ -264,7 +268,13 @@ SYNC.drenarFila = function(){
     });
   });
 
-  var terminar = function(){ SYNC_DRENANDO = false; };
+  /* O DESENHO QUE ESPERAVA A SUBIDA (27/12/2026). O podeRenderizar() adia enquanto a
+     fila sobe, e quem retomava era o campo perder o foco: sem ninguem escrevendo, a
+     mudanca chegava e a tela ficava velha. Sobe mais quem entra com coisas na fila. */
+  var terminar = function(){
+    SYNC_DRENANDO = false;
+    if(Object.keys(SYNC_PEDIDOS).length) SYNC.pedirRender([]);
+  };
   return cadeia.then(function(){
     if(subiram.length){
       var vistos = {};
@@ -580,8 +590,11 @@ SYNC.carregarBase = function(){
 /* ==================== REALTIME ==================== */
 SYNC.assinarMudancas = function(){
   if(!SYNC.pronto()) return Promise.resolve({assinado:false, motivo:"sem sessão"});
-  try{ if(SYNC_CANAL) SYNC_CLI.removeChannel(SYNC_CANAL); }catch(e){}
-  SYNC_CANAL = SYNC_CLI.channel("cron-estado-" + SYNC_DONO)
+  var anterior = SYNC_CANAL;
+  SYNC_CANAL = null;
+  try{ if(anterior) SYNC_CLI.removeChannel(anterior); }catch(e){}
+  var canal = SYNC_CANAL = SYNC_CLI.channel("cron-estado-" + SYNC_DONO);
+  canal
     .on("postgres_changes",
         {event:"*", schema:"public", table:SINCRONIA.TABELA, filter:"dono=eq." + SYNC_DONO},
         function(msg){
@@ -604,6 +617,11 @@ SYNC.assinarMudancas = function(){
           SYNC.aplicarRegistroRemoto(l);
         })
     .subscribe(function(status){
+      /* SÓ O CANAL DE AGORA FALA (27/12/2026). Trocar de canal fecha o anterior, e o
+         fechamento dele chegava aqui como se a rede tivesse caído: agendava outra
+         reconexão, que trocava de canal de novo. Bastava voltar ao app uma vez para
+         ele refazer a conexão a cada 5 segundos enquanto ficasse aberto. */
+      if(canal !== SYNC_CANAL) return;
       if(status === "SUBSCRIBED"){
         SYNC_SITUACAO = "pronto";
         /* O BURACO ENTRE A LEITURA E A ASSINATURA. Entre carregarEstado() e o
@@ -629,7 +647,7 @@ SYNC.assinarMudancas = function(){
 var SYNC_RECONEXAO_TIMER = null;
 var SYNC_ULTIMA_RECONEXAO = 0;
 SYNC.reconectar = function(forcar){
-  if(!SYNC.pronto()) return Promise.resolve({motivo:"sem sessão"});
+  if(!SYNC.pronto()) return SYNC.recomecar();
   var agora = Date.now();
   if(!forcar && agora - SYNC_ULTIMA_RECONEXAO < 5000) return Promise.resolve({motivo:"recente"});
   SYNC_ULTIMA_RECONEXAO = agora;
@@ -642,6 +660,15 @@ SYNC.reconectar = function(forcar){
         return {delta:d, fila:f};
       });
     });
+};
+/* O APP QUE ABRIU SEM REDE (27/12/2026). O iniciar() só rodava no carregamento: sem
+   rede naquela hora, o aparelho ficava sem sincronia até ser reaberto, e no iPhone o
+   app passa dias aberto. Agora a volta da rede, a volta ao app
+   e um relógio de 30 segundos tentam de novo. Uma tentativa por vez, e a que passou de
+   um minuto sem resposta não segura a seguinte. */
+SYNC.recomecar = function(){
+  if(!SYNC.ligado() || Date.now() - SYNC_INICIANDO < 60000) return Promise.resolve({motivo:"sem sessão"});
+  return SYNC.iniciar().then(function(r){ SYNC.pedirRender(["renderConta"]); return r; });
 };
 SYNC.agendarReconexao = function(ms){
   try{
@@ -736,6 +763,35 @@ SYNC.configurado = function(){
   return !!(typeof SINCRONIA !== "undefined" && SINCRONIA.URL && SINCRONIA.CHAVE);
 };
 SYNC.ligado = function(){ return !!LS(SYNC_LIGADO_KEY, false); };
+
+/* ==================== FORA DA CONTA (27/12/2026) ====================
+   DUAS PERGUNTAS QUE ERAM UMA SÓ. O ligado() respondia "este aparelho entrou?" e
+   decidia também "o que se faz aqui entra na fila?". Um aparelho fora da conta não
+   guardava nada: a decisão ficava só nele, e a tela só avisava no rodapé, dentro de
+   um bloco fechado.
+
+   foraDaConta() é o que a TELA pergunta: "" (na conta, ou ainda sem saber), "sessao"
+   (não entrou, ou a sessão acabou) ou "dono" (entrou com uma conta que não é a deste
+   Cronograma). FALTA DE REDE NÃO É ESTAR FORA: a sessão continua guardada, e o
+   aparelho volta sozinho. */
+SYNC.foraDaConta = function(){
+  if(!SYNC.configurado()) return "";
+  if(!SYNC.ligado()) return "sessao";
+  return SYNC_FORA;
+};
+
+/* guarda() é o que os ESCRITORES perguntam. Com a conta ligada, sempre. Fora dela
+   também: a fila espera, cada decisão com a hora em que foi tomada, e sobe quando o
+   aparelho entrar. A trava antiga existia para a fila não crescer para sempre num
+   aparelho que nunca entra, e disso já cuida o FILA_TETO.
+
+   A EXCEÇÃO É A ABERTURA DO APP. O que ele grava sozinho ao abrir (a troca e a
+   retirada das metas semeadas) leva a hora de agora sem ser decisão de ninguém: na
+   fila de quem está fora, venceria na volta uma marca feita antes no outro aparelho.
+   Na conta, sobe como sempre subiu. Quem encerra a abertura é o 40-app.js. */
+SYNC.guarda = function(){
+  return SYNC.ligado() || (SYNC.configurado() && !SYNC_ABRINDO);
+};
 SYNC.pronto = function(){ return !!(SYNC_CLI && SYNC_DONO); };
 SYNC.situacao = function(){
   return {situacao:SYNC_SITUACAO, dono:SYNC_DONO, ligado:SYNC.ligado(),
@@ -782,6 +838,14 @@ SYNC.conectar = function(){
     SYNC_CLI = sdk.createClient(SINCRONIA.URL, SINCRONIA.CHAVE, {
       auth: {persistSession:true, autoRefreshToken:true, storageKey:SYNC_SESSAO_KEY}
     });
+    /* A SESSÃO PODE ACABAR COM O APP ABERTO (27/12/2026), encerrada em outro lugar. O
+       SDK avisa, e ninguém ouvia: a tela seguia dizendo "Ligada" e nada mais subia. O
+       setTimeout é exigência dele, que avisa segurando uma trava. */
+    try{
+      SYNC_CLI.auth.onAuthStateChange(function(evento){
+        if(evento === "SIGNED_OUT") setTimeout(SYNC.sessaoAcabou, 0);
+      });
+    }catch(e){}
     return SYNC_CLI;
   });
 };
@@ -790,12 +854,15 @@ SYNC.conectar = function(){
    CONTAS_CASA, que já tem os seus próprios usuários. Uma conta de lá que
    entrasse aqui teria auth.uid() válido e, sem esta verificação, veria um
    Cronograma vazio e começaria a criá-lo. Quem decide é a cron_dono, e a
-   verificação é do servidor: a RLS recusa mesmo se este código mentir. */
+   verificação é do servidor: a RLS recusa mesmo se este código mentir.
+
+   TRÊS RESPOSTAS, e não duas (27/12/2026): true, false e null, que é "não consegui
+   perguntar". Uma falha de rede nesta hora virava "esta conta não é dona". */
 SYNC.souDono = function(){
   if(!SYNC_CLI || !SYNC_DONO) return Promise.resolve(false);
   return SYNC_CLI.from(SINCRONIA.TABELA_DONO).select("uid").eq("uid", SYNC_DONO).limit(1)
-    .then(function(r){ return !!(r && !r.error && r.data && r.data.length); },
-          function(){ return false; });
+    .then(function(r){ return (!r || r.error) ? null : !!(r.data && r.data.length); },
+          function(){ return null; });
 };
 
 SYNC.entrar = function(email, senha){
@@ -809,28 +876,54 @@ SYNC.entrar = function(email, senha){
   });
 };
 
+/* SAIR É SÓ DESTE APARELHO (27/12/2026). Sem o escopo, a biblioteca encerra a conta em
+   TODOS: um "Sair" no celular derrubava o Mac, o widget e o Contas da Casa. O
+   "local" vale também sem rede, porque apaga a sessão daqui antes de avisar o
+   servidor; sem o SDK carregado, quem apaga é a linha do removeItem. */
 SYNC.sair = function(){
   save(SYNC_LIGADO_KEY, false);
-  try{ if(SYNC_CANAL && SYNC_CLI) SYNC_CLI.removeChannel(SYNC_CANAL); }catch(e){}
-  SYNC_CANAL = null; SYNC_DONO = null; SYNC_SITUACAO = "desligado";
-  if(!SYNC_CLI) return Promise.resolve({ok:true});
-  return SYNC_CLI.auth.signOut().then(function(){ return {ok:true}; }, function(){ return {ok:true}; });
+  SYNC.largarSessao();
+  if(!SYNC_CLI){
+    try{ localStorage.removeItem(SYNC_SESSAO_KEY); }catch(e){}
+    return Promise.resolve({ok:true});
+  }
+  return SYNC_CLI.auth.signOut({scope:"local"})
+    .then(function(){ return {ok:true}; }, function(){ return {ok:true}; });
+};
+
+/* Larga o canal e o dono, nesta ordem: sem canal corrente, o fechamento dele não
+   chega ao ouvinte como queda de rede. A fila fica: é o que sobe na volta. */
+SYNC.largarSessao = function(){
+  var canal = SYNC_CANAL;
+  SYNC_CANAL = null; SYNC_DONO = null;
+  SYNC_SITUACAO = "desligado"; SYNC_FORA = "sessao";
+  try{ if(canal && SYNC_CLI) SYNC_CLI.removeChannel(canal); }catch(e){}
+};
+SYNC.sessaoAcabou = function(){
+  if(!SYNC_DONO) return;              /* saiu por aqui mesmo, ou nem chegou a entrar */
+  SYNC.largarSessao();
+  SYNC.pedirRender(["renderConta"]);
 };
 
 SYNC.retomarSessao = function(){
   if(!SYNC_CLI) return Promise.resolve({dono:null, erro:"sem cliente"});
   return SYNC_CLI.auth.getSession().then(function(r){
-    var s = r && r.data && r.data.session;
-    if(!s || !s.user){ SYNC_SITUACAO = "desligado"; return {dono:null}; }
+    var s = r && r.data && r.data.session, er = r && r.error;
+    /* SEM REDE, O SDK TAMBÉM DEVOLVE SESSÃO NULA (27/12/2026): a chave de acesso dura
+       uma hora, e renovar a vencida precisa do servidor. A sessão continua guardada,
+       e o nome do erro é o que distingue uma coisa da outra. */
+    if((!s || !s.user) && er && er.name === "AuthRetryableFetchError") return SYNC.semResposta(er.message);
+    if(!s || !s.user){ SYNC_SITUACAO = "desligado"; SYNC_FORA = "sessao"; return {dono:null}; }
     SYNC_DONO = s.user.id;
     return SYNC.souDono().then(function(sim){
+      if(sim === null){ SYNC_DONO = null; return SYNC.semResposta("sem resposta do estado online"); }
       if(!sim){
         SYNC_DONO = null;
-        SYNC_SITUACAO = "sem-dono";
+        SYNC_SITUACAO = "sem-dono"; SYNC_FORA = "dono";
         SYNC_ULTIMO_ERRO = "esta conta não é dona de um Cronograma";
         return {dono:null, erro:SYNC_ULTIMO_ERRO};
       }
-      SYNC_SITUACAO = "conectando";
+      SYNC_SITUACAO = "conectando"; SYNC_FORA = "";
       return {dono:SYNC_DONO};
     });
   }, function(e){
@@ -840,6 +933,12 @@ SYNC.retomarSessao = function(){
   });
 };
 
+SYNC.semResposta = function(erro){
+  SYNC_SITUACAO = "offline";
+  SYNC_ULTIMO_ERRO = String(erro || "sem rede");
+  return {dono:null, erro:SYNC_ULTIMO_ERRO, semRede:true};
+};
+
 /* ==================== O CICLO ====================
    DESLIGADO POR PADRÃO, e a primeira linha é o que garante isso. Quando este
    bloco nasceu, um aparelho que atualizasse continuava no caminho de toques até
@@ -847,15 +946,23 @@ SYNC.retomarSessao = function(){
 
    O GITHUB SAIU DOS DOIS LADOS: a subida legada na 9G-2, a descida na 9G-3.
    Este ciclo é agora a única sincronia do aplicativo, e a trava continua onde
-   estava — um aparelho que não entrou não sincroniza nada, e é isso mesmo. */
+   estava — um aparelho que não entrou não sincroniza nada; o que se decide nele
+   espera na fila (ver SYNC.guarda).
+
+   OS OUVINTES VÊM ANTES DA CONEXÃO (27/12/2026): é a volta da rede que faz tentar de
+   novo o que não conectou. */
 SYNC.iniciar = function(){
   if(!SYNC.configurado()) return Promise.resolve({ligado:false, motivo:"não configurado"});
   if(!SYNC.ligado())      return Promise.resolve({ligado:false, motivo:"desligado neste aparelho"});
+  SYNC.ouvir();
+  /* Esta e a tentativa: a que estava marcada para depois nao precisa mais acontecer. */
+  if(SYNC_RECONEXAO_TIMER){ clearTimeout(SYNC_RECONEXAO_TIMER); SYNC_RECONEXAO_TIMER = null; }
+  SYNC_INICIANDO = Date.now();
   return SYNC.conectar().then(function(cli){
-    if(!cli) return {ligado:false, motivo:SYNC_ULTIMO_ERRO || "sem SDK"};
+    if(!cli){ SYNC.agendarReconexao(SINCRONIA.RECOMECO_ESPERA); return {ligado:false, motivo:SYNC_ULTIMO_ERRO || "sem SDK"}; }
     return SYNC.retomarSessao().then(function(s){
+      if(s.semRede) SYNC.agendarReconexao(SINCRONIA.RECOMECO_ESPERA);
       if(!s.dono) return {ligado:false, motivo:s.erro || "sem sessão"};
-      SYNC.ouvir();
       return SYNC.carregarEstado()
         .then(function(){ return SYNC.carregarRegistro(); })
         .then(function(){ return SYNC.carregarBase(); })
@@ -866,7 +973,8 @@ SYNC.iniciar = function(){
           return {ligado:true, situacao:SYNC.situacao()};
         });
     });
-  });
+  }).then(function(r){ SYNC_INICIANDO = 0; return r; },
+          function(e){ SYNC_INICIANDO = 0; throw e; });
 };
 
 /* Ouvintes PRÓPRIOS. Nasceram acrescentados aos do 40-app.js, que eram do

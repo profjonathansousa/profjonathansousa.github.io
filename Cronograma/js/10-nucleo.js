@@ -1194,7 +1194,7 @@ function logar(pid, proj, sub, de, para){
      caminhos do GitHub sairam (9G-2 e 9G-3): e por esse id que o `tid` dedupe
      o que o pipeline registrar pelo --registrar, que continua escrevendo. */
   try{
-    if(typeof SYNC !== "undefined" && SYNC.ligado()){
+    if(typeof SYNC !== "undefined" && SYNC.guarda()){
       SYNC.registrar(linha, {id: idDoToque(iso)});
     }
   }catch(e){ try{ console.error("sync: registro nao subiu:", e); }catch(e2){} }

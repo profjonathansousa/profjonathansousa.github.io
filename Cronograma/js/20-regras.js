@@ -112,7 +112,7 @@ function marcarGuia(iid, feito, quandoISO){
   st[iid] = {feito:!!feito, em:iso};
   save(TOEFL_GUIA_KEY, st);
   try{
-    if(typeof SYNC !== "undefined" && SYNC.ligado()){
+    if(typeof SYNC !== "undefined" && SYNC.guarda()){
       SYNC.salvarAlteracao("toefl", String(iid), {feito: !!feito}, {em: iso});
     }
   }catch(e){ try{ console.error("sync: toefl nao subiu:", e); }catch(e2){} }

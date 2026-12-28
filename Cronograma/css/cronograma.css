@@ -567,3 +567,10 @@
   background:#F6EFDD;border-radius:11px;font-size:12.5px;color:var(--ink-soft);}
 .avisos-perdidos b{font-family:var(--display);color:var(--gold);}
 .avisos-perdidos span{display:block;margin:2px 0 8px;color:var(--muted);}
+/* Fora da conta (27/12/2026): a mesma forma, no tom de aviso serio. */
+.avisos-perdidos.fora{margin:0 0 18px;background:#F3E7DC;border-color:var(--crimson-soft);}
+.avisos-perdidos.fora b{color:var(--crimson);font-size:14px;}
+.avisos-perdidos.fora span{color:var(--ink-soft);}
+.avisos-perdidos.fora .avisos{border-color:var(--crimson-soft);color:var(--ink);font-weight:600;}
+.sync form button{width:100%;margin:2px 0 12px;padding:9px;line-height:1.5;font-size:12.5px;font-weight:600;
+  color:var(--ink);background:var(--card);border:1px solid var(--line-strong);border-radius:9px;text-decoration:none;}

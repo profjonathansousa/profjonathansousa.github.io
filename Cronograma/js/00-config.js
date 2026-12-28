@@ -27,7 +27,7 @@ const AVISOS = {
   VAPID: "BFtj6rzJSQXtACGAi-aX4-o8K-Ezr7GqIx6qz3zYuTjmGPhbaERTyxWHi3SotPKvBVVB71nMslj-cqTOmjKURJM"
 };
 
-const APP_VERSION = "2026-12-27-fila-de-artigos";
+const APP_VERSION = "2026-12-27-fora-da-conta";
 /* `link` e `painel` NAO sao a mesma coisa, e a diferenca e a Fase 2 inteira.
 
    `painel` e so o botao: leva ao trilho e nao escolhe nada.
@@ -830,17 +830,15 @@ const SINCRONIA = {
   URL:   AVISOS.URL,
   CHAVE: AVISOS.CHAVE,
   /* O SDK entra por injeção, e SÓ quando a sincronia está ligada — nunca por
-     uma tag no index.html. Três razões, todas de compatibilidade:
-       · o app é um PWA que precisa abrir sem rede, e um script de terceiro no
-         <head> é um ponto de falha no caminho de abertura;
-       · o teste_hoje.js lê a lista de <script src> do próprio HTML e a carrega
-         do disco: uma URL absoluta ali quebraria o teste;
-       · CDN fora do ar tem de significar "sem sincronia online", nunca
-         "aplicativo quebrado".
-     A faixa é o major, e não uma versão exata, de propósito: versão fixa que
-     saia do ar vira 404 silencioso, e 404 silencioso aqui é sincronia
-     desligada sem ninguém saber. */
-  SDK: "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+     uma tag no index.html: são 220 KB que não podem atrasar a abertura, e o widget
+     baixa e executa tudo o que o HTML declara.
+
+     ELE MORA NO PRÓPRIO SITE DESDE 27/12/2026. Vinha do cdn.jsdelivr.net, e bastava um
+     bloqueador, a rede ou o CDN barrar aquele endereço para ninguém entrar na conta:
+     "não foi possível carregar o SDK". Daqui, ou o app abre inteiro ou não abre. É
+     também um terceiro a menos executando código na página que guarda a sessão.
+     O arquivo é o do pacote npm, sem alteração; para atualizar, ver o README, "9A". */
+  SDK: "js/lib/supabase-2.121.0.js",
 
   TABELA:          "cron_estado",
   TABELA_REGISTRO: "cron_registro",
@@ -867,6 +865,7 @@ const SINCRONIA = {
      GitHub por trás — o custo de uma subida é um upsert, não uma reconstrução
      do Pages. */
   DRENAGEM_ESPERA: 800,
+  RECOMECO_ESPERA: 30000, /* o app abriu sem rede: de quanto em quanto tempo tenta de novo */
   FILA_TETO:     2000,   /* o excedente vai para cron:sync-fila-excedente */
   LOTE:          500     /* linhas por página na leitura inicial */
 };

@@ -894,18 +894,29 @@ esta fase acrescentável a um aplicativo em uso: ligar é uma decisão, não efe
 colateral de atualizar.
 
 **O SDK entra por injeção**, e só quando a sincronia está ligada — nunca por uma
-tag no `index.html`. Três razões: o app é um PWA que precisa abrir sem rede e um
-script de terceiro no `<head>` é ponto de falha na abertura; o `teste_hoje.js` lê
-a lista de `<script src>` do próprio HTML e carrega do disco, e uma URL absoluta
-ali quebraria o teste; e CDN fora do ar tem de significar "sem sincronia
-online", nunca "aplicativo quebrado".
+tag no `index.html`: são 220 KB que não podem atrasar a abertura, e o widget baixa e
+executa tudo o que o HTML declara.
+
+**Ele mora no próprio site desde 27/12/2026**, em `js/lib/supabase-2.121.0.js`: o
+`dist/umd/supabase.js` do pacote npm, sem alteração, com duas linhas de cabeçalho.
+Vinha do `cdn.jsdelivr.net`, e bastava um bloqueador, a rede ou o CDN barrar aquele
+endereço para ninguém entrar na conta. Para atualizar:
+
+```bash
+npm pack @supabase/supabase-js@2      # conferir a versão e o que mudou
+tar xzf supabase-supabase-js-*.tgz    # o arquivo é package/dist/umd/supabase.js
+```
+
+e então gravar como `js/lib/supabase-<versão>.js`, apontar `SINCRONIA.SDK` para ele e
+apagar o anterior. A versão no nome é o que faz o navegador buscar o novo.
 
 A superfície:
 
 | Função | O quê |
 |---|---|
 | `SYNC.iniciar()` | o ciclo: sessão → carga → assinatura → drenagem |
-| `SYNC.entrar(email, senha)` / `SYNC.sair()` | sessão, com `persistSession` |
+| `SYNC.entrar(email, senha)` / `SYNC.sair()` | sessão, com `persistSession`; sair é só deste aparelho |
+| `SYNC.foraDaConta()` / `SYNC.guarda()` | o que a tela pergunta / o que os escritores perguntam |
 | `SYNC.salvarAlteracao(dominio, chave, valor, opts)` | a subida: fila primeiro, rede depois |
 | `SYNC.aplicarRemoto(linha)` | a descida: o único caminho de entrada |
 | `SYNC.assinarDominio(dominio, fn)` | **é por aqui que a Fase 9B entra** |
@@ -2922,8 +2933,8 @@ O que mudou para isso:
 
 ### Como ligar, e o que a tela diz
 
-Em **Sincronização**, abaixo do bloco do token do GitHub, há **Estado online**:
-e-mail, senha, *Entrar* e *Sair*. É a conta do Contas de Casa — o projeto
+Em **Sincronização**, no rodapé: e-mail, senha e *Entrar* para quem está fora da
+conta, *Sair deste aparelho* para quem está nela. É a conta do Contas de Casa — o projeto
 Supabase é o mesmo — mas os dados não se misturam: o Cronograma só é visível
 para a conta que está na `cron_dono`.
 
@@ -2935,9 +2946,9 @@ A frase abaixo dos botões diz o que está acontecendo, e não um rótulo:
 
 | Situação | O que a tela diz |
 |---|---|
-| desligada | *as prioridades continuam viajando pelos toques* |
-| ligada | *chegam aos outros aparelhos em segundos* |
-| offline | *nada se perde: sobe quando a rede voltar*, com a contagem da fila |
+| fora da conta | *o que você fizer aqui fica guardado e sobe quando entrar* |
+| na conta | *chega aos outros aparelhos em segundos* |
+| na conta, sem conexão | *nada se perde: sobe quando a rede voltar*, com a contagem da fila |
 | conta errada | *esta conta não é dona deste Cronograma* |
 
 A última linha existe por causa da allowlist: sem ela, "não entrei" e "entrei com
@@ -2945,7 +2956,34 @@ a conta da casa" pareceriam a mesma coisa na tela.
 
 **Sair não apaga a fila.** O que foi decidido continua guardado e sobe quando
 você entrar de novo — sair é parar de sincronizar, não desistir do que foi
-decidido. O aviso de confirmação diz quantas alterações estão esperando.
+decidido.
+
+#### O aparelho fora da conta (27/12/2026)
+
+Um aparelho podia passar semanas fora da conta sem ninguém notar: a tela só dizia
+isso no rodapé, dentro de um bloco fechado, e as abas Processos e Trilhos mostravam
+artigo pronto como se faltasse tudo. Quatro coisas mudaram:
+
+- **O aviso fica acima das abas**, em todas elas, com o botão de entrar. Quem o
+  decide é o `SYNC.foraDaConta()`. **Falta de rede não é estar fora:** o SDK
+  devolve sessão nula nos dois casos, e o que os separa é o nome do erro
+  (`AuthRetryableFetchError`).
+- **O que se faz fora da conta entra na fila** e sobe quando o aparelho entrar,
+  com a hora de cada decisão. Os escritores perguntam `SYNC.guarda()`, e não mais
+  `SYNC.ligado()`. A exceção é o que o app grava sozinho ao abrir (a troca das
+  metas semeadas): não é decisão de ninguém, e com a hora de agora venceria uma
+  marca feita antes no outro aparelho.
+- **Sair é só deste aparelho** (`signOut({scope:"local"})`). Sem o escopo, a
+  biblioteca encerra a conta em todos: um *Sair* no celular derrubava o Mac, o
+  widget e o Contas de Casa.
+- **A reconexão parou de girar.** Trocar de canal fecha o anterior, e esse
+  fechamento era lido como queda de rede: bastava voltar ao app uma vez para ele
+  refazer a conexão de 5 em 5 segundos. Só o canal de agora fala. E o app que
+  abriu sem rede tenta de novo sozinho (`SYNC.recomecar()`), em vez de esperar ser
+  reaberto.
+
+O **cadeado das datas** hoje só decide se a data entra nas notificações. O título
+não vai para repositório nenhum desde a 9G, e a tela ainda dizia que ia.
 
 > **A sessão mora em `sync:sessao`, fora do prefixo `cron:`**, e isso é
 > segurança, não estilo. O `coletarDados()` varre toda chave que comece com

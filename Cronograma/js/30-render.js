@@ -38,7 +38,7 @@ function tocarRotina(dia, id, feito){
   if(dia === dateKey) checks = ck;
   var iso = null;
   try{
-    if(typeof SYNC !== "undefined" && SYNC.ligado()){
+    if(typeof SYNC !== "undefined" && SYNC.guarda()){
       var it = SYNC.salvarAlteracao("rotina", dia + "/" + id, {feito: !!feito},
                                     {expira_em: rotinaExpira(dia)});
       iso = it && it.em;
@@ -95,7 +95,7 @@ function tocarDispensa(dia, id){
   save(ATRASO_KEY, disp);
   var iso = null;
   try{
-    if(typeof SYNC !== "undefined" && SYNC.ligado()){
+    if(typeof SYNC !== "undefined" && SYNC.guarda()){
       var it = SYNC.salvarAlteracao("dispensa", "rotina/" + dia + "/" + id, {},
                                     {expira_em: rotinaExpira(dia)});
       iso = it && it.em;
@@ -813,10 +813,10 @@ function tocarMeta(mes, m, apagada, quandoISO){
      gatilho do relogio decide; duplica-lo dentro do jsonb criaria duas fontes
      para o mesmo fato. Mesma escolha da 9B.
 
-     SO ESCREVE COM A SINCRONIA LIGADA: sem a guarda, um aparelho que nunca
-     entrou acumularia fila para sempre, sem nada que a drenasse. */
+     FORA DA CONTA TAMBEM ENTRA NA FILA (27/12/2026), para subir quando o aparelho
+     entrar. Ver SYNC.guarda(), no 15-sync.js. */
   try{
-    if(typeof SYNC !== "undefined" && SYNC.ligado()){
+    if(typeof SYNC !== "undefined" && SYNC.guarda()){
       SYNC.salvarAlteracao("meta", d.mes + "/" + d.mid,
         {t:d.t, done:d.done, de:d.de}, {em: iso, del: d.del});
     }
@@ -877,8 +877,8 @@ function linhaDeEvento(e){
   return `<div class="ev">
       <span class="ev-d">${badge}</span>
       <button class="ev-priv${priv?" on":""}" onclick="privEv('${e.id}')"
-        title="${priv?"privada: o título fica nos aparelhos onde você o escrever":"pública: o título sobe para o repositório"}"
-        aria-label="${priv?"privada":"pública"}">${priv?"\u{1F512}":"\u{1F513}"}</button>
+        title="${priv?"cadeado fechado: esta data não entra nas notificações":"cadeado aberto: esta data pode entrar nas notificações"}"
+        aria-label="${priv?"fora das notificações":"nas notificações"}">${priv?"\u{1F512}":"\u{1F513}"}</button>
       <div class="ev-t" contenteditable="true" onblur="editEv('${e.id}',this.innerText)">${escapeHtml(e.t)}</div>
       <input type="date" value="${e.data}" onchange="dateEv('${e.id}',this.value)">
       <button class="del" onclick="delEv('${e.id}')" aria-label="Remover">&times;</button></div>`;
@@ -954,7 +954,7 @@ function tocarEvento(ev, apagado, quandoISO){
   var iso = instanteISO(quandoISO);
 
   try{
-    if(typeof SYNC !== "undefined" && SYNC.ligado()){
+    if(typeof SYNC !== "undefined" && SYNC.guarda()){
       var valor = {data: d.data, priv: d.priv};
       /* O TITULO ENTRA AQUI MESMO QUANDO PRIVADO — e so aqui. Repare que ele e
          lido de `ev.t`, e nao de `d.t`: o `d` e o payload PUBLICO, e nele o
@@ -967,26 +967,23 @@ function tocarEvento(ev, apagado, quandoISO){
   return iso;
 }
 
-/* A marca de privado e do EVENTO e atravessa como tudo o mais: vai no toque,
-   entra no estado.json e desce pela regra do relogio. Sem isso, ligar no
-   celular nao impediria o Mac de publicar o titulo na proxima edicao. */
+/* A marca de privado e do EVENTO e atravessa como tudo o mais.
+
+   O QUE O CADEADO FAZ HOJE (27/12/2026): fechado, a data fica fora das notificacoes
+   (eventosNaJanela, no avisos/enviar.mjs). E so isso. O titulo nao vai mais para
+   repositorio nenhum desde a 9G: aberto ou fechado, viaja pela base privada para os
+   aparelhos da conta. As perguntas daqui ainda falavam em publicacao. */
 function privEv(eid){
   const e=getEventos(); const j=e.findIndex(x=>x.id===eid);
   if(j<0) return;
   const ligando = !e[j].priv;
   const nome = (e[j].t||"").trim();
   if(ligando){
-    if(!confirm("Marcar \u201c" + (nome||"esta data") + "\u201d como privada?\n\n" +
-      "O t\u00edtulo deixa de subir e passa a existir s\u00f3 nos aparelhos onde voc\u00ea o " +
-      "escrever. A data continua atravessando.\n\n" +
-      "ISTO N\u00c3O \u00c9 RETROATIVO. Se o t\u00edtulo j\u00e1 subiu alguma vez, aquela publica\u00e7\u00e3o " +
-      "continua no hist\u00f3rico, que nunca \u00e9 podado. Marcar como privada agora tira o " +
-      "t\u00edtulo do estado atual, mas n\u00e3o desfaz o que j\u00e1 foi publicado.")) return;
+    if(!confirm("Fechar o cadeado de \u201c" + (nome||"esta data") + "\u201d?\n\n" +
+      "A data deixa de entrar nas notifica\u00e7\u00f5es. Ela continua aqui e nos seus outros aparelhos.")) return;
   } else {
-    if(!confirm("Tirar a marca de privada de \u201c" + (nome||"esta data") + "\u201d?\n\n" +
-      "O t\u00edtulo passa a subir para o reposit\u00f3rio, que \u00e9 p\u00fablico.\n\n" +
-      "O hist\u00f3rico nunca \u00e9 podado: uma vez publicado, o nome fica p\u00fablico para " +
-      "sempre \u2014 mesmo que voc\u00ea apague o evento ou marque como privada de novo depois.")) return;
+    if(!confirm("Abrir o cadeado de \u201c" + (nome||"esta data") + "\u201d?\n\n" +
+      "Quando a data estiver perto, o nome dela volta a aparecer nas notifica\u00e7\u00f5es.")) return;
   }
   e[j].priv = ligando;
   setEventos(e);
@@ -1064,7 +1061,7 @@ function marcarSub(pid, projId, subId, novoSt){
    decidindo direito. */
 function escreverItemOnline(pid, projId, x, iso){
   try{
-    if(typeof SYNC === "undefined" || !SYNC.ligado()) return false;
+    if(typeof SYNC === "undefined" || !SYNC.guarda()) return false;
     SYNC.salvarAlteracao("item", pid + "/" + projId + "/" + x.id,
                          {st: x.st, vida: x.vida || "ativo",
                           /* O motivo VIAJA aqui, e nao no caminho do GitHub:
@@ -1079,12 +1076,12 @@ function escreverItemOnline(pid, projId, x, iso){
   }catch(e){ try{ console.error("sync: item nao subiu:", e); }catch(e2){} return false; }
 }
 /* A estrutura que voce decide (19/11/2026): o nome de uma peca ou etapa, o
-   arquivamento de uma peca, a submissao. Mesma forma do escreverItemOnline: so
-   com a sincronia ligada, e com o instante que o aparelho ja usou. As chaves
+   arquivamento de uma peca, a submissao. Mesma forma do escreverItemOnline, com o
+   instante que o aparelho ja usou. As chaves
    estao descritas no 10-nucleo.js, junto dos aplicadores. */
 function escreverEstruturaOnline(dominio, chave, valor, iso){
   try{
-    if(typeof SYNC === "undefined" || !SYNC.ligado()) return false;
+    if(typeof SYNC === "undefined" || !SYNC.guarda()) return false;
     SYNC.salvarAlteracao(dominio, chave, valor, {em: iso});
     return true;
   }catch(e){ try{ console.error("sync: estrutura nao subiu:", e); }catch(e2){} return false; }
@@ -1136,14 +1133,13 @@ function marcarDoHoje(pid, projId, subId, concluir){
    Montar de novo seria repetir o defeito do `dadosDoEvento` de 29/08: o dia em
    que um campo novo comecar a viajar, um dos dois montadores ficaria para tras.
 
-   SO ESCREVE ONLINE SE A SINCRONIA ESTIVER LIGADA. Sem a guarda, um aparelho
-   que nunca entrou acumularia fila em cron:sync-fila para sempre, sem nada que
-   a drenasse. E a 9A esta desligada por padrao de proposito. */
+   FORA DA CONTA TAMBEM ENTRA NA FILA (27/12/2026), para subir quando o aparelho
+   entrar. Ver SYNC.guarda(), no 15-sync.js. */
 function tocarPrioridade(p, sem, apagada){
   var d = dadosDaPrioridade(p, sem, apagada);
   var iso = instanteISO();
   try{
-    if(typeof SYNC !== "undefined" && SYNC.ligado()){
+    if(typeof SYNC !== "undefined" && SYNC.guarda()){
       SYNC.salvarAlteracao("prioridade", d.sem + "/" + d.prid,
         {tipo:d.tipo, painel:d.painel, projId:d.projId,
          t:d.t, feito_em:d.feito_em},
@@ -1243,7 +1239,7 @@ function tocarRetomada(pid, projId, ate, quandoISO){
   var chave = pid + "/" + projId;
   var iso = instanteISO(quandoISO);                  /* legado: intacto */
   try{
-    if(typeof SYNC !== "undefined" && SYNC.ligado()){
+    if(typeof SYNC !== "undefined" && SYNC.guarda()){
       /* SO O `ate` VIAJA. O titulo e o estagio do projeto sao lidos do trilho
          no aparelho que desenha — regra da Fase 6B, que esta fase nao muda. */
       SYNC.salvarAlteracao("retomada", chave, {ate: ate}, {em: iso});
@@ -1341,21 +1337,71 @@ function ciclarVida(pid,projId,subId){
    cria — sem a frase, os dois pareceriam a mesma coisa na tela. */
 function renderSincroniaOnline(){
   var el = document.getElementById("sync-online"); if(!el) return;
-  var s;
-  try{ s = SYNC.situacao(); }catch(e){ el.textContent = ""; return; }
-  var fila = s.fila ? " " + s.fila + " altera\u00e7\u00e3o(\u00f5es) esperando envio." : "";
+  var s, fora;
+  try{ s = SYNC.situacao(); fora = SYNC.foraDaConta(); }catch(e){ el.textContent = ""; return; }
+  var fila = !s.fila ? "" : s.fila === 1 ? " 1 altera\u00e7\u00e3o esperando envio."
+                                         : " " + s.fila + " altera\u00e7\u00f5es esperando envio.";
   var frases = {
-    "desligado": ["Sincronia online desligada. As prioridades continuam viajando pelos toques.", "velho"],
+    "fora":       ["Fora da conta. O que voc\u00ea fizer aqui fica guardado e sobe quando entrar." + fila, "velho"],
     "conectando": ["Conectando\u2026", ""],
-    "pronto":     ["Ligada. As prioridades chegam aos outros aparelhos em segundos." + fila, ""],
-    "offline":    ["Sem conex\u00e3o com o estado online." + fila +
+    "pronto":     ["Na conta. O que voc\u00ea marca aqui chega aos outros aparelhos em segundos." + fila, ""],
+    "offline":    ["Na conta, mas sem conex\u00e3o agora." + fila +
                    " Nada se perde: sobe quando a rede voltar.", "velho"],
-    "sem-dono":   ["Esta conta n\u00e3o \u00e9 dona deste Cronograma. Entre com a outra.", "velho"],
+    "sem-dono":   ["Esta conta n\u00e3o \u00e9 dona deste Cronograma. Entre com a outra." + fila, "velho"],
     "erro":       ["N\u00e3o foi poss\u00edvel falar com o estado online." + fila, "velho"]
   };
-  var f = frases[s.situacao] || frases["desligado"];
+  /* "desligado" com a conta ligada e so o comeco: o iniciar() ainda nao respondeu. */
+  var qual = fora === "dono" ? "sem-dono" : fora ? "fora"
+           : s.situacao === "desligado" ? "conectando" : s.situacao;
+  var f = frases[qual] || frases["conectando"];
   el.textContent = f[0];
   el.className = "backup-aviso" + (f[1] ? " " + f[1] : "");
+  /* Os campos so aparecem para quem esta fora, e o "Sair" para quem esta na conta: com
+     os dois sempre na tela, o aparelho ligado parecia pedir a senha. */
+  var campos = document.getElementById("sync-campos"), sair = document.getElementById("sync-sair");
+  if(campos) campos.hidden = !fora;
+  if(sair) sair.hidden = !!fora;
+}
+
+/* ============ O AVISO DE QUEM ESTA FORA DA CONTA (27/12/2026) ============
+   ACIMA DAS ABAS, E NAO SO NO HOJE. Num aparelho fora da conta a aba que engana e a
+   dos Trilhos e a dos Processos: elas mostram o artigo pronto como se faltasse tudo,
+   porque as marcas moram na conta. O rodape dizia isso num bloco fechado. */
+function renderForaDaConta(){
+  var el = document.getElementById("fora-da-conta"); if(!el) return;
+  var fora = "";
+  try{ fora = SYNC.foraDaConta(); }catch(e){}
+  el.hidden = !fora;
+  if(!fora){ el.innerHTML = ""; return; }
+  el.innerHTML = '<b>' + (fora === "dono" ? "Esta conta n\u00e3o \u00e9 a do Cronograma."
+                                          : "Este aparelho est\u00e1 fora da conta.") + '</b>' +
+    '<span>O que voc\u00ea marcou nos outros n\u00e3o aparece aqui. ' +
+    'O que fizer aqui fica guardado e sobe quando voc\u00ea entrar.</span>' +
+    '<button class="avisos" onclick="abrirEntrada()">Entrar</button>';
+}
+function renderConta(){ renderForaDaConta(); renderSincroniaOnline(); }
+/* Abre o bloco do rodape no campo do e-mail. O foco vai no mesmo toque: no iPhone, o
+   teclado so abre assim. */
+function abrirEntrada(){
+  var bloco = document.getElementById("sync"), campo = document.getElementById("sync-email");
+  if(bloco) bloco.open = true;
+  renderSincroniaOnline();
+  if(!campo) return;
+  try{ campo.focus({preventScroll:true}); campo.scrollIntoView({block:"center"}); }catch(e){}
+}
+/* A biblioteca responde em ingles. */
+/* Cada falha com a sua frase: "sem conexao" para um endereco barrado manda procurar o
+   problema na internet, que esta funcionando. */
+function erroDaEntrada(erro){
+  var t = String(erro || ""), semInternet = false;
+  try{ semInternet = navigator.onLine === false; }catch(e){}
+  if(/invalid login credentials/i.test(t)) return "e-mail ou senha n\u00e3o conferem.";
+  if(/SDK|fetch|load failed|network|sem resposta/i.test(t)){
+    if(semInternet) return "este aparelho est\u00e1 sem internet.";
+    if(/SDK/.test(t)) return "uma parte do Cronograma n\u00e3o carregou. Confira a internet, recarregue a p\u00e1gina e tente de novo.";
+    return "o servidor da conta n\u00e3o respondeu. Tente de novo. Se repetir, o navegador pode estar bloqueando supabase.co.";
+  }
+  return t || "conta ou senha recusada.";
 }
 
 /* A SENHA NAO FICA NO CAMPO depois de entrar, e nem em caso de erro: o campo e
@@ -1365,20 +1411,27 @@ function entrarSincronia(){
   var p = document.getElementById("sync-senha");
   var email = (e && e.value || "").trim(), senha = (p && p.value) || "";
   if(!email || !senha){ alert("Preencha o e-mail e a senha."); return; }
+  /* Com o Enter, o foco ficaria no campo da senha, e nada se redesenha enquanto ha campo
+     em uso (SYNC.editando). No iPhone, isto tambem recolhe o teclado. */
+  try{ document.activeElement.blur(); }catch(e2){}
   var el = document.getElementById("sync-online");
   if(el){ el.textContent = "Entrando\u2026"; el.className = "backup-aviso"; }
   SYNC.entrar(email, senha).then(function(r){
     if(p) p.value = "";
     if(!r.ok){
-      if(el){ el.textContent = "N\u00e3o entrou: " + (r.erro || "conta ou senha recusada.");
+      renderForaDaConta();
+      if(el){ el.textContent = "N\u00e3o entrou: " + erroDaEntrada(r.erro);
               el.className = "backup-aviso velho"; }
       return;
     }
     if(e) e.value = "";
-    return SYNC.iniciar().then(function(){ renderSincroniaOnline(); renderHoje(); });
+    return SYNC.iniciar().then(function(){
+      renderConta(); renderHoje();
+      try{ window.scrollTo(0, 0); }catch(e2){}      /* o que mudou esta la em cima */
+    });
   }).catch(function(err){
     if(p) p.value = "";
-    if(el){ el.textContent = "N\u00e3o entrou: " + String(err && err.message || err);
+    if(el){ el.textContent = "N\u00e3o entrou: " + erroDaEntrada(err && err.message || err);
             el.className = "backup-aviso velho"; }
   });
 }
@@ -1387,11 +1440,9 @@ function entrarSincronia(){
    guardado e sobe quando entrar de novo. Sair e parar de sincronizar, nao
    desistir do que foi decidido. */
 function sairSincronia(){
-  var fila = 0;
-  try{ fila = SYNC.situacao().fila; }catch(e){}
-  var aviso = fila ? "\n\nH\u00e1 " + fila + " altera\u00e7\u00e3o(\u00f5es) ainda n\u00e3o enviada(s). Elas ficam guardadas e sobem quando voc\u00ea entrar de novo." : "";
-  if(!confirm("Desligar a sincronia online neste aparelho?" + aviso)) return;
-  SYNC.sair().then(function(){ renderSincroniaOnline(); });
+  if(!confirm("Sair da conta neste aparelho?\n\nOs outros continuam na conta. O que voc\u00ea fizer aqui " +
+              "fica guardado e sobe quando voc\u00ea entrar de novo.")) return;
+  SYNC.sair().then(renderConta);
 }
 
 /* O toque sobe para repositório público. O motivo é texto livre e não sobe;
@@ -1906,7 +1957,7 @@ function limparHoje(){
    que e seu, e nao do pipeline. */
 function escreverTriagemOnline(vid, st, iso, r){
   try{
-    if(typeof SYNC === "undefined" || !SYNC.ligado()) return false;
+    if(typeof SYNC === "undefined" || !SYNC.guarda()) return false;
     SYNC.salvarAlteracao("triagem", vid, vgValor(st, r), {em: iso});
     return true;
   }catch(e){ try{ console.error("sync: triagem nao subiu:", e); }catch(e2){} return false; }

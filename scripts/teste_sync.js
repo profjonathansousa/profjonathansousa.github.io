@@ -27,7 +27,7 @@ const CAMINHOS = (HTML.match(/<script[^>]*\ssrc="[^"]+"[^>]*><\/script>/g) || []
   .map(t => t.match(/src="([^"]+)"/)[1]).map(s => s.split("?")[0]);
 const FONTE = CAMINHOS
   .map(src => fs.readFileSync(path.join(RAIZ, "Cronograma", src), "utf8"))
-  .join("\n") + "\n;globalThis.__const = {SINCRONIA, SYNC_FILA_KEY, SYNC_CACHE_KEY, SYNC_MARCA_KEY, SYNC_MARCA_REG_KEY, SYNC_LIGADO_KEY, SYNC_SESSAO_KEY, dateKey, monthKey, now, TOEFL_FASES, TOEFL_GUIA};\n;globalThis.__checks = function(){ return checks; };";
+  .join("\n") + "\n;globalThis.__const = {SINCRONIA, SYNC_FILA_KEY, SYNC_CACHE_KEY, SYNC_MARCA_KEY, SYNC_MARCA_REG_KEY, SYNC_LIGADO_KEY, SYNC_SESSAO_KEY, dateKey, monthKey, now, TOEFL_FASES, TOEFL_GUIA, ROTEIRO, ROTEIRO_ANTERIOR};\n;globalThis.__checks = function(){ return checks; };";
 
 /* O 20-regras.js entra nos guardas de lista desde a 9E: o funil do TOEFL
    (marcarGuia) mora la, e um guarda que so varresse o 30-render.js diria que o
@@ -177,7 +177,7 @@ function criarCliente(srv, uid) {
     auth: {
       getSession: () => Promise.resolve({data: {session: {user: {id: uid}}}}),
       signInWithPassword: () => Promise.resolve({error: null}),
-      signOut: () => Promise.resolve({})
+      signOut: (o) => { (srv.saidas = srv.saidas || []).push((o && o.scope) || "global"); return Promise.resolve({}); }
     }
   };
 }
@@ -248,8 +248,8 @@ function criarAparelho(nome, srv, opcoes) {
   ctx.__armazem = armazem;
   ctx.__uid = uid;
   ctx.__prompt = null;
-  /* Injeta a sessao ja pronta: o SDK nao e carregado (nao ha CDN no teste), e o
-     que se quer testar e a logica, nao o <script> do jsdelivr. */
+  /* Injeta a sessao ja pronta: o SDK nao e carregado, porque o que se quer testar e a
+     logica, e nao a biblioteca. */
   ctx.__conectar = function () {
     ctx.SYNC_CLI = criarCliente(srv, uid);
     ctx.SYNC_DONO = uid;
@@ -902,8 +902,8 @@ console.log("\n=== 24. A tela do estado online (9B) ===");
   const html = fs.readFileSync(path.join(RAIZ, "Cronograma", "index.html"), "utf8");
   ok(/id="sync-email"/.test(html) && /id="sync-senha"/.test(html),
      "e a tela tem os campos de e-mail e senha");
-  ok(/onclick="entrarSincronia\(\)"/.test(html) && /onclick="sairSincronia\(\)"/.test(html),
-     "com os dois botoes ligados aos handlers");
+  ok(/onsubmit="entrarSincronia\(\); return false;"/.test(html) && /onclick="sairSincronia\(\)"/.test(html),
+     "com o formulario e o Sair ligados aos handlers");
   ok(/type="password"[^>]*id="sync-senha"/.test(html), "a senha e campo de senha");
   ok(!/id="sync-token"/.test(html) && !/onclick="salvarToken\(\)"/.test(html),
      "e o bloco do token do GitHub SAIU na 9G-2");
@@ -912,11 +912,16 @@ console.log("\n=== 24. A tela do estado online (9B) ===");
      a conta errada" e o caso que a allowlist cron_dono cria. */
   A.renderSincroniaOnline();
   const alvo = A.document.getElementById("sync-online");
-  ok(/desligada/i.test(alvo.textContent), "desligada: a tela diz isso", alvo.textContent);
-  A.SYNC_SITUACAO = "sem-dono";
+  ok(/fora da conta/i.test(alvo.textContent), "fora da conta: a tela diz isso", alvo.textContent);
+  A.save(A.SYNC_LIGADO_KEY, true);
+  A.renderSincroniaOnline();
+  ok(/conectando/i.test(alvo.textContent),
+     "na conta, antes de o servidor responder: conectando, e nao fora", alvo.textContent);
+  A.SYNC_FORA = "dono";
   A.renderSincroniaOnline();
   ok(/não é dona/i.test(alvo.textContent),
      "conta sem Cronograma: a tela distingue de 'nao entrei'", alvo.textContent);
+  A.SYNC_FORA = "";
   A.SYNC_SITUACAO = "pronto";
   A.renderSincroniaOnline();
   ok(/segundos/i.test(alvo.textContent), "ligada: diz o que passa a acontecer", alvo.textContent);
@@ -4384,6 +4389,163 @@ console.log("\n=== 83. A fila chega ao aparelho que tinha a esteira antiga (27/1
   ok(R.getProjs("pipeline").find(p => p.id === "a00").subs[0].st === 0, "   e a etapa que ele reabriu continua aberta");
 }
 
+
+console.log("\n=== 84. O aparelho fora da conta (27/12/2026) ===");
+{
+  const LIGADO = "cron:sync-ligado";
+  const dominios = (X) => (X.LS("cron:sync-fila", []) || []).map(x => x.tabela || x.dominio);
+
+  /* 1. O QUE SE DECIDE FORA DA CONTA ESPERA NA FILA, em todos os dominios. */
+  const srv = criarServidor();
+  const F = criarAparelho("mac", srv, {ligado: false});
+  ok(dominios(F).length === 0, "1. abrir o app fora da conta nao poe nada na fila", dominios(F));
+  F.prompt = () => "Escrita fora da conta";
+  F.addPrioridadeLivre();
+  F.tocarRotina(F.dateKey, "seg-min", true);
+  F.tocarDispensa(F.dateKey, "seg-min");
+  F.addMeta(); F.editMeta(F.getMetas().length - 1, "Meta fora da conta");
+  F.addEv(); const evF = F.getEventos().slice(-1)[0]; F.editEv(evF.id, "Data fora da conta");
+  F.vgMarcar("vaga-1", 1);
+  F.marcarGuia(F.TOEFL_GUIA[F.TOEFL_FASES[0]].itens[0].id, true);
+  F.adiarRetomada("pipeline", "a13");
+  F.cycleSub("pipeline", "a13", "a13-1");
+  F.escreverEstruturaOnline("estrutura_proj", "pipeline/a13", {t: "Outro nome"}, F.instanteISO());
+  F.escreverEstruturaOnline("estrutura_sub", "pipeline/a13/a13-1", {t: "Outra etapa"}, F.instanteISO());
+  const faltam = F.SINCRONIA.DOMINIOS.concat("registro").filter(d => dominios(F).indexOf(d) < 0);
+  ok(faltam.length === 0, "   os onze dominios e o registro entram na fila", faltam);
+  ok(srv.escritas === 0, "   e nada sobe sem conta");
+  const fonteDosEscritores = ["20-regras.js", "30-render.js"].map(n =>
+    fs.readFileSync(path.join(RAIZ, "Cronograma", "js", n), "utf8")).join("\n");
+  ok(!/SYNC\.ligado\(\)/.test(fonteDosEscritores), "   nenhum escritor volta a perguntar so pela conta ligada");
+
+  /* 2. E SOBE QUANDO ENTRA, com a hora de cada decisao. */
+  srv.upsert({dono: "dono-1", dominio: "rotina", chave: F.dateKey + "/seg-min", valor: {feito: false},
+              del: false, em: "2026-01-01T00:00:00.000Z", aparelho: "cel"});
+  srv.upsert({dono: "dono-1", dominio: "triagem", chave: "vaga-1", valor: {st: 3},
+              del: false, em: "2099-01-01T00:00:00.000Z", aparelho: "cel"});
+  F.save(LIGADO, true); F.__conectar();
+  await F.SYNC.carregarEstado(); await F.SYNC.drenarFila();
+  ok(dominios(F).length === 0, "2. ao entrar, a fila esvazia", dominios(F));
+  const linha = (d, k) => srv.linhas.find(l => l.dominio === d && l.chave === k) || {valor: {}};
+  ok(linha("rotina", F.dateKey + "/seg-min").valor.feito === true, "   o que se decidiu fora vence o que era mais antigo");
+  ok(linha("triagem", "vaga-1").valor.st === 3 && F.vgTriagem()["vaga-1"].st === 3, "   e perde para o que e mais novo");
+  const outro = criarAparelho("cel", srv).__conectar(); await outro.SYNC.carregarEstado();
+  ok(outro.getPrio().some(p => p.t === "Escrita fora da conta") && outro.getEventos().some(e => e.t === "Data fora da conta"),
+     "   e chega ao outro aparelho");
+
+  /* 3. O QUE O APP GRAVA SOZINHO AO ABRIR FICA DE FORA. A semente de metas troca o texto que
+     ninguem tocou: na fila, com a hora de agora, venceria uma marca feita no outro aparelho. */
+  const mesT = Object.keys(F.ROTEIRO).find(k => (F.ROTEIRO_ANTERIOR[k] || [])[0] && F.ROTEIRO[k][0] &&
+                                                F.ROTEIRO[k][0] !== F.ROTEIRO_ANTERIOR[k][0]);
+  const velha = {}; velha["cron:metas-seed"] = JSON.stringify("antiga");
+  velha["cron:metas:" + mesT] = JSON.stringify([{id: "art-" + mesT + "-0", t: F.ROTEIRO_ANTERIOR[mesT][0], done: false}]);
+  const metaT = (X) => (X.LS("cron:metas:" + mesT, []) || []).find(m => m.id === "art-" + mesT + "-0");
+  const S1 = criarAparelho("fora", srv, {ligado: false, storage: Object.assign({}, velha)});
+  ok(metaT(S1).t === F.ROTEIRO[mesT][0] && dominios(S1).length === 0 && !metaT(S1).em,
+     "3. fora da conta, a troca automatica fica no aparelho, sem fila e sem hora", [metaT(S1), dominios(S1)]);
+  srv.upsert({dono: "dono-1", dominio: "meta", chave: mesT + "/art-" + mesT + "-0",
+              valor: {t: F.ROTEIRO[mesT][0], done: true}, del: false, em: "2026-12-01T00:00:00.000Z", aparelho: "cel"});
+  S1.save(LIGADO, true); S1.__conectar(); await S1.SYNC.carregarEstado();
+  ok(metaT(S1).done === true, "   e a meta concluida antes no outro aparelho chega concluida", metaT(S1));
+  const S2 = criarAparelho("dentro", srv, {storage: Object.assign({}, velha)});
+  ok(dominios(S2).indexOf("meta") > -1, "   na conta, a troca sobe como sempre", dominios(S2));
+
+  /* 4. SAIR E SO DESTE APARELHO. */
+  const srvS = criarServidor(), D = criarAparelho("mac", srvS).__conectar();
+  D.SYNC.salvarAlteracao("rotina", "2026-12-27/x", {feito: true});
+  await D.SYNC.sair();
+  ok((srvS.saidas || []).join() === "local", "4. Sair encerra so a sessao deste aparelho", srvS.saidas);
+  ok(D.SYNC.foraDaConta() === "sessao" && D.SYNC.ligado() === false && D.SYNC.pronto() === false, "   e o aparelho se sabe fora");
+  ok(dominios(D).length === 1, "   a fila fica guardada");
+  const D2 = criarAparelho("mac", srvS, {storage: {"sync:sessao": '{"refresh_token":"x"}'}});
+  await D2.SYNC.sair();
+  ok(D2.localStorage.getItem("sync:sessao") === null, "   sem o SDK, a sessao guardada tambem sai");
+
+  /* 5. SEM REDE NAO E FORA DA CONTA. */
+  const srvR = criarServidor(), E = criarAparelho("cel", srvR).__conectar();
+  const sessaoBoa = E.SYNC_CLI.auth.getSession;
+  E.SYNC_DONO = null;
+  E.SYNC_CLI.auth.getSession = () => Promise.resolve({data: {session: null}, error: {name: "AuthRetryableFetchError", message: "Failed to fetch"}});
+  let r = await E.SYNC.retomarSessao();
+  ok(r.semRede === true && E.SYNC.foraDaConta() === "" && E.SYNC_SITUACAO === "offline",
+     "5. renovar a sessao sem rede: sem conexao, e nao fora da conta", [r, E.SYNC_SITUACAO]);
+  E.SYNC_CLI.auth.getSession = sessaoBoa; srvR.falhar = true;
+  r = await E.SYNC.retomarSessao();
+  ok(r.semRede === true && E.SYNC.foraDaConta() === "" && E.SYNC_SITUACAO !== "sem-dono",
+     "   nao conseguir perguntar quem e o dono tambem nao vira 'conta errada'", [r, E.SYNC_SITUACAO]);
+  srvR.falhar = false;
+  E.SYNC_CLI.auth.getSession = () => Promise.resolve({data: {session: null}, error: null});
+  await E.SYNC.retomarSessao();
+  ok(E.SYNC.foraDaConta() === "sessao", "   sem sessao guardada: fora da conta");
+  E.SYNC_CLI.auth.getSession = sessaoBoa; r = await E.SYNC.retomarSessao();
+  ok(r.dono === "dono-1" && E.SYNC.foraDaConta() === "", "   e com a sessao de volta, dentro");
+
+  /* 6. O APP QUE ABRIU SEM REDE TENTA DE NOVO, e quem esta fora nao. */
+  let tentativas = 0;
+  E.SYNC_DONO = null; E.SYNC_INICIANDO = 0; E.SYNC.iniciar = () => { tentativas++; return Promise.resolve({ligado: true}); };
+  await E.SYNC.reconectar(true);
+  ok(tentativas === 1, "6. a volta da rede recomeca quem nao tinha conseguido", tentativas);
+  E.SYNC_INICIANDO = Date.now(); await E.SYNC.reconectar(true);
+  ok(tentativas === 1, "   sem duas tentativas ao mesmo tempo", tentativas);
+  E.SYNC_INICIANDO = Date.now() - 61000; await E.SYNC.reconectar(true); E.SYNC_INICIANDO = 0;
+  ok(tentativas === 2, "   e a que travou nao impede a seguinte", tentativas);
+  E.save(LIGADO, false); await E.SYNC.reconectar(true);
+  ok(tentativas === 2, "   nem insiste num aparelho que saiu da conta", tentativas);
+
+  /* 7. A SESSAO ENCERRADA EM OUTRO LUGAR, com o app aberto. */
+  const H = criarAparelho("cel", criarServidor()).__conectar();
+  H.SYNC.sessaoAcabou();
+  ok(H.SYNC.foraDaConta() === "sessao" && !H.SYNC.pronto() && H.SYNC.ligado(), "7. o fim da sessao poe o aparelho fora da conta");
+  ok("renderConta" in H.SYNC_PEDIDOS, "   e pede o aviso na tela", Object.keys(H.SYNC_PEDIDOS));
+  H.tocarRotina(H.dateKey, "seg-min", true);
+  ok(dominios(H).length === 1, "   o que se marca depois fica na fila");
+
+  /* 8. SO O CANAL DE AGORA FALA. O fechamento do canal trocado agendava outra troca, de 5 em
+     5 segundos, enquanto o app estivesse aberto. */
+  const C = criarAparelho("cel", criarServidor()).__conectar(), vozes = [];
+  C.SYNC_CLI.channel = () => { const c = {on: () => c, subscribe: (cb) => { vozes.push(cb); return c; }}; return c; };
+  let agendou = 0; C.SYNC.agendarReconexao = () => { agendou++; };
+  await C.SYNC.assinarMudancas(); await C.SYNC.assinarMudancas();
+  C.SYNC_SITUACAO = "pronto"; vozes[0]("CLOSED");
+  ok(agendou === 0 && C.SYNC_SITUACAO === "pronto", "8. o canal trocado fecha sem alarme", [agendou, C.SYNC_SITUACAO]);
+  vozes[1]("CLOSED");
+  ok(agendou === 1 && C.SYNC_SITUACAO === "offline", "   e a queda do canal de agora continua reconectando", [agendou, C.SYNC_SITUACAO]);
+
+  /* 9. O DESENHO QUE ESPERAVA A SUBIDA SAI QUANDO ELA ACABA. */
+  const K = criarAparelho("mac", criarServidor()).__conectar(), relogios = [];
+  K.setTimeout = (f) => { relogios.push(f); return relogios.length; };
+  let desenhos = 0; K.renderTesteZ = () => { desenhos++; };
+  K.SYNC.salvarAlteracao("rotina", "2026-12-27/z", {feito: true}); relogios.length = 0;
+  const subida = K.SYNC.drenarFila();
+  K.SYNC.pedirRender(["renderTesteZ"]); relogios.splice(0).forEach(f => f());
+  ok(desenhos === 0, "9. durante a subida, o desenho espera", desenhos);
+  await subida; relogios.splice(0).forEach(f => f());
+  ok(desenhos === 1, "   e sai sozinho quando ela acaba, sem precisar tocar em nada", desenhos);
+
+  /* 10. A TELA. */
+  const T = criarAparelho("mac", criarServidor(), {ligado: false});
+  T.renderConta();
+  const cartao = T.document.getElementById("fora-da-conta");
+  ok(cartao.hidden === false && /fora da conta/.test(cartao.innerHTML) && /abrirEntrada\(\)/.test(cartao.innerHTML), "10. fora da conta, o aviso aparece com o botao de entrar");
+  ok(T.document.getElementById("sync-campos").hidden === false && T.document.getElementById("sync-sair").hidden === true, "   o rodape mostra os campos e esconde o Sair");
+  T.save(LIGADO, true); T.SYNC_FORA = "dono"; T.renderConta();
+  ok(/n\u00e3o \u00e9 a do Cronograma/.test(cartao.innerHTML), "   com a conta errada, diz qual e o problema", cartao.innerHTML);
+  T.SYNC_FORA = ""; T.renderConta();
+  ok(cartao.hidden === true && T.document.getElementById("sync-campos").hidden === true && T.document.getElementById("sync-sair").hidden === false, "   na conta, some, e o rodape troca os campos pelo Sair");
+  ok(/n\u00e3o conferem/.test(T.erroDaEntrada("Invalid login credentials")) && /servidor da conta/.test(T.erroDaEntrada("Failed to fetch")) && /servidor da conta/.test(T.erroDaEntrada("Load failed")) &&
+     /recarregue/.test(T.erroDaEntrada("n\u00e3o foi poss\u00edvel carregar o SDK")), "   e os erros de entrada saem em portugues");
+  const pagina = fs.readFileSync(path.join(RAIZ, "Cronograma", "index.html"), "utf8");
+  ok(pagina.indexOf('id="fora-da-conta"') > pagina.indexOf('id="tab-vagas"') && pagina.indexOf('id="fora-da-conta"') < pagina.indexOf('id="view-hoje"'), "   o aviso fica acima das abas todas, e nao so do Hoje");
+  const semCom = fonteDosEscritores.replace(/\/\*[\s\S]*?\*\//g, "");
+  /* 12. A BIBLIOTECA VEM DO PROPRIO SITE. De fora, um bloqueador ou a rede impedia de entrar. */
+  const caminhoSDK = F.SINCRONIA.SDK, arquivoSDK = path.join(RAIZ, "Cronograma", caminhoSDK);
+  ok(!/^(https?:)?\/\//.test(caminhoSDK) && fs.existsSync(arquivoSDK), "12. o SDK e um arquivo do site, e ele existe", caminhoSDK);
+  const caixa = {}; vm.createContext(caixa); let erroSDK = null;
+  try { vm.runInContext(fs.readFileSync(arquivoSDK, "utf8"), caixa); } catch (e) { erroSDK = String(e).slice(0, 120); }
+  ok(typeof (caixa.supabase || {}).createClient === "function", "   e entrega o createClient que o app usa", erroSDK);
+  ok(!/<script[^>]+js\/lib/.test(pagina), "   sem tag no HTML: o widget baixa e executa tudo o que o HTML declara");
+  ok(!/reposit\u00f3rio, que \u00e9 p\u00fablico|sobe para o reposit|viajando pelos toques/.test(semCom) && !/reposit\\u00f3rio/.test(semCom), "11. nenhum texto da tela fala mais em repositorio publico nem em toques");
+}
 console.log("\n==============================================================");
 console.log(falhas.length ? "FALHAS: " + falhas.length : "TUDO PASSA");
 falhas.forEach(f => console.log("  - " + f));
