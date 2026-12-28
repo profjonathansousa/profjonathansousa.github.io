@@ -282,6 +282,12 @@
     font-family:var(--sans);font-size:11px;color:var(--ink-soft);cursor:pointer;}
   .ptr:active{background:#EAE7DC;}
   .ptr .seta{color:var(--gold);font-size:12px;line-height:1;}
+  .ptr + .ptr{margin-left:3px;}
+  /* O modelo da ficha (27/12/2026): receita, e nao peca. Tracejado, sem ponto e sem conta. */
+  .proj.modelo{border-style:dashed;box-shadow:none;}
+  .proj.modelo .proj-name{color:var(--ink-soft);}
+  .modelo-passos{margin:6px 0 4px;padding-left:20px;font-size:12.5px;line-height:1.5;color:var(--ink-soft);}
+  .modelo-passos li{padding:2px 0;}
   .realce{animation:pisca 1.6s ease-out;}
   @keyframes pisca{0%,55%{box-shadow:0 0 0 2px var(--gold-line), var(--shadow);}
     100%{box-shadow:var(--shadow);}}

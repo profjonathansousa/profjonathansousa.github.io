@@ -27,7 +27,7 @@ const AVISOS = {
   VAPID: "BFtj6rzJSQXtACGAi-aX4-o8K-Ezr7GqIx6qz3zYuTjmGPhbaERTyxWHi3SotPKvBVVB71nMslj-cqTOmjKURJM"
 };
 
-const APP_VERSION = "2026-12-27-fora-da-conta";
+const APP_VERSION = "2026-12-27-pos-doc-em-dois";
 /* `link` e `painel` NAO sao a mesma coisa, e a diferenca e a Fase 2 inteira.
 
    `painel` e so o botao: leva ao trilho e nao escolhe nada.
@@ -36,6 +36,9 @@ const APP_VERSION = "2026-12-27-fora-da-conta";
    `depois` (27/12/2026) e o painel que assume quando nao sobra o que ler no do
            `link`. So a rotina de leitura usa: primeiro a lista do artigo, e
            quando ela acaba, o religious studies (ver painelDaRotina).
+   `tambem` (27/12/2026) e a segunda porta: mais um botao, para outro painel, ao
+           lado do primeiro. So a rotina do pos-doc usa, que e uma no dia e tem
+           dois paineis.
    `desde` (27/12/2026) e o dia em que a rotina passa a contar. Antes dele ela
            aparece no Hoje e se marca, mas a revisao de domingo nao a cobra.
 
@@ -82,7 +85,7 @@ const DIAS = {
      tasks:[
        {id:"ter-art", t:"Artigo, 2 h", n:"No computador. Até março, revisar e submeter a consciência e o patriotismo. A terceira hora conta", painel:"pipeline", ctx:"computador"},
        {id:"ter-phd", t:"PhD no exterior", n:"Alvos por polo, SOP, writing sample, cartas, contato com docentes", link:"candidatura"},
-       {id:"ter-pos", t:"Pós-doutorado", n:"FAPERJ (janela de dezembro a janeiro), FAPESP e exterior", link:"posdoc"},
+       {id:"ter-pos", t:"Pós-doutorado", n:"De dezembro a janeiro, a FAPERJ. No resto do ano, os projetos em inglês e as chamadas de fora", link:"posdoc", tambem:"posdocfora"},
        {id:"ter-toefl", processo:"toefl", tag:"pulverizado"}
      ], uber:"Cowork quando der. Na fase de sprint: Momento 1 da EBD aqui"},
   3:{nome:"Quarta", eixo:"Leitura", anchors:[],
@@ -202,9 +205,11 @@ const PIPELINE_DEFAULT = [
     {id:"a00-6", t:"Janela 2 · .docx", st:0}
   ]},
 
-  /* Os oito do projeto. So o primeiro tem data. */
+  /* Os oito do projeto, na ordem dele, e a a08 em terceiro, fora das metas: quis o autor
+     (27/12/2026). So o primeiro tem data. */
   {id:"a13", t:"A politeia antes da queda", mes:"2027-12", n:"PDR-10: artigo 1 (mês 6, frente 1). Submeter depois do início da bolsa. Sem bolsa, em dezembro. Introduz a tese de que, em Lutero, a política é constitutiva desde a criação. Periódico em aberto. A tese mais elogiada no parecer sobre o capítulo de Lutero da tese: a política tem dimensão pré e pós-lapsária, contra a leitura, apoiada no De civitate Dei, da politeia como medida de emergência depois da queda; a política é parte da boa criação, e depois da queda os dois reinos lhe dão esperança de transformação. Corpus: Von weltlicher Obrigkeit (1523), Comentário ao Salmo 82 (1530), Preleções sobre o Gênesis; categoria de paradoxo (lei natural universal e pré-lapsária × reino temporal). Material da tese: pouca leitura nova. Salmo 82 (ideia incorporada aqui): o parecer elogiou a ampliação do \"cânone\" luterano; ver no brainstorm se pede seção própria e se faz par com o a03 (Salmo 127). Fonte: comentários do parecer.", subs:etapasDaSemente("a13")},
-  {id:"a14", t:"O uso civil da lei como categoria política", mes:"", n:"PDR-10: artigo 2 (mês 10, frente 1). Periódico em aberto. O parecer chama o foco na lei civil de \"huge contribution\": a tradição olha só para a função acusatória da lei e trata a lei civil como irrelevante para a teologia. Nas tradições medievais, lei natural equivale à lei civil; interlocutor: Antti Raunio. A lei civil como consequência da justificação, não meio de merecê-la; o evangelho contém a possibilidade de transformação social. Ressalva do parecer: perguntar se não cristãos obedecem à lei civil é anacrônico para Lutero, que via judeus e muçulmanos como pagãos, mas é valioso para o pluralismo atual; tratar como transposição. Da a08 (Gálatas), que entrou aqui: os estudiosos de Lutero leem o Comentário maior aos Gálatas como negação de qualquer progresso moral, porque o foco seria só a graça; o parecer aplaude você mostrar que há progresso, que \"aprofunda a vida\" no espaço da fé, o que aproxima Lutero dos medievais, e uma justiça ativa compatível com as visões de justiça de não cristãos. Ela absorvia \"a questão ética no luteranismo\" e previa o Journal of Religious Ethics, com Herdt, Stout e Schweiker. Fonte: comentários do parecer.", subs:etapasDaSemente("a14")},
+  {id:"a14", t:"O uso civil da lei como categoria política", mes:"", n:"PDR-10: artigo 2 (mês 10, frente 1). Periódico em aberto. O parecer chama o foco na lei civil de \"huge contribution\": a tradição olha só para a função acusatória da lei e trata a lei civil como irrelevante para a teologia. Nas tradições medievais, lei natural equivale à lei civil; interlocutor: Antti Raunio. A lei civil como consequência da justificação, não meio de merecê-la; o evangelho contém a possibilidade de transformação social. Ressalva do parecer: perguntar se não cristãos obedecem à lei civil é anacrônico para Lutero, que via judeus e muçulmanos como pagãos, mas é valioso para o pluralismo atual; tratar como transposição. Fonte: comentários do parecer.", subs:etapasDaSemente("a14")},
+  {id:"a08", t:"Aspectos ético-políticos do comentário aos Gálatas", mes:"", n:"Fora das metas do PDR-10. Journal of Religious Ethics. Herdt, Stout e Schweiker. Embrião do pós-doc. Absorve \"a questão ética no luteranismo\". Parecer sobre o capítulo de Lutero da tese: os estudiosos de Lutero leem o Comentário maior aos Gálatas como negação de qualquer progresso moral, porque o foco seria só a graça; o parecer aplaude você mostrar que há progresso, que \"aprofunda a vida\" no espaço da fé, o que aproxima Lutero dos medievais, e uma justiça ativa compatível com as visões de justiça de não cristãos. Pergunta 2 do parecer: como o amor, que \"cumpre todas as leis\", se relaciona com a justiça, dado o peso da lei civil no capítulo? Sua resposta preliminar: amor e justiça pensados juntos, pelos dois reinos (interior e exterior); objeção que você mesmo deixou anotada: leis ou políticas teocráticas por se fundarem em conceitos bíblico-teológicos. Fonte: comentários do parecer.", subs:etapasDaSemente("a08")},
   {id:"a06", t:"Tolerância e libertas philosophandi", mes:"", n:"PDR-10: artigo 3 (mês 18, frente 2), periódico estrangeiro. Leva a análise da liberdade de consciência ao plano político-jurídico. Intellectual History Review antes de JAAR. Crítica da liberdade religiosa.", subs:etapasDaSemente("a06")},
   {id:"a16", t:"Fundamento involuntarista e meios indiretos (título a definir)", mes:"", n:"PDR-10: artigo 4 (mês 22, frente 2). Desenvolve o fundamento involuntarista da incoercibilidade do foro interno e responde à objeção dos meios indiretos (objetivo 2): é o centro normativo do projeto. O fecho de \"Uma categoria órfã\" anuncia este trabalho. Título e periódico em aberto.", subs:etapasDaSemente("a16")},
   {id:"a05", t:"Interpretação bíblica em Lutero e Spinoza", mes:"", n:"PDR-10: artigo 5 (mês 30, frente 3), periódico estrangeiro. Journal of Early Modern Studies antes de Religion. A metade luterana usa o material da a04. Obriga Sheehan.", subs:etapasDaSemente("a05")},
@@ -219,10 +224,8 @@ const PIPELINE_DEFAULT = [
   {id:"a10", t:"Ebeling: a palavra como evento e os atos de fala", mes:"", n:"Banco de ideias. Volta com um dossiê sobre o tema. Síntese ou Estudos Teológicos. Absorve a ideia de \"proclamação\".", subs:etapasDaSemente("a10")},
   {id:"a11", t:"As faculdades da alma de Aristóteles em Lutero", mes:"", n:"Banco de ideias. Volta com um dossiê ou concurso. Cadernos de Filosofia Alemã ou Analytica.", subs:etapasDaSemente("a11")},
 
-  /* A a08 ENTROU NA a14 e espera o seu toque: arquivar e decisao sua, feita no
-     aplicativo, e a semente nao a toma. As outras duas ja estao arquivadas, e nascem
-     assim para o aparelho novo ficar igual aos outros. */
-  {id:"a08", t:"Aspectos ético-políticos do comentário aos Gálatas", mes:"", n:"Entrou na a14 em 27/12/2026, com a nota do parecer; a pergunta 2 (amor e justiça) foi para o pós-doc no exterior. Falta só arquivar, no botão \"remover este item\".", subs:etapasDaSemente("a08")},
+  /* As que ja estao arquivadas nascem assim, para o aparelho novo ficar igual aos
+     outros. Arquivar e decisao sua, feita no aplicativo, e a semente nao a toma. */
   {id:"a02", t:"Set · A categoria de \"religião\" e a primeira modernidade", mes:"2026-09", n:"MTSR ou Numen (Brill). Spinoza e Hobbes. Obriga Nongbri, Masuzawa, Harrison e J. Z. Smith.", vida:"arquivado", vidaDesde:"2026-11-19", subs:etapasDaSemente("a02")},
   {id:"a07", t:"Abr · Spinoza, eco do luteranismo?", mes:"2027-04", n:"JAAR ou Kriterion. Em chave genealogica, não de influência. Schmitt, Blumenberg e Löwith.", vida:"arquivado", vidaDesde:"2026-11-19", subs:etapasDaSemente("a07")}
 ];
@@ -376,20 +379,61 @@ const POSDOC_DEFAULT = [
     {id:"pd2-8", t:"Prever estágio BEPE no exterior (quesito positivo)", st:0},
     {id:"pd2-9", t:"Cadastro no SAGe atualizado", st:0}
   ]},
-  {id:"pd3", t:"Pós-doc no exterior", n:"Parte da questão do amor e da justiça, a pergunta 2 do parecer: como o amor, que \"cumpre todas as leis\", se relaciona com a justiça, dado o peso da lei civil em Lutero? Sua resposta preliminar: amor e justiça pensados juntos, pelos dois reinos (interior e exterior); objeção que você mesmo deixou anotada: leis ou políticas teocráticas por se fundarem em conceitos bíblico-teológicos. Escreve-se o projeto uma vez e ele serve aos dois lados.", subs:[
-    {id:"pd3-1", t:"Escrever o projeto a partir da questão do amor e da justiça", st:0},
-    {id:"pd3-2", t:"Mapear programas e supervisores em religious ethics", st:0},
-    {id:"pd3-3", t:"Alinhar aos interlocutores da área", st:0},
-    {id:"pd3-4", t:"Confirmar o Journal of Religious Ethics como veículo do artigo que sair do projeto", st:0}
-  ]},
-  {id:"pd4", t:"Documentos comuns", n:"Servem aos três caminhos e também ao memorial de concurso.", subs:[
+  {id:"pd4", t:"Documentos comuns", n:"Servem à FAPERJ, à FAPESP e ao memorial de concurso. Os de fora do Brasil estão no painel do pós-doc no exterior.", subs:[
     {id:"pd4-1", t:"Lattes atualizado e revisado", st:0},
-    {id:"pd4-2", t:"Currículo em inglês", st:0},
     {id:"pd4-3", t:"Ata de defesa e diploma digitalizados", st:0},
-    {id:"pd4-4", t:"Projeto de pesquisa em versão português e inglesa", st:0},
     {id:"pd4-5", t:"Lista de publicações com DOI", st:0}
   ]}
 ];
+/* O POS-DOC NO EXTERIOR TEM PAINEL PROPRIO (27/12/2026). No Brasil ha uma chamada por
+   ano, um projeto so, e quem submete e o supervisor. La fora, quem manda e a chamada:
+   ela diz o tema, o tamanho e a duracao, e o projeto se adapta. Dai o desenho, que e do
+   autor: dois caminhos fixos e um variavel.
+
+   OS FIXOS SAO PROJETOS QUE FICAM PRONTOS, e nao candidaturas: acabam quando o texto em
+   ingles existe e ha a quem mandar. O VARIAVEL E A CHAMADA QUE SURGIR, e cada uma vira
+   uma ficha (ver `modelo`, abaixo). A candidatura acontece sempre na ficha.
+
+   A amostra de escrita e as cartas ficam onde ja estavam, no painel do PhD: uma coisa
+   num lugar so. */
+const POSDOC_FORA_DEFAULT = [
+  {id:"pf1", t:"Fixo · O projeto do Brasil, em inglês", n:"É o projeto da FAPERJ levado para fora. Uma bolsa no exterior costuma durar um ou dois anos: aqui ele ganha um recorte menor e a versão em inglês.", subs:[
+    {id:"pf1-1", t:"Escolher o recorte para um ou dois anos", st:0},
+    {id:"pf1-2", t:"Deixar prontos em inglês o resumo (400 palavras) e o projeto curto (até 6 páginas)", st:0},
+    {id:"pf1-3", t:"Listar programas em filosofia política, filosofia da religião e religião e política, com o mês em que cada um abre", st:0},
+    {id:"pf1-4", t:"Escolher possíveis supervisores e escrever a um deles", st:0}
+  ]},
+  {id:"pf2", t:"Fixo · Gálatas: amor, lei e justiça", n:"O projeto já está escrito. Três artigos da esteira o alimentam: a politeia, o uso civil da lei e Gálatas. A cada artigo pronto, ele melhora.", subs:[
+    {id:"pf2-1", t:"Reunir as versões em português e em inglês", st:0},
+    {id:"pf2-2", t:"Guardar uma versão-base, sem tema, instituição ou datas de uma chamada", st:0},
+    {id:"pf2-3", t:"Pôr o projeto em diálogo com o debate atual sobre amor e justiça", st:0},
+    {id:"pf2-4", t:"Deixar prontos em inglês o resumo (400 palavras) e o projeto curto (até 6 páginas)", st:0},
+    {id:"pf2-5", t:"Listar programas em ética religiosa, com o mês em que cada um abre", st:0},
+    {id:"pf2-6", t:"Escolher possíveis supervisores e escrever a um deles", st:0}
+  ]},
+  {id:"pf3", t:"Documentos para fora", n:"Servem a qualquer chamada. A amostra de escrita e as cartas de recomendação são as do painel do doutorado no exterior.", subs:[
+    {id:"pf3-1", t:"Currículo em inglês, até quatro páginas", st:0},
+    {id:"pf3-2", t:"Modelo de carta de apresentação, para adaptar a cada chamada", st:0},
+    {id:"pf3-3", t:"Modelo de proposta de divulgação para o público (só algumas chamadas pedem)", st:0}
+  ]}
+];
+/* O MODELO DA FICHA. Nao e peca do painel, e receita: nao se marca, nao entra em conta
+   nenhuma nem vira sugestao. Quem o usa e o abrirFicha(), que copia os passos para um
+   item novo, feito a mao — e item feito a mao ja viaja com nome, etapas e andamento. */
+const PAINEL_DAS_CHAMADAS = "posdocfora";
+const CHAMADA_DE_FORA = {
+  t:"Variável · A chamada que surgir",
+  n:"Cada chamada vira uma ficha neste painel, já com os passos abaixo. A maior parte dos prazos cai entre setembro e janeiro.",
+  passos:[
+    "Ler o anúncio inteiro: quem pode concorrer, tema, duração e valor",
+    "Escolher a base: o projeto do Brasil, o de Gálatas ou um novo",
+    "Pôr o prazo em Datas importantes",
+    "Pedir as cartas de recomendação, com o anúncio e o prazo",
+    "Adaptar o projeto e a carta de apresentação ao tema e ao tamanho pedidos",
+    "Juntar o currículo, a amostra de escrita e o que mais pedirem",
+    "Enviar e guardar o comprovante"
+  ]
+};
 /* O `peso` entrou na Fase 3 e e A UNICA coisa que o motor de prioridades nao
    conseguiu deduzir do dado que ja existia.
 
@@ -420,7 +464,9 @@ const PAINEIS = [
   {id:"filosofia",  key:"cron:filosofia",  titulo:"Leituras · filosofia", sub:"uma lista por artigo", seed:FILOSOFIA_DEFAULT, aberto:false, peso:"medio", leitura:true},
   {id:"leituras",   key:"cron:leituras",   titulo:"Leituras · religious studies", sub:"mapa do campo", seed:LEITURAS_DEFAULT,   aberto:false, peso:"medio", leitura:true},
   {id:"candidatura",key:"cron:candidatura",titulo:"Doutorado no exterior (PhD)", sub:"dossê, cartas e entrevista", seed:CANDIDATURA_DEFAULT, aberto:false, peso:"alto"},
-  {id:"posdoc",     key:"cron:posdoc",     titulo:"Pós-doutorado",       sub:"FAPERJ, FAPESP e exterior", seed:POSDOC_DEFAULT, aberto:false, peso:"alto"},
+  {id:"posdoc",     key:"cron:posdoc",     titulo:"Pós-doc no Brasil",   sub:"FAPERJ e FAPESP", seed:POSDOC_DEFAULT, aberto:false, peso:"alto"},
+  /* `modelo`: neste painel o item novo e a ficha de uma chamada, e nasce com os passos. */
+  {id:"posdocfora", key:"cron:posdocfora", titulo:"Pós-doc no exterior", sub:"dois projetos e a chamada que surgir", seed:POSDOC_FORA_DEFAULT, aberto:false, peso:"alto", modelo:CHAMADA_DE_FORA},
   {id:"concursos",  key:"cron:concursos",  titulo:"Concursos no Brasil",  sub:"prontidão contínua", seed:CONCURSOS_DEFAULT,  aberto:false, peso:"medio"},
   {id:"tecnico",    key:"cron:tecnico",    titulo:"Bloco técnico",       sub:"projetos", seed:TECNICO_DEFAULT,    aberto:false, peso:"baixo"}
 ];

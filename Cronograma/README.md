@@ -39,7 +39,7 @@ estado.json  ──► progresso (st, vida, quando)
 |---|---|
 | **Hoje** | execução do dia: prioridades, rotinas, retomadas, datas, indicador de vagas |
 | **Processos** | a estrutura completa dos trabalhos complexos em curso: o TOEFL e os projetos de Trilho já iniciados |
-| **Trilhos** | estruturas de longo prazo: esteira de artigos, PhD, pós-doc, concursos, técnico |
+| **Trilhos** | estruturas de longo prazo: esteira de artigos, PhD, pós-doc no Brasil, pós-doc no exterior, concursos, técnico |
 | **Vagas** | triagem de oportunidades acadêmicas coletadas semanalmente |
 
 A **revisão dominical** não tem aba: no domingo ela abre dentro do Hoje, e nos
@@ -124,6 +124,10 @@ escrever em dia livre. Dois campos novos da rotina servem a isso:
 - **`desde`** — o dia em que a rotina passa a contar. Antes dele ela aparece no
   Hoje e se marca, mas a revisão de domingo não a cobra. As leituras contam a
   partir de 08/01/2027.
+
+A rotina do pós-doc, na terça, serve a dois painéis, e por isso tem **`tambem`**: a
+segunda porta, um botão ao lado do `link`. Serve só para levar até lá. Quem escolhe
+a leitura da vez e as sugestões continua olhando o `link` e o `depois`.
 
 **As férias do Joel (27/12/2026).** O horário de 2027 só sai no planejamento, no
 início de fevereiro. Até lá a semana não tem aula nem preparo: saíram as três
@@ -425,6 +429,36 @@ adiado e o abandonado passam a vez, e o adiado a retoma quando chega a data de
 voltar. Se só resta o que foi adiado, ele aparece com o selo, e nunca um
 "concluído". Na esteira nada mudou: a etapa adiada segura as seguintes.
 
+**O pós-doc são dois painéis (27/12/2026).** No Brasil (`posdoc`) há um projeto e um
+edital por ano. No exterior (`posdocfora`) a chamada decide o tema, o tamanho e o
+prazo, e por isso ele tem duas partes fixas, os projetos que ficam prontos em inglês
+(`pf1`, `pf2`) com os documentos (`pf3`), e uma variável: cada chamada é uma ficha.
+O bloco `pd3`, que juntava os dois, saiu.
+
+- **O modelo** (`CHAMADA_DE_FORA`, campo `modelo` do painel) aparece no fim do painel,
+  tracejado, com os sete passos. Não é uma peça: não se marca, não conta no total e
+  nunca é sugerido.
+- **A ficha** é um item feito à mão (`origem: "manual"`) com os passos do modelo, e por
+  isso atravessa aparelhos sem nada novo no banco. Quem a cria é o `abrirFicha`: o
+  nome sobe primeiro, os passos depois. O botão "+ Nova chamada" pergunta o nome; o da
+  aba Vagas o tira do anúncio (ver "Vagas").
+- **Mudar o modelo** muda as fichas seguintes. As já abertas ficam como estão.
+
+**A etapa pode chegar antes do item.** O banco entrega as linhas por hora de chegada.
+Se o nome da ficha é trocado, a linha dele passa para o fim da fila, e um aparelho
+novo recebe os passos quando a ficha ainda não existe. Por isso, ao criar um item, o
+`aplicarEstruturaProjOnline` aplica as etapas dele que já estavam no cache.
+
+**O painel guardado em que ninguém mexeu se renova** (`renovarIntocado`, no
+`10-nucleo.js`). O que sai da semente não sai do aparelho: a cópia guardada continua
+com o bloco antigo. Na primeira abertura da versão, antes do `mesclarEntrada`, a cópia
+do `posdoc` sem nenhum sinal seu (etapa marcada, item seu, nome trocado, arquivo, ou
+marca recebida de outro aparelho) dá lugar à semente. Com qualquer sinal, fica como
+está. Um painel publicado no `entrada.json` não deve passar por aqui: os textos dele
+não vêm da semente.
+
+Testes: `teste_sync.js`, seção 85; `teste_hoje.js`, seção 48b (as duas portas).
+
 **As leituras da filosofia são uma lista por artigo.** O bloco leva o id da peça
 na esteira (`a13`, a politeia), e o id da leitura é `<peça>-l<n>`, para não se
 confundir com o da etapa. Em 2027 só a lista da politeia fica aberta; as outras
@@ -630,6 +664,7 @@ Todo dado do Cronograma, com o seu escritor, o seu destino e a decisão da fase.
 | Dado | Chave local | Escritor | Por que não viajava |
 |---|---|---|---|
 | criar / renomear projeto e subitem | `cron:<painel>` | `addProj`, `addSub`, `editProj`, `editSub` | nunca emitiu toque: a estrutura era do `entrada.json` |
+| abrir a ficha de uma chamada | `cron:posdocfora` | `abrirFicha` | nasceu em 27/12/2026, já online: `estrutura_proj` e `estrutura_sub` |
 | arquivar / restaurar | `cron:arquivo` | `delProj`, `delSub`, `restaurarArquivo` | mecanismo próprio, fora do toque |
 | rotinas marcadas | `cron:checks:AAAA-MM-DD` | `toggleCheck` | histórico público permanente por um valor semanal |
 | avisos dispensados | `cron:hoje-dispensados`, `cron:metas-aviso:AAAA-MM` | `dispensarAtrasada`, `dispensarAviso` | idem |
@@ -2340,9 +2375,9 @@ lista que passa a vez) e 49 (o `desde`, a grade fixa, o painel desconhecido).
 **Quem vem antes é quem está antes na lista, e só tem mês a peça com data para
 submeter.** São três: a a00 e a a01, já escritas (março de 2027), e a a13
 (dezembro de 2027). Depois vêm os outros sete artigos do projeto (PDR-10), na
-ordem dele. O "mês N" que está na nota é o do projeto, contado do início dele, e
-serve de ordem, não de data. Até aqui toda peça tinha mês, tirado das metas de um
-projeto anterior.
+ordem dele, e a a08 (Gálatas) entre eles, logo depois da a14 e fora das metas. O
+"mês N" que está na nota é o do projeto, contado do início dele, e serve de ordem,
+não de data. Até aqui toda peça tinha mês, tirado das metas de um projeto anterior.
 
 **O banco de ideias fica no fim da própria fila** (a03, a04, a12, a10 e a11). A
 peça se reconhece pela nota, que começa com "Banco de ideias" (`ideiaGuardada`), e
@@ -2350,9 +2385,9 @@ no cartão "ideia" ocupa o lugar do mês. Ela espera de propósito: não é cobr
 como parada nem sugerida, mesmo com uma etapa já marcada. Elegê-la na semana
 continua na sua mão, e ela volta à fila quando a nota muda.
 
-**Arquivar continua sendo decisão sua.** A a08 entrou na a14, com a nota dela, e a
-publicação não a arquiva: o toque é seu, em "remover este item". A a02 e a a07
-seguem arquivadas.
+**Arquivar continua sendo decisão sua.** A publicação não arquiva peça nenhuma: o
+toque é seu, em "remover este item". A a02 e a a07 seguem arquivadas. A a08 (Gálatas)
+esteve um dia fundida à a14 e voltou a ser artigo próprio, com a nota de antes.
 
 **As entregas do mês são as três peças com data**, e a entrega é *submeter*. O
 `ROTEIRO` passou a ser escrito, e não calculado. Quando ele muda, o de agora vira
@@ -3051,6 +3086,13 @@ documento, custo, prioridade, elegibilidade ou condições; descartar é por ár
 nível, elegibilidade, idioma, local ou condições. `idioma` e `texto` casam com
 as marcas que o coletor já põe, e é isso que vai permitir medir se a marca
 previu a desistência.
+
+**Marcar um pós-doc de fora abre a ficha (27/12/2026).** Em "vou me candidatar", o
+cartão do pós-doc fora do Brasil, ainda em aberto, ganha "Abrir a ficha, com os
+passos". O toque cria a ficha no painel do pós-doc no exterior, com o nome, a
+instituição e o prazo do anúncio, e leva até ela; depois disso o botão diz "Ver a
+ficha". O id sai do id da vaga (`vgIdDaFicha`), e por isso a mesma vaga aberta em dois
+aparelhos é uma ficha só. Nada nasce sem o toque, e desmarcar a vaga não apaga a ficha.
 
 **O botão aceso desfaz o último passo.** O aceso de "me candidatei" e de
 "desisti" volta para "vou me candidatar", e não para o começo.

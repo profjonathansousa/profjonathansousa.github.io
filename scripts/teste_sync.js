@@ -3957,7 +3957,7 @@ console.log("\n=== 78. A semente da esteira e uma fila (27/12/2026) ===");
   const P = vm.runInContext("PIPELINE_DEFAULT", X), porId = {}; P.forEach(p => { porId[p.id] = p; });
   const vivas = P.filter(p => p.vida !== "arquivado");
   ok(P.map(p => p.id).join(" ") ===
-     "a01 a00 a13 a14 a06 a16 a05 a15 a09 a17 a03 a04 a12 a10 a11 a08 a02 a07",
+     "a01 a00 a13 a14 a08 a06 a16 a05 a15 a09 a17 a03 a04 a12 a10 a11 a02 a07",
      "1. a ordem da fila", P.map(p => p.id).join(" "));
   ok(vivas.filter(p => p.mes).map(p => p.id + ":" + p.mes).join(" ") === "a01:2027-03 a00:2027-03 a13:2027-12" &&
      vivas.every(p => typeof p.mes === "string"),
@@ -3970,8 +3970,9 @@ console.log("\n=== 78. A semente da esteira e uma fila (27/12/2026) ===");
   const comMes = vivas.filter(p => /^(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez) · /.test(p.t));
   ok(comMes.length === 0, "5. nenhum titulo vivo carrega o mes", comMes.map(p => p.id + " " + p.t));
   ok(new Set(P.map(p => p.id)).size === P.length, "6. sem id repetido");
-  ok(["a02", "a07"].every(id => porId[id].vida === "arquivado") && porId.a08.vida !== "arquivado",
-     "7. a a02 e a a07 nascem arquivadas; a a08 espera o seu toque");
+  ok(P.filter(p => p.vida === "arquivado").map(p => p.id).join(" ") === "a02 a07", "7. so a a02 e a a07 nascem arquivadas");
+  ok(porId.a08.mes === "" && /^Fora das metas do PDR-10\./.test(porId.a08.n) && /Pergunta 2 do parecer/.test(porId.a08.n) &&
+     !/G\u00e1latas/.test(porId.a14.n), "   a a08 e artigo proprio, com a nota do parecer, e a a14 volta a ser so dela", [porId.a08.n.slice(0, 80), porId.a14.n.slice(-80)]);
   const ent = JSON.parse(fs.readFileSync(path.join(RAIZ, "Cronograma", "entrada.json"), "utf8"));
   const pub = {}; ent.paineis.pipeline.forEach(e => { pub[e.id] = e; });
   const st1 = (p) => p.subs.find(s => s.id === "a00-1").st;
@@ -3984,11 +3985,9 @@ console.log("\n=== 78. A semente da esteira e uma fila (27/12/2026) ===");
   ok(ent.ordem.pipeline.join(" ") === P.map(p => p.id).join(" "), "   e a mesma ordem", ent.ordem);
   const semSemente = ent.paineis.pipeline.filter(e => !porId[e.id]).map(e => e.id);
   ok(semSemente.length === 0, "   e nao tem peca que a semente nao conheca", semSemente);
-  const pd3 = vm.runInContext("POSDOC_DEFAULT", X).find(p => p.id === "pd3"), ePd = ent.paineis.posdoc[0];
-  ok(ent.paineis.posdoc.length === 1 && ePd.id === "pd3" && ePd.n === pd3.n &&
-     ePd.subs.every(s => (pd3.subs.find(x => x.id === s.id) || {}).t === s.t),
-     "   e o pos-doc no exterior tambem", ePd);
-  ok(!/PROFIX|Berggruen/.test(JSON.stringify([P, ent.paineis, pd3])), "10. nada disso fala mais do projeto antigo");
+  ok(Object.keys(ent.paineis).join() === "pipeline", "   e a publicacao so fala da esteira", Object.keys(ent.paineis));
+  ok(!/PROFIX|Berggruen/.test(JSON.stringify([P, ent.paineis, vm.runInContext("[POSDOC_DEFAULT, POSDOC_FORA_DEFAULT, CHAMADA_DE_FORA]", X)])),
+     "10. nada disso fala mais do projeto antigo");
 }
 
 console.log("\n=== 79. O mes sai do titulo, e a peca concluida sai da esteira para Encerrados (18/11/2026) ===");
@@ -4329,8 +4328,7 @@ console.log("\n=== 83. A fila chega ao aparelho que tinha a esteira antiga (27/1
   const ENT = JSON.parse(fs.readFileSync(path.join(RAIZ, "Cronograma", "entrada.json"), "utf8"));
   const srv = criarServidor();
   const X = criarAparelho("antigo", srv);
-  const peca = (id, pid) => X.getProjs(pid || "pipeline").find(p => p.id === id);
-  const etapa = (pid, projId, subId) => peca(projId, pid).subs.find(x => x.id === subId);
+  const peca = (id) => X.getProjs("pipeline").find(p => p.id === id);
   const base = {}, velhas = X.getProjs("pipeline");
   velhas.forEach((p, i) => {
     if (p.vida === "arquivado") return;
@@ -4345,9 +4343,6 @@ console.log("\n=== 83. A fila chega ao aparelho que tinha a esteira antiga (27/1
   velhas.push({id: "p900", t: "Resenha feita à mão", origem: "manual", mes: "2027-02", subs: []});
   velhas.sort((a, b) => (a.mes || "") < (b.mes || "") ? -1 : 1);
   X.setProjs("pipeline", velhas);
-  const pos = X.getProjs("posdoc"), pd3 = pos.find(p => p.id === "pd3");
-  pd3.n = "Nota antiga."; pd3.subs[0].t = "Escrever o projeto a partir de Gálatas"; pd3.subs[0].st = 1;
-  X.setProjs("posdoc", pos);
   X.save("cron:estrutura-base", base);
 
   X.save("cron:entrada", ENT);
@@ -4362,14 +4357,11 @@ console.log("\n=== 83. A fila chega ao aparelho que tinha a esteira antiga (27/1
   ok(X.getProjs("pipeline").every(p => !/Projeto antigo/.test(p.n || "")) && X.getProjs("pipeline").filter(X.ideiaGuardada).length === 5,
      "3. as notas sao as novas, e as cinco ideias se reconhecem");
   ok(peca("a16").t === "O nome que eu dei", "4. o nome que ele deu fica", peca("a16").t);
-  ok(etapa("pipeline", "a13", "a13-1").st === 1 && peca("a06").subs[1].vida === "adiado" &&
+  ok(peca("a13").subs.find(x => x.id === "a13-1").st === 1 && peca("a06").subs[1].vida === "adiado" &&
      peca("a06").subs[1].voltar_em === "2027-05-01", "   e as marcas tambem", [peca("a13").subs[0], peca("a06").subs[1]]);
-  ok(/amor e da justiça/.test(peca("pd3", "posdoc").n) && !/Gálatas/.test(etapa("posdoc", "pd3", "pd3-1").t) &&
-     etapa("posdoc", "pd3", "pd3-1").st === 1, "5. o pos-doc no exterior troca a nota e o nome da etapa, e guarda o andamento",
-     [peca("pd3", "posdoc").n.slice(0, 60), etapa("posdoc", "pd3", "pd3-1")]);
   const guardado = X.localStorage.getItem("cron:pipeline");
   X.mesclarEntrada();
-  ok(X.localStorage.getItem("cron:pipeline") === guardado, "6. aplicar de novo nao muda nada");
+  ok(X.localStorage.getItem("cron:pipeline") === guardado, "5. aplicar de novo nao muda nada");
 
   /* A PRIMEIRA ETAPA DA a00. Quem guardou a semente de 19/11 a tem por fazer, sem data;
      as outras chegaram prontas pela sincronia. */
@@ -4383,7 +4375,7 @@ console.log("\n=== 83. A fila chega ao aparelho que tinha a esteira antiga (27/1
   const W = criarAparelho("widget", srv, esteira(0, ""));
   const filaDeItens = (W.LS("cron:sync-fila", []) || []).filter(x => x.dominio === "item");
   ok(W.getProjs("pipeline").find(p => p.id === "a00").subs[0].st === 2 && W.pecaDoMes().id === "a13",
-     "7. a copia que a tinha por fazer deixa de dar o artigo pronto como o proximo", W.pecaDoMes());
+     "6. a copia que a tinha por fazer deixa de dar o artigo pronto como o proximo", W.pecaDoMes());
   ok(filaDeItens.length === 0, "   sem mandar marca nenhuma ao servidor", filaDeItens);
   const R = criarAparelho("reaberta", srv, esteira(0, "2026-12-20T10:00:00.000Z"));
   ok(R.getProjs("pipeline").find(p => p.id === "a00").subs[0].st === 0, "   e a etapa que ele reabriu continua aberta");
@@ -4546,6 +4538,106 @@ console.log("\n=== 84. O aparelho fora da conta (27/12/2026) ===");
   ok(!/<script[^>]+js\/lib/.test(pagina), "   sem tag no HTML: o widget baixa e executa tudo o que o HTML declara");
   ok(!/reposit\u00f3rio, que \u00e9 p\u00fablico|sobe para o reposit|viajando pelos toques/.test(semCom) && !/reposit\\u00f3rio/.test(semCom), "11. nenhum texto da tela fala mais em repositorio publico nem em toques");
 }
+console.log("\n=== 85. O pos-doc em dois paineis, e a ficha de cada chamada (27/12/2026) ===");
+{
+  const srv = criarServidor();
+  const ids = (X, pid) => X.getProjs(pid).map(p => p.id).join(" ");
+  const N = criarAparelho("novo", srv).__conectar();
+  ok(ids(N, "posdoc") === "pd1 pd2 pd4" && ids(N, "posdocfora") === "pf1 pf2 pf3", "1. Brasil de um lado, exterior do outro",
+     [ids(N, "posdoc"), ids(N, "posdocfora")]);
+  const P = N.painelDef("posdocfora");
+  ok(P.peso === "alto" && P.modelo.passos.length === 7 && !N.painelDef("posdoc").modelo, "   e so o de fora tem o modelo da chamada");
+  const todos = N.getProjs("posdoc").concat(N.getProjs("posdocfora"));
+  const deTodos = [].concat.apply([], todos.map(p => [p.id].concat(p.subs.map(x => x.id))));
+  ok(new Set(deTodos).size === deTodos.length, "   sem id repetido entre os dois", deTodos);
+
+  /* 2. O PAINEL GUARDADO, COM O BLOCO QUE SAIU. A copia intocada da lugar a semente. */
+  const antigo = (mexe) => {
+    const ps = JSON.parse(JSON.stringify(N.getProjs("posdoc")));
+    ps.splice(2, 0, {id: "pd3", t: "P\u00f3s-doc no exterior", n: "x", subs: [{id: "pd3-1", t: "Texto de uma publica\u00e7\u00e3o antiga", st: 0, tEm: "2026-12-27T20:00:00.000Z"}]});
+    ps[3].subs.push({id: "pd4-2", t: "Curr\u00edculo em ingl\u00eas", st: 0});
+    if (mexe) mexe(ps);
+    return {"cron:posdoc": JSON.stringify(ps)};
+  };
+  const abre = (mexe, mais) => criarAparelho("cel", srv, {storage: Object.assign(antigo(mexe), mais || {})});
+  const ENTRADA_VELHA = {_gerado_em: "2026-12-27T20:00:00Z", paineis: {posdoc: [{id: "pd3", n: "nota nova", subs: [{id: "pd3-1", t: "Outro texto"}]}]}};
+  let C = abre();
+  ok(ids(C, "posdoc") === "pd1 pd2 pd4" && C.getProjs("posdoc")[2].subs.length === 3, "2. a copia em que ninguem mexeu se renova", ids(C, "posdoc"));
+  C = abre(null, {"cron:entrada": JSON.stringify(ENTRADA_VELHA)});
+  ok(ids(C, "posdoc") === "pd1 pd2 pd4", "   e a publicacao antiga, ainda guardada, nao traz o bloco de volta", ids(C, "posdoc"));
+  const mexidas = {
+    "etapa marcada": ps => { ps[0].subs[2].st = 1; },
+    "etapa desmarcada, com data": ps => { ps[2].subs[0].em = "2026-12-27T21:00:00.000Z"; },
+    "etapa adiada": ps => { ps[1].subs[0].vida = "adiado"; },
+    "bloco arquivado": ps => { ps[1].vida = "arquivado"; },
+    "item seu": ps => { ps.push({id: "p9", t: "Meu", origem: "manual", subs: []}); },
+    "etapa sua": ps => { ps[2].subs.push({id: "s9", t: "Minha", st: 0, origem: "manual"}); },
+    "nome seu": ps => { ps[0].t = "FAPERJ"; }
+  };
+  const perdeu = Object.keys(mexidas).filter(k => ids(abre(mexidas[k]), "posdoc").indexOf("pd1 pd2 pd3 pd4") !== 0);
+  ok(perdeu.length === 0, "3. com qualquer sinal seu, o painel fica como esta", perdeu);
+  const noCache = {}; noCache[N.SYNC.chave("item", "posdoc/pd3/pd3-1")] = {valor: {st: 1}, del: false, em: "2026-12-27T21:00:00.000Z", aparelho: "mac"};
+  ok(ids(abre(null, {"cron:sync-cache": JSON.stringify(noCache)}), "posdoc") === "pd1 pd2 pd3 pd4", "   inclusive a marca recebida do outro aparelho");
+  C = abre(null, {"cron:cache-reaplicado": JSON.stringify(vm.runInContext("APP_VERSION", N))});
+  ok(ids(C, "posdoc") === "pd1 pd2 pd3 pd4", "   e so na primeira abertura de cada versao", ids(C, "posdoc"));
+
+  /* 4. A FICHA. Item feito a mao, com os passos do modelo, que sobe inteiro. */
+  const A = criarAparelho("cel", srv).__conectar(), B = criarAparelho("mac", srv).__conectar();
+  A.irAoTrilho = () => {}; B.irAoTrilho = () => {};
+  A.abrirFicha("posdocfora", "vg-x-1", "  Bolsa X, Instituto Y  ");
+  const fila = (A.LS("cron:sync-fila", []) || []).filter(x => /^posdocfora\/vg-x-1/.test(x.chave));
+  ok(fila.length === 8 && fila[0].dominio === "estrutura_proj" && fila[0].valor.t === "Bolsa X, Instituto Y" && fila[0].valor.origem === "manual" &&
+     fila.slice(1).every((x, k) => x.dominio === "estrutura_sub" && x.chave === "posdocfora/vg-x-1/vg-x-1-" + (k + 1) && x.valor.origem === "manual" && x.em > fila[k].em),
+     "4. a ficha sobe com os sete passos, o nome antes", fila.map(x => x.chave));
+  A.abrirFicha("posdocfora", "vg-x-1", "Outro nome"); A.abrirFicha("posdocfora", "p1", "   "); A.abrirFicha("posdoc", "p2", "Nome"); A.abrirFicha("nada", "p3", "Nome");
+  ok(A.getProjs("posdocfora").length === 4 && A.getProjs("posdoc").length === 3 && A.getProjs("posdocfora")[3].t === "Bolsa X, Instituto Y",
+     "   abrir de novo nao duplica nem renomeia; sem nome, ou em painel sem modelo, nada nasce", ids(A, "posdocfora"));
+  const passo = (X, k) => ((X.getProjs("posdocfora").find(p => p.id === "vg-x-1") || {subs: []}).subs[k] || {});
+  A.cycleSub("posdocfora", "vg-x-1", "vg-x-1-1"); A.cycleSub("posdocfora", "vg-x-1", "vg-x-1-1");
+  A.editProj("posdocfora", "vg-x-1", "Bolsa X, at\u00e9 31/10");
+  await A.SYNC.drenarFila();
+
+  /* 5. QUEM CHEGA DEPOIS LE AS LINHAS NA ORDEM EM QUE SUBIRAM. A do nome, trocado, e a
+     ultima: sem a guarda do aplicador, os passos ficariam so no cache. */
+  const daFicha = srv.linhas.filter(l => /^posdocfora\/vg-x-1/.test(l.chave)).sort((x, y) => x.servidor_em < y.servidor_em ? -1 : 1);
+  daFicha.forEach(l => B.SYNC.aplicarRemoto(JSON.parse(JSON.stringify(l))));
+  const b = B.getProjs("posdocfora").find(p => p.id === "vg-x-1") || {subs: []}, linhas = daFicha.map(l => l.dominio);
+  ok(linhas[0] === "estrutura_sub" && linhas.lastIndexOf("estrutura_proj") > linhas.lastIndexOf("estrutura_sub"), "5. no servidor, a linha do nome ficou depois das dos passos", linhas);
+  ok(b.t === "Bolsa X, at\u00e9 31/10" && b.subs.map(x => x.id).join() === "1234567".split("").map(k => "vg-x-1-" + k).join() && passo(B, 0).st === 2,
+     "   e mesmo assim a ficha chega inteira, na ordem, com o passo feito", [b.t, b.subs.map(x => x.id + ":" + x.st)]);
+  B.delProj("posdocfora", "vg-x-1");
+  ok(B.vivos(B.getProjs("posdocfora")).length === 3, "6. arquivada, sai do painel");
+  B.abrirFicha("posdocfora", "vg-x-1", "x");
+  ok(B.vivos(B.getProjs("posdocfora")).length === 4 && passo(B, 0).st === 2, "   e abrir de novo a traz de volta, com o que estava feito");
+
+  /* 7. A TELA: o modelo aparece, mas nao e peca. */
+  const alvo = {innerHTML: ""};
+  A.document.querySelectorAll = (sel) => (String(sel).indexOf('data-painel="posdocfora"') >= 0 ? [alvo] : []);
+  A.renderPainel("posdocfora");
+  const modelo = alvo.innerHTML.slice(alvo.innerHTML.indexOf('class="proj modelo"'));
+  ok((modelo.match(/<li>/g) || []).length === 7 && !/cycleSub|contenteditable/.test(modelo) && /novaChamada\('posdocfora'\)/.test(modelo) && !/addProj/.test(alvo.innerHTML),
+     "7. o modelo mostra os sete passos, sem ponto para marcar, e o botao e de nova chamada");
+  A.__prompt = "Instituto Z, 31/10"; A.novaChamada("posdocfora");
+  ok(A.getProjs("posdocfora").length === 5 && A.getProjs("posdocfora")[4].subs.length === 7, "   e o botao cria a ficha com o nome escrito");
+  A.__prompt = null; A.novaChamada("posdocfora"); A.__prompt = "  "; A.novaChamada("posdocfora");
+  ok(A.getProjs("posdocfora").length === 5, "   cancelar, ou deixar em branco, nao cria nada");
+  A.document.querySelectorAll = (sel) => (String(sel).indexOf('data-painel="concursos"') >= 0 ? [alvo] : []);
+  A.renderPainel("concursos");
+  ok(/addProj\('concursos'\)/.test(alvo.innerHTML) && !/proj modelo|novaChamada/.test(alvo.innerHTML), "   os outros paineis seguem com o item novo de sempre");
+
+  /* 8. A ABA VAGAS. So o pos-doc de fora, marcado e em aberto, abre ficha. */
+  const V = criarAparelho("cel", criarServidor()); V.irAoTrilho = () => {};
+  const vaga = (mais) => Object.assign({id: "fonte-1", tipo: "pos-doc", pais: "United States", titulo: "Fellow", instituicao: "Universidade W", prazo: "2027-10-31"}, mais);
+  const botao = (mais, st) => { const h = V.vgFicha(vaga(mais), st === undefined ? 1 : st); return !h ? "-" : /Ver a ficha/.test(h) ? "ver" : "abrir"; };
+  ok(botao() === "abrir" && [botao({}, 0), botao({}, 2), botao({}, 4), botao({pais: "Brasil"}), botao({pais: ""}), botao({tipo: "tenure-track"}), botao({vencida: true}), botao({_hist: true})].join("") === "--------",
+     "8. o botao aparece so no pos-doc de fora, marcado e em aberto");
+  V.VG_VAGAS = {itens: [vaga({id: "fonte/1'2"})]}; V.vgAbrirFicha("fonte/1'2"); V.vgAbrirFicha("outra");
+  const nasceu = V.getProjs("posdocfora").slice(3);
+  ok(nasceu.length === 1 && nasceu[0].id === "vg-fonte-1-2" && nasceu[0].t === "Fellow, Universidade W \u00b7 at\u00e9 31/10/2027",
+     "   a ficha leva o nome, a instituicao e o prazo, e um id que cabe na chave", nasceu.map(p => [p.id, p.t]));
+  ok(botao({id: "fonte/1'2"}) === "ver", "   e o botao passa a leva-lo a ela");
+}
+
 console.log("\n==============================================================");
 console.log(falhas.length ? "FALHAS: " + falhas.length : "TUDO PASSA");
 falhas.forEach(f => console.log("  - " + f));

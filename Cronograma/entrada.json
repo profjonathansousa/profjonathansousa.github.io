@@ -1,6 +1,6 @@
 {
  "_versao": 1,
- "_gerado_em": "2026-12-27T22:24:11Z",
+ "_gerado_em": "2026-12-28T00:48:14Z",
  "_o_que_e": "Estrutura das peças do Cronograma, escrita pelo Cowork a partir do que o pipeline produziu. A página lê no carregamento e mescla: a ENTRADA manda na estrutura (quais peças, quais subitens, os títulos), o TOQUE manda no progresso. Subitem que já existe não tem st nem vida alterados por aqui. O campo prova vem do mapa_portal.json: 'maquina' = o artefato prova; 'estrela' = exige decisao do autor, e o Cowork nao escreve toque sobre ela.",
  "_escritor": "Cowork, ou scripts/gerar_entrada_esteira.js a partir da semente. Não editar à mão.",
  "paineis": {
@@ -177,7 +177,7 @@
    {
     "id": "a14",
     "t": "O uso civil da lei como categoria política",
-    "n": "PDR-10: artigo 2 (mês 10, frente 1). Periódico em aberto. O parecer chama o foco na lei civil de \"huge contribution\": a tradição olha só para a função acusatória da lei e trata a lei civil como irrelevante para a teologia. Nas tradições medievais, lei natural equivale à lei civil; interlocutor: Antti Raunio. A lei civil como consequência da justificação, não meio de merecê-la; o evangelho contém a possibilidade de transformação social. Ressalva do parecer: perguntar se não cristãos obedecem à lei civil é anacrônico para Lutero, que via judeus e muçulmanos como pagãos, mas é valioso para o pluralismo atual; tratar como transposição. Da a08 (Gálatas), que entrou aqui: os estudiosos de Lutero leem o Comentário maior aos Gálatas como negação de qualquer progresso moral, porque o foco seria só a graça; o parecer aplaude você mostrar que há progresso, que \"aprofunda a vida\" no espaço da fé, o que aproxima Lutero dos medievais, e uma justiça ativa compatível com as visões de justiça de não cristãos. Ela absorvia \"a questão ética no luteranismo\" e previa o Journal of Religious Ethics, com Herdt, Stout e Schweiker. Fonte: comentários do parecer.",
+    "n": "PDR-10: artigo 2 (mês 10, frente 1). Periódico em aberto. O parecer chama o foco na lei civil de \"huge contribution\": a tradição olha só para a função acusatória da lei e trata a lei civil como irrelevante para a teologia. Nas tradições medievais, lei natural equivale à lei civil; interlocutor: Antti Raunio. A lei civil como consequência da justificação, não meio de merecê-la; o evangelho contém a possibilidade de transformação social. Ressalva do parecer: perguntar se não cristãos obedecem à lei civil é anacrônico para Lutero, que via judeus e muçulmanos como pagãos, mas é valioso para o pluralismo atual; tratar como transposição. Fonte: comentários do parecer.",
     "mes": "",
     "subs": [
      {
@@ -218,6 +218,56 @@
      },
      {
       "id": "a14-6",
+      "t": "Janela 2 · .docx",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     }
+    ]
+   },
+   {
+    "id": "a08",
+    "t": "Aspectos ético-políticos do comentário aos Gálatas",
+    "n": "Fora das metas do PDR-10. Journal of Religious Ethics. Herdt, Stout e Schweiker. Embrião do pós-doc. Absorve \"a questão ética no luteranismo\". Parecer sobre o capítulo de Lutero da tese: os estudiosos de Lutero leem o Comentário maior aos Gálatas como negação de qualquer progresso moral, porque o foco seria só a graça; o parecer aplaude você mostrar que há progresso, que \"aprofunda a vida\" no espaço da fé, o que aproxima Lutero dos medievais, e uma justiça ativa compatível com as visões de justiça de não cristãos. Pergunta 2 do parecer: como o amor, que \"cumpre todas as leis\", se relaciona com a justiça, dado o peso da lei civil no capítulo? Sua resposta preliminar: amor e justiça pensados juntos, pelos dois reinos (interior e exterior); objeção que você mesmo deixou anotada: leis ou políticas teocráticas por se fundarem em conceitos bíblico-teológicos. Fonte: comentários do parecer.",
+    "mes": "",
+    "subs": [
+     {
+      "id": "a08-1",
+      "t": "Brainstorm",
+      "onde": "escrivaninha",
+      "prova": "maquina"
+     },
+     {
+      "id": "a08-2",
+      "t": "Janela 0 · planilha de corpus",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a08-3",
+      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a08-4",
+      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a08-4b",
+      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
+      "prova": "estrela",
+      "onde": "manual"
+     },
+     {
+      "id": "a08-5",
+      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
+      "onde": "cowork",
+      "prova": "maquina"
+     },
+     {
+      "id": "a08-6",
       "t": "Janela 2 · .docx",
       "onde": "escrivaninha",
       "prova": "maquina"
@@ -775,56 +825,6 @@
     ]
    },
    {
-    "id": "a08",
-    "t": "Aspectos ético-políticos do comentário aos Gálatas",
-    "n": "Entrou na a14 em 27/12/2026, com a nota do parecer; a pergunta 2 (amor e justiça) foi para o pós-doc no exterior. Falta só arquivar, no botão \"remover este item\".",
-    "mes": "",
-    "subs": [
-     {
-      "id": "a08-1",
-      "t": "Brainstorm",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     },
-     {
-      "id": "a08-2",
-      "t": "Janela 0 · planilha de corpus",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a08-3",
-      "t": "Janela 0 · 1.0-FIL · mapa argumentativo",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a08-4",
-      "t": "Janela 1 · 1.1-FIL até 1.3-APL · draft e aparato",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a08-4b",
-      "t": "NotebookLM · 2.0 a 2.3 · verificação de fontes",
-      "prova": "estrela",
-      "onde": "manual"
-     },
-     {
-      "id": "a08-5",
-      "t": "Janela 2 · 1.3b até 3.4-APL · calibração e auditoria",
-      "onde": "cowork",
-      "prova": "maquina"
-     },
-     {
-      "id": "a08-6",
-      "t": "Janela 2 · .docx",
-      "onde": "escrivaninha",
-      "prova": "maquina"
-     }
-    ]
-   },
-   {
     "id": "a02",
     "subs": [
      {
@@ -921,22 +921,6 @@
      }
     ]
    }
-  ],
-  "posdoc": [
-   {
-    "id": "pd3",
-    "n": "Parte da questão do amor e da justiça, a pergunta 2 do parecer: como o amor, que \"cumpre todas as leis\", se relaciona com a justiça, dado o peso da lei civil em Lutero? Sua resposta preliminar: amor e justiça pensados juntos, pelos dois reinos (interior e exterior); objeção que você mesmo deixou anotada: leis ou políticas teocráticas por se fundarem em conceitos bíblico-teológicos. Escreve-se o projeto uma vez e ele serve aos dois lados.",
-    "subs": [
-     {
-      "id": "pd3-1",
-      "t": "Escrever o projeto a partir da questão do amor e da justiça"
-     },
-     {
-      "id": "pd3-4",
-      "t": "Confirmar o Journal of Religious Ethics como veículo do artigo que sair do projeto"
-     }
-    ]
-   }
   ]
  },
  "ordem": {
@@ -945,6 +929,7 @@
    "a00",
    "a13",
    "a14",
+   "a08",
    "a06",
    "a16",
    "a05",
@@ -956,7 +941,6 @@
    "a12",
    "a10",
    "a11",
-   "a08",
    "a02",
    "a07"
   ]

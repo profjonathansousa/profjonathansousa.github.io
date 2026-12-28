@@ -655,6 +655,9 @@ function renderHoje(){
       const alvo=(alvoPainel==="pipeline"&&pc)?`'${pc.id}'`:(prox?`'${prox.projId}'`:"null");
       extra+=`<button class="ptr" onclick="event.stopPropagation();irAoTrilho('${alvoPainel}',${alvo})">${P?P.titulo:alvoPainel}<span class="seta">\u203A</span></button>`;
     }
+    /* A segunda porta (`tambem`, 27/12/2026): outro painel da mesma rotina. */
+    const P2 = t.tambem && painelDef(t.tambem);
+    if(P2) extra+=` <button class="ptr" onclick="event.stopPropagation();irAoTrilho('${P2.id}',null)">${P2.titulo}<span class="seta">\u203A</span></button>`;
     rotinas+=`<li class="task ${done?'done':''}" onclick="toggleCheck('${t.id}')">
       <span class="box">${CHK}</span>
       <div class="task-body"><div class="task-title">${titulo}</div>${nota?`<div class="task-note">${nota}</div>`:""}${extra}</div>
@@ -1657,6 +1660,34 @@ function addProj(pid){var p=getProjs(pid);p.push(normProj({id:"p"+Date.now(),t:"
 function addSub(pid,projId){var p=getProjs(pid);var pr=acharProj(p,projId);if(!pr)return;
   pr.subs.push(normSub({id:"s"+Date.now(),t:"",st:0,origem:"manual"}));setProjs(pid,p);renderPainel(pid);
   var b=document.querySelectorAll('[data-painel="'+pid+'"] .proj[data-proj="'+pid+'/'+projId+'"] .sub-text');if(b.length)b[b.length-1].focus();}
+/* A FICHA DE UMA CHAMADA (27/12/2026). No painel que tem `modelo`, o item novo nasce com
+   os passos do modelo. E um item feito a mao como os outros: renomeia-se, arquiva-se e
+   viaja do mesmo jeito. O NOME VEM ANTES, porque item sem nome nao viaja, e assim o item
+   e os passos sobem juntos, nessa ordem.
+
+   O `id` vem de quem chama. A chamada da aba Vagas tem sempre o mesmo: abrir a ficha no
+   celular e no Mac da uma ficha so. Ficha que ja existe so e mostrada; a arquivada volta. */
+function abrirFicha(pid, id, nome){
+  var P = painelDef(pid), t = String(nome || "").trim();
+  if(!P || !P.modelo || !id) return;
+  var p = getProjs(pid), pr = acharProj(p, id);
+  if(pr){
+    if(estaArquivado(pr)) restaurarProj(pid, id);
+  } else {
+    if(!t) return;
+    pr = normProj({id:id, t:t, origem:"manual", tEm:instanteISO(), subs:P.modelo.passos.map(function(passo, k){
+      return {id:id+"-"+(k+1), t:passo, st:0, origem:"manual", tEm:instanteISO()};
+    })});
+    p.push(pr); setProjs(pid, p);
+    escreverEstruturaOnline("estrutura_proj", pid+"/"+id, valorDoNome(pr), pr.tEm);
+    pr.subs.forEach(function(x){ escreverEstruturaOnline("estrutura_sub", pid+"/"+id+"/"+x.id, valorDoNome(x), x.tEm); });
+  }
+  irAoTrilho(pid, id);
+}
+function novaChamada(pid){
+  var t = prompt("Nome da chamada e prazo:", "");
+  if(t !== null && t.trim()) abrirFicha(pid, "p"+Date.now(), t);
+}
 /* Antes so a esteira alimentava o Hoje, entao so ela precisava avisar. Agora
    qualquer trilho pode estar mostrando a proxima acao dele la, e um `if` por
    painel seria uma lista para alguem esquecer de atualizar. */
@@ -1705,7 +1736,17 @@ function renderPainel(pid){
        '<button class="del-proj" onclick="delProj(\''+pid+'\',\''+p.id+'\')">remover este item</button>'+
        '</div></details>';
   });
-  h+='<button class="add-row" onclick="addProj(\''+pid+'\')">+ Novo item</button>';
+  var M=(painelDef(pid)||{}).modelo;
+  if(M){
+    var kM=pid+"/modelo";
+    h+='<details class="proj modelo" data-proj="'+kM+'" '+(projAberto(pid,"modelo",false)?"open":"")+
+       ' ontoggle="setProjAberto(\''+pid+'\',\'modelo\',this.open)">'+
+       '<summary class="proj-head"><div class="proj-name">'+escapeHtml(M.t)+'</div></summary>'+
+       '<div class="proj-body"><div class="proj-note">'+escapeHtml(M.n)+'</div><ol class="modelo-passos">'+
+       M.passos.map(function(x){ return '<li>'+escapeHtml(x)+'</li>'; }).join("")+'</ol></div></details>'+
+       '<button class="add-row" onclick="novaChamada(\''+pid+'\')">+ Nova chamada</button>';
+  }
+  else h+='<button class="add-row" onclick="addProj(\''+pid+'\')">+ Novo item</button>';
   alvos.forEach(function(el){el.innerHTML=h;});
   var cab=document.querySelector("#painel-"+pid+" .tb-sub"); if(cab) cab.textContent=subDoPainel(painelDef(pid));
 }
@@ -2057,6 +2098,24 @@ function vgAcoes(i, st, ehChamada){
   return vgBotao(id, VG_ST.SIM, simTxt) + vgBotao(id, VG_ST.NAO, "Descartar");
 }
 
+/* A CHAMADA DE FORA ABRE A PROPRIA FICHA (27/12/2026). "Vou me candidatar" era uma marca
+   que nao levava a lugar nenhum. No pos-doc fora do Brasil, o cartao marcado leva aos
+   passos, com o nome, a instituicao e o prazo do anuncio. Sem pais no anuncio, sem botao:
+   ele pode ser daqui, e a ficha e a de fora. */
+function vgIdDaFicha(id){ return "vg-" + String(id).replace(/[^A-Za-z0-9_-]/g, "-"); }
+function vgFicha(i, st){
+  if(st !== VG_ST.SIM || i.vencida || i._hist || i.tipo !== "pos-doc" || !i.pais || i.pais === "Brasil") return "";
+  var tem = acharProj(vivos(getProjs(PAINEL_DAS_CHAMADAS)), vgIdDaFicha(i.id));
+  return '<button class="ptr" onclick="vgAbrirFicha(\''+i.id+'\')">'+(tem ? "Ver a ficha" : "Abrir a ficha, com os passos")+
+         '<span class="seta">\u203A</span></button>';
+}
+function vgAbrirFicha(id){
+  var i = (VG_VAGAS.itens || []).filter(function(x){ return x.id === id; })[0];
+  if(!i) return;
+  var nome = [i.titulo, i.instituicao].filter(Boolean).join(", ") + (i.prazo ? " \u00b7 at\u00e9 " + dataCurta(i.prazo) : "");
+  abrirFicha(PAINEL_DAS_CHAMADAS, vgIdDaFicha(id), nome);
+}
+
 /* O porque, debaixo dos botoes. Sem motivo, a lista curta para escolher —
    ignora-la nao custa nada. Com motivo, a frase, e "trocar". A lista muda com
    o estado e com o tipo: descartar uma chamada nao e por "nivel", e desistir
@@ -2131,6 +2190,7 @@ function vgCard(i){
     '<div class="vg-tags">'+tags.join("")+'</div>'+
     pergunta +
     (acoes ? '<div class="vg-acoes">'+acoes+'</div>' : '')+
+    vgFicha(i, st) +
     vgPorque(i, st, r, ehChamada) +
   '</div>';
 }

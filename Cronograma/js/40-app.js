@@ -72,6 +72,10 @@ try{
     console.error("cron:arquivo NAO migrado: " + _arq.travados.length +
                   " entrada(s) sem projeto-pai. A gaveta ficou intacta.", _arq.travados);
 }catch(e){ console.error("migracao do arquivo falhou:", e); }
+/* O pos-doc virou dois paineis (27/12/2026). Uma vez por versao, e antes da mesclagem: ver
+   renovarIntocado(). */
+try{ if(LS(CACHE_REAPLICADO_KEY, "") !== APP_VERSION) renovarIntocado("posdoc"); }
+catch(e){ console.error("renovacao do pos-doc falhou:", e); }
 try{ mesclarEntrada(); }catch(e){ console.error("mesclagem da entrada falhou:", e); }
 /* A PRIMEIRA ETAPA DA a00 NASCEU PRONTA (27/12/2026). Publicada ja concluida em
    setembro, ela nunca teve marca no banco, e a semente de 19/11 a trouxe por fazer:

@@ -497,6 +497,36 @@ function painelDef(pid){ for(var i=0;i<PAINEIS.length;i++){ if(PAINEIS[i].id===p
 function getProjs(pid){ var P=painelDef(pid); if(!P) return [];
   var v=LS(P.key, JSON.parse(JSON.stringify(P.seed))); if(v&&v.forEach) v.forEach(normProj); return v; }
 function setProjs(pid,v){ save(painelDef(pid).key, v); }
+/* O PAINEL EM QUE NINGUEM MEXEU E SO UMA COPIA DA SEMENTE (27/12/2026). Quando o desenho
+   dele muda (peca que sai, etapa que vai para outro painel), a copia guardada sai e a
+   semente nova entra no lugar. A publicacao nao faz isso: ela acrescenta e troca texto, e
+   o que ela nao cita nunca sai de um aparelho.
+
+   BASTA UM SINAL SEU PARA NADA ACONTECER: marca, adiamento, arquivo, item ou nome seu,
+   guardado aqui ou recebido do outro aparelho. Ai o painel fica como esta, e o que sobrar
+   nele sai pela sua mao. */
+function renovarIntocado(pid){
+  var P = painelDef(pid);
+  if(!P || LS(P.key, null) === null) return false;
+  var daSemente = {};
+  P.seed.forEach(function(p){ daSemente[p.id] = p.t; (p.subs || []).forEach(function(s){ daSemente[p.id + "/" + s.id] = s.t; }); });
+  /* O nome so conta contra a semente onde ela ainda tem o item: o que saiu dela pode ter
+     o texto de uma publicacao antiga, que nao e escolha sua. */
+  var outroNome = function(k, t){ return (k in daSemente) && daSemente[k] !== t; };
+  var mexido = (getProjs(pid) || []).some(function(p){
+    return p.origem === "manual" || estaArquivado(p) || !!p.submetida || outroNome(p.id, p.t) ||
+      (p.subs || []).some(function(x){
+        return !!x.st || !!x.em || x.vida !== "ativo" || x.origem === "manual" || outroNome(p.id + "/" + x.id, x.t);
+      });
+  });
+  if(mexido) return false;
+  var cache = (typeof syncCache === "function") ? (syncCache() || {}) : {};
+  if(["item", "estrutura_proj", "estrutura_sub"].some(function(dom){
+       return Object.keys(cache).some(function(k){ return k.indexOf(SYNC.chave(dom, pid + "/")) === 0; });
+     })) return false;
+  localStorage.removeItem(P.key);
+  return true;
+}
 function getTec(){return getProjs("tecnico");}
 function setTec(p){setProjs("tecnico",p);}
 function abertos(){return LS("cron:paineis-open",{});}
@@ -656,6 +686,17 @@ function aplicarEstruturaProjOnline(linha){
     if(v.origem !== "manual") return [];
     projs.push(normProj({id: projId, t: v.t, subs: [], origem: "manual", tEm: em}));
     setProjs(pid, projs);
+    /* A ETAPA PODE TER CHEGADO ANTES DO ITEM (27/12/2026): sem ele ela ficou so no cache.
+       A ficha de uma chamada sobe com sete de uma vez, e basta trocar o nome dela em
+       seguida para a linha do item ser a ultima a chegar. */
+    try{
+      var cc = (typeof syncCache === "function") ? syncCache() : {}, pre = SYNC.chave("estrutura_sub", pid + "/" + projId + "/");
+      Object.keys(cc).filter(function(kk){ return kk.indexOf(pre) === 0; })
+        .sort(function(a, b){ return cc[a].em < cc[b].em ? -1 : 1; })
+        .forEach(function(kk){
+          aplicarEstruturaSubOnline({chave: kk.slice(kk.indexOf("␟") + 1), valor: cc[kk].valor, del: cc[kk].del, em: cc[kk].em});
+        });
+    }catch(e){}
     return RENDERS_ESTRUTURA;
   }
   if(!(em > (p.tEm || "")) || p.t === v.t) return [];

@@ -2175,6 +2175,16 @@ console.log("\n=== 48. A semana de 2027 e as leituras (27/12/2026) ===");
      "   rotina com `painel`, ou sem painel nenhum, segue como era");
 }
 
+console.log("\n=== 48b. A rotina do pos-doc tem duas portas (27/12/2026) ===");
+{
+  const W = criarAparelho("duasportas"), t = W.DIAS[2].tasks.find(x => x.id === "ter-pos");
+  ok(t.link === "posdoc" && t.tambem === "posdocfora", "1. a rotina de terca leva aos dois paineis", t);
+  const perdidas = [];
+  Object.keys(W.DIAS).forEach(d => W.DIAS[d].tasks.forEach(x => ["link", "painel", "depois", "tambem"].forEach(k => {
+    if (x[k] && !W.painelDef(x[k])) perdidas.push(x.id + "." + k + "=" + x[k]); })));
+  ok(perdidas.length === 0, "2. toda porta de rotina da a um painel que existe", perdidas);
+}
+
 console.log("\n=== 49. A rotina nova so conta a partir da data dela, e a grade diz tudo (27/12/2026) ===");
 {
   /* As leituras contam a partir de 08/01/2027, uma sexta. */

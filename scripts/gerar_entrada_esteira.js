@@ -31,9 +31,11 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 
-/* O pos-doc no exterior citava uma peca que saiu da fila (27/12/2026): vao a nota do
-   bloco e as duas etapas que mudaram de nome, e mais nada do painel. */
-const OUTROS_TEXTOS = {posdoc: {semente: "POSDOC_DEFAULT", pecas: {pd3: ["pd3-1", "pd3-4"]}}};
+/* Formato: {painel: {semente: "NOME_DA_CONSTANTE", pecas: {id: ["etapa", ...]}}}. Vazio
+   desde 27/12/2026, quando o pos-doc virou dois paineis: os textos dele voltaram a vir so
+   da semente (ver renovarIntocado, no 10-nucleo.js). O painel que sai desta lista sai da
+   publicacao, e nada dele sai de aparelho nenhum por isso. */
+const OUTROS_TEXTOS = {};
 
 const RAIZ = path.dirname(__dirname);
 const saida = process.argv[2];
@@ -94,10 +96,11 @@ const nova = Object.assign({}, atual, {
   _gerado_em: geradoEm,
   _escritor: "Cowork, ou scripts/gerar_entrada_esteira.js a partir da semente. Não editar à mão.",
   ordem: Object.assign({}, atual.ordem, {pipeline: pipeline.map(p => p.id)}),
-  paineis: Object.assign({}, atual.paineis, {pipeline: pipeline}, outros)
+  paineis: Object.assign({pipeline: pipeline}, outros)
 });
 fs.writeFileSync(saida, JSON.stringify(nova, null, 1) + "\n");
 console.log("Estrutura da esteira escrita em " + saida);
 pipeline.forEach(p => console.log("  " + p.id + "  " + (p.mes || "sem mês") + "  " + (p.t || "(so etapas)")));
+Object.keys(atual.paineis).filter(pid => !(pid in nova.paineis)).forEach(pid => console.log("  sai da publicacao: " + pid));
 Object.keys(outros).forEach(pid => outros[pid].forEach(p =>
   console.log("  " + pid + "/" + p.id + "  nota e " + p.subs.length + " etapa(s)")));
