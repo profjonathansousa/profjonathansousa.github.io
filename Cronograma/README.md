@@ -914,7 +914,7 @@ Os onze domínios de `cron_estado`, com a chave de cada um:
 | `toefl` | id do item do guia | `{feito}` |
 | `retomada` | `painel/projeto` | `{ate}` |
 | `rotina` | `AAAA-MM-DD/idDaRotina`, a marca, ou `def/idDaRotina`, a rotina que você criou | `{feito}` ou `{t, dias, desde}` |
-| `dispensa` | `rotina/AAAA-MM-DD/id` ou `meta-aviso/AAAA-MM` | `{}` |
+| `dispensa` | `rotina/AAAA-MM-DD/id`, `meta-aviso/AAAA-MM` ou `abriu/AAAA-MM-DD` | `{}` |
 
 A lista é fechada por um `CHECK`, e a rigidez é de propósito: acrescentar
 domínio é uma migração de uma linha, e o arquivo passa a ser a documentação
@@ -1868,7 +1868,9 @@ O prefixo não é enfeite: a tabela guarda os dois tipos de dispensa na mesma
 chave composta. O segundo, `meta-aviso/AAAA-MM`, estava previsto desde a 9A e
 passou a ser escrito em 28/12/2026: é o aviso de metas em aberto de meses
 anteriores, fechado no Hoje. No aparelho ele é a chave `cron:metas-aviso:AAAA-MM`,
-e fechá-lo num aparelho o fecha nos outros. Qualquer outra forma o aplicador
+e fechá-lo num aparelho o fecha nos outros. O terceiro, `abriu/AAAA-MM-DD`, também é
+de 28/12/2026 e não tem forma no aparelho: diz só que o app foi aberto naquele dia
+(ver "A contagem na tela bloqueada"). Qualquer outra forma o aplicador
 **ignora** em vez de adivinhar. Gravar um formato que nenhum leitor entende
 sujaria a gaveta sem ninguém notar. Uma chave de três partes com o prefixo
 errado é o caso que só a checagem do prefixo pega, e há teste para ele.
@@ -3370,6 +3372,60 @@ aparelhos não conta como enviado, e a execução seguinte tenta de novo. É a
 diferença entre "já avisei" e "tentei avisar". As linhas `dia:` saem com um mês
 (job `cronograma-avisos-poda`); as outras ficam.
 
+### A contagem na tela bloqueada
+
+O aviso comum some no meio dos outros. Desde 28/12/2026, no dia em que o app não foi
+aberto em aparelho nenhum, o iPhone mostra na tela bloqueada um **cartão com um relógio
+grande que conta até a meia-noite** e com os dias seguidos de uso.
+
+| hora | o que acontece |
+|---|---|
+| 20:00 | o cartão aparece: "Ainda dá tempo!" |
+| 23:00 | o relógio fica laranja e o telefone toca de novo: "Última hora!" |
+| 00:00 | o cartão some sozinho |
+
+**Abrir o Cronograma, em qualquer aparelho, apaga o cartão.** Os avisos das 12h e das
+18h continuam iguais.
+
+```
+aplicativo aberto → marcarAbertura() (js/40-app.js) → cron_estado: dispensa  abriu/AAAA-MM-DD
+                                                        └─ gatilho cron_estado_contagem → apaga o cartão
+Supabase — pg_cron, 20:00 · 23:00 (e dez minutos depois de cada uma)
+  └─ cron_interno.contagem() → não abriu hoje? → PushWard → Atividade ao Vivo no iPhone
+```
+
+**Por que há um app no meio.** O cartão é uma *Atividade ao Vivo*, e o iPhone não deixa um
+site acender uma. Quem acende é o PushWard, da App Store, que recebe o pedido pela
+internet. Ele recebe o nome "Cronograma", o número de dias, a frase, a hora em que o
+relógio acaba e o atalho que o toque abre. Nada do que está no Cronograma.
+
+**Abrir não é estar aberto.** No celular a marca é feita com o app na tela. No computador,
+só no primeiro clique, tecla ou rolagem do dia: a janela esquecida aberta recarrega sozinha
+à meia-noite, e sem essa diferença ela diria toda noite que você abriu. O widget e o
+notificador rodam o mesmo código e não marcam.
+
+**A marca é um fato, e não uma decisão sua.** Ela não disputa com nada do servidor, e por
+isso sobe **antes** da leitura do estado (`SYNC.drenarFila(true)`): quem abre o app só para
+apagar o cartão o fecha em segundos. Não entra na conta de "alterações esperando envio", e
+se o servidor a recusasse ela não prenderia a fila atrás dela. Dura 400 dias, e não 90,
+porque os dias seguidos são contados com ela.
+
+**O dia é o de Brasília** para o cartão, e o do aparelho para a marca.
+
+**Duas chamadas por hora marcada**, e a segunda quase sempre só pergunta. Ela existe porque
+o iPhone às vezes larga o cartão na chegada, calado, e porque a rede falha. A função pode
+rodar quantas vezes for: só mexe no que falta.
+
+**Ligar é uma operação de uma vez:** rodar o `sql/cron_contagem.sql` e guardar no cofre do
+Supabase (Vault), com o nome `pushward_chave`, a chave criada no app do PushWard, só com a
+permissão de atividades. Sem a chave, a função levanta erro, e o erro aparece no
+`cron.job_run_details`. Para desligar, a linha está no começo do arquivo.
+
+**No iPhone, não feche o PushWard à força** (deslizando para cima na troca de apps):
+segundo a documentação dele, o cartão pode então não chegar.
+
+Testes: `teste_sync.js`, seção 89; `teste_avisos.mjs`; `teste_contagem.py`.
+
 ### O toque no aviso abre o dia certo, na aba certa
 
 O aplicativo lê a data uma vez, no carregamento, e o iPhone guarda o app na
@@ -3409,6 +3465,7 @@ aparecer ali.
 |---|---|
 | URL do projeto, chave **publishable**, VAPID **pública** | `js/00-config.js`, versionadas |
 | `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `SUPABASE_SECRET_KEY` | GitHub Secrets |
+| `github_avisos_token`, `pushward_chave` | Vault do Supabase |
 | endpoint, `p256dh`, `auth` | **só na tabela** — nunca no repositório |
 
 As chaves seguem o modelo atual do Supabase: **publishable** no navegador,
@@ -3475,6 +3532,8 @@ outra porta o que a base privada guarda. O log mostra o título (que vem do
 | `avisos/package-lock.json` | as versões exatas do `web-push`, para o `npm ci` |
 | `sql/cron_push.sql` | a tabela das inscrições, com RLS |
 | `sql/cron_avisos.sql` | o relógio dos avisos: `cron_aviso_enviado`, pg_cron, pg_net e o disparo |
+| `sql/cron_contagem.sql` | a contagem na tela bloqueada: o relógio das 20h e das 23h e o gatilho que a apaga |
+| `scripts/teste_contagem.py` | a contagem contra um Postgres de verdade, com o PushWard de mentira |
 | `sql/cron_estado.sql` | Fase 9A: estado, registro e base da estrutura, com RLS |
 | `scripts/prova_dupla_escrita.js` | Fase 9F: a prova de que os dois caminhos concordam |
 | `scripts/teste_publicar_estrutura.py` | Fase 9G-0 B1: a publicação da estrutura e a base |
@@ -3529,6 +3588,7 @@ python3  scripts/teste_publicar_estrutura.py  # Fase 9G-0 B1: entrada.json + a b
 python3  scripts/teste_registrar.py  # o --registrar pede a marcação à função, e só a ela
 python3  scripts/teste_derivar.py    # a marcação pelo artefato, de ponta a ponta
 python3  scripts/teste_marcar_no_banco.py  # a cron_pipeline_marcar num Postgres de verdade
+python3  scripts/teste_contagem.py   # a contagem da tela bloqueada, no mesmo Postgres
 ```
 
 **O relógio do `teste_hoje.js` é fixo numa quarta-feira** (2026-10-07). O Hoje

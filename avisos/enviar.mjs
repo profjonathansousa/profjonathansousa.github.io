@@ -190,10 +190,22 @@ export async function buscarEventos(api, uid) {
   return eventosDeLinhas(linhas);
 }
 /* As linhas na forma que o aplicativo recebe pelo delta, e na MESMA ordem
-   (servidor_em): o relógio do SYNC decide entre versões, mas a ordem é a dele. */
+   (servidor_em): o relógio do SYNC decide entre versões, mas a ordem é a dele.
+
+   PÁGINA A PÁGINA (28/12/2026), como o aplicativo (SINCRONIA.LOTE). O Supabase entrega
+   no máximo mil linhas por pedido e corta calado; nesta ordem, as que faltariam são as
+   mais NOVAS. As marcas de rotina e de abertura passariam disso em alguns meses, e o
+   resumo do dia sairia com o estado de semanas atrás. */
+const LOTE = 500;
 export async function buscarLinhas(api, uid, dominios) {
-  return api('/cron_estado?select=dominio,chave,valor,del,em,aparelho,servidor_em' +
-             '&dono=eq.' + uid + '&dominio=in.(' + dominios.join(',') + ')&order=servidor_em.asc');
+  const todas = [];
+  for (;;) {
+    const lote = await api('/cron_estado?select=dominio,chave,valor,del,em,aparelho,servidor_em' +
+      '&dono=eq.' + uid + '&dominio=in.(' + dominios.join(',') + ')' +
+      '&order=servidor_em.asc,dominio.asc,chave.asc&limit=' + LOTE + '&offset=' + todas.length);
+    todas.push(...lote);
+    if (lote.length < LOTE) return todas;
+  }
 }
 
 export function montarAvisoEventos(eventos) {

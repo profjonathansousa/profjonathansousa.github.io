@@ -296,6 +296,24 @@ const ymlRelogio = fs.readFileSync(path.join(RAIZ_D, '.github', 'workflows', 'av
 const rede = (ymlRelogio.match(/- cron: '([^']+)'/) || [])[1];
 ok(emBrasilia(rede) > minutosDe(D.MOMENTOS[0].hora), '    e a rede de segurança só toca depois do primeiro', rede);
 
+console.log('\n=== Dia. A leitura do banco, página a página ===');
+{
+  /* O SUPABASE CORTA EM MIL LINHAS, e não avisa (28/12/2026). O falso faz o mesmo. */
+  const banco = (n) => {
+    const pedidos = [], linhas = Array.from({ length: n }, (_, i) => ({ chave: 'k' + i }));
+    return { pedidos, api: async (c) => {
+      pedidos.push(c); const p = new URLSearchParams(c.split('?')[1]), de = Number(p.get('offset') || 0);
+      return linhas.slice(de, de + Math.min(1000, Number(p.get('limit') || 1e9)));
+    } };
+  };
+  const ler = async (n) => { const b = banco(n), l = await N.buscarLinhas(b.api, 'u1', ['item', 'rotina']); return { b, l }; };
+  const muitas = await ler(2345);
+  ok(muitas.l.length === 2345 && muitas.l.every((x, i) => x.chave === 'k' + i), '(leitura) passando de mil linhas, chegam todas, na ordem', muitas.l.length);
+  ok(muitas.b.pedidos.every((c) => /order=servidor_em\.asc,dominio\.asc,chave\.asc/.test(c)), '    numa ordem sem empate: senão uma linha some na virada da página');
+  const pontas = [await ler(0), await ler(500), await ler(499)].map((x) => x.l.length + ' em ' + x.b.pedidos.length);
+  ok(pontas.join('; ') === '0 em 1; 500 em 2; 499 em 1', '    e as pontas: nenhuma, uma página cheia, quase cheia', pontas);
+}
+
 console.log('\n=== Dia. O aplicativo carregado, com linhas do cron_estado ===');
 const FONTE_APP = D.fonteDoApp(RAIZ_D);
 const ENTRADA = fs.readFileSync(path.join(RAIZ_D, 'Cronograma', 'entrada.json'), 'utf8');
@@ -354,6 +372,14 @@ ok(dela(comCriada(13, [Object.assign({}, CRIADA, { valor: {}, del: true, em: '20
 const corpoSab = D.montarAvisoDoDia('12h', comCriada(16), null).corpo;
 ok(/; Caminhada$/m.test(corpoSab) && !/e mais/.test(corpoSab) && comCriada(16).rotinas.length === 5,
    '    e no sábado, que já tem quatro, ela não fica escondida num "e mais 1"', corpoSab);
+
+// A ABERTURA DO DIA (28/12/2026) não é assunto do resumo, e o notificador não é você:
+// ele roda o aplicativo inteiro duas vezes por dia, e se marcasse a abertura o cartão da
+// tela bloqueada nunca apareceria.
+const COM_ABERTURA = LINHAS_DIA.concat([L('dispensa', 'abriu/2027-01-12', {}), L('dispensa', 'abriu/2027-01-13', {})]);
+ok(JSON.stringify(resumo(13, 12, COM_ABERTURA)) === JSON.stringify(rQua), '    a marca de abertura não muda o resumo');
+ok((appQua.LS('cron:sync-fila', []) || []).length === 0 && !/abriu/.test(JSON.stringify(appQua.LS('cron:sync-cache', {}))),
+   '    e o notificador não a cria', appQua.LS('cron:sync-fila', []));
 
 const rAmanha = D.resumoDoDia(D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
                                               instante: D.instanteDeAmanha(new Date(2027, 0, 16, 18, 0)) }));

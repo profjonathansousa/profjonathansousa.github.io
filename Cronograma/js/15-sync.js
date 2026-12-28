@@ -189,6 +189,7 @@ SYNC.salvarAlteracao = function(dominio, chave, valor, opts){
     aparelho: aparelhoId(),
     expira_em: opts.expira_em || null
   };
+  if(opts.fato) item.fato = true;       /* ver drenarFila */
 
   /* Cache otimista: quem decidiu vê a própria decisão na hora, e o relógio já
      passa a recusar qualquer eco dela. */
@@ -249,10 +250,17 @@ SYNC.agendarDrenagem = function(){
 
    RECUSA DO RELÓGIO NÃO É FALHA. Se o servidor já tem valor mais novo, o
    gatilho descarta o nosso e devolve sucesso sem linha. Está certo: a nossa
-   alteração perdeu por ser mais velha, que é a regra. Ela sai da fila. */
-SYNC.drenarFila = function(){
+   alteração perdeu por ser mais velha, que é a regra. Ela sai da fila.
+
+   FATO NÃO É DECISÃO (28/12/2026). "O app foi aberto hoje" não disputa com nada do
+   servidor, e por isso não espera a leitura: `soFatos` manda só eles, na frente (ver
+   iniciar). Quem abre o app só para apagar o cartão da tela bloqueada fecha em
+   segundos. Na drenagem comum eles vão no FIM, e um fato que não suba não segura as
+   suas decisões nem diz que a conexão caiu. */
+SYNC.drenarFila = function(soFatos){
   if(SYNC_DRENANDO) return Promise.resolve({enviados:0, motivo:"já drenando"});
-  var fila = syncFila();
+  var fila = syncFila(), fatos = fila.filter(function(it){ return it.fato; });
+  fila = soFatos ? fatos : fila.filter(function(it){ return !it.fato; }).concat(fatos);
   if(!fila.length) return Promise.resolve({enviados:0, motivo:"fila vazia"});
   if(!SYNC.pronto()) return Promise.resolve({enviados:0, motivo:"sem sessão: a fila espera"});
 
@@ -263,7 +271,7 @@ SYNC.drenarFila = function(){
     cadeia = cadeia.then(function(){
       if(falha) return;
       return SYNC.persistir(it).then(function(r){
-        if(r && r.ok) subiram.push(it.id); else falha = r || {erro:"desconhecido"};
+        if(r && r.ok) subiram.push(it.id); else if(!it.fato) falha = r || {erro:"desconhecido"};
       });
     });
   });
@@ -795,7 +803,8 @@ SYNC.guarda = function(){
 SYNC.pronto = function(){ return !!(SYNC_CLI && SYNC_DONO); };
 SYNC.situacao = function(){
   return {situacao:SYNC_SITUACAO, dono:SYNC_DONO, ligado:SYNC.ligado(),
-          fila:syncFila().length, marca:syncMarca(), erro:SYNC_ULTIMO_ERRO,
+          fila:syncFila().filter(function(it){ return !it.fato; }).length,   /* o que VOCÊ decidiu */
+          marca:syncMarca(), erro:SYNC_ULTIMO_ERRO,
           aparelho:(function(){ try{ return aparelhoId(); }catch(e){ return ""; } })()};
 };
 
@@ -963,7 +972,8 @@ SYNC.iniciar = function(){
     return SYNC.retomarSessao().then(function(s){
       if(s.semRede) SYNC.agendarReconexao(SINCRONIA.RECOMECO_ESPERA);
       if(!s.dono) return {ligado:false, motivo:s.erro || "sem sessão"};
-      return SYNC.carregarEstado()
+      return SYNC.drenarFila(true)
+        .then(function(){ return SYNC.carregarEstado(); })
         .then(function(){ return SYNC.carregarRegistro(); })
         .then(function(){ return SYNC.carregarBase(); })
         .then(function(){ return SYNC.assinarMudancas(); })

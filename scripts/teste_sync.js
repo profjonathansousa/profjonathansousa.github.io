@@ -207,18 +207,21 @@ function criarAparelho(nome, srv, opcoes) {
     querySelector: () => null, querySelectorAll: () => [], focus(){}, blur(){}, remove(){}
   });
   const nos = {};
+  /* Quem escuta a janela e o documento, para o teste poder tocar na tela: ver __evento. */
+  const ouvintes = {};
+  const escutar = (t, f) => { (ouvintes[t] = ouvintes[t] || []).push(f); };
   const document = {
     getElementById: (id) => (nos[id] = nos[id] || noFalso()),
     querySelector: () => null, querySelectorAll: () => [],
-    addEventListener(){}, removeEventListener(){},
+    addEventListener: escutar, removeEventListener(){},
     createElement: () => noFalso(), head: noFalso(),
     body: noFalso(), documentElement: noFalso(),
-    visibilityState: "visible", activeElement: null
+    visibilityState: opcoes.escondido ? "hidden" : "visible", activeElement: null
   };
   const ctx = {
     localStorage, document, console,
-    window: {addEventListener(){}, location: {href: "", reload(){}}},
-    navigator: {userAgent: "node", onLine: true},
+    window: {addEventListener: escutar, location: {href: "", reload(){}}},
+    navigator: {userAgent: "node", onLine: true, maxTouchPoints: opcoes.toque ? 5 : 0},
     location: {href: "", replace(){}, reload(){}, pathname: "/Cronograma/"},
     setTimeout: (f) => 0, clearTimeout(){}, setInterval: () => 0, clearInterval(){},
     fetch: () => Promise.reject(new Error("sem rede no teste")),
@@ -248,6 +251,7 @@ function criarAparelho(nome, srv, opcoes) {
   ctx.__armazem = armazem;
   ctx.__uid = uid;
   ctx.__prompt = null;
+  ctx.__evento = (t) => { (ouvintes[t] || []).slice().forEach(f => f({type: t})); return ctx; };
   /* Injeta a sessao ja pronta: o SDK nao e carregado, porque o que se quer testar e a
      logica, e nao a biblioteca. */
   ctx.__conectar = function () {
@@ -2672,6 +2676,9 @@ console.log("\n=== 62. Um funil, sem caminho legado, e a 9D fechada (9D.5) ===")
   ok(pontos(render, "dispensa") === 2 && pontos(corpoDe(render, "tocarDispensa"), "dispensa") === 1 &&
      pontos(corpoDe(render, "dispensarAviso"), "dispensa") === 1,
      "ha DOIS pontos que escrevem dispensa online: o da rotina e, desde 28/12/2026, o do aviso de metas");
+  const app = fs.readFileSync(path.join(RAIZ, "Cronograma", "js", "40-app.js"), "utf8");
+  ok(pontos(app, "dispensa") === 1 && pontos(corpoDe(app, "marcarAbertura"), "dispensa") === 1,
+     "   e um terceiro, no 40-app.js, que nao e decisao sua: a abertura do dia (ver a secao 89)");
   const grava = (render.match(/save\(ATRASO_KEY/g) || []).length +
                 (nucleo.match(/save\(ATRASO_KEY/g) || []).length +
                 (regras.match(/save\(ATRASO_KEY/g) || []).length;
@@ -4793,6 +4800,93 @@ console.log("\n=== 88. O aviso de metas fechado num aparelho some no outro (28/1
   cache["dispensa\u241frotina/2026-09-08/ter-art"] = {valor: {}, del: false, em: l.em, aparelho: "cel"};
   const V = criarAparelho("velho", criarServidor(), {storage: {"cron:sync-cache": JSON.stringify(cache)}}); V.setMetas(A.getMetas(ant), ant);
   ok(!aviso(V) && Object.keys(V.LS("cron:hoje-dispensados", {})).length === 0, "4. quem recebeu na versao anterior tambem o encontra fechado");
+}
+
+console.log("\n=== 89. A abertura do dia, que apaga a contagem da tela bloqueada (28/12/2026) ===");
+{
+  const srv = criarServidor();
+  const fila = X => X.LS("cron:sync-fila", []) || [];
+  const abertas = X => fila(X).filter(x => /^abriu\//.test(x.chave)).map(x => x.chave.slice(6));
+  const noBanco = s => s.linhas.filter(l => l.dominio === "dispensa" && /^abriu\//.test(l.chave)).map(l => l.chave.slice(6)).sort();
+  /* O dia seguinte ao do teste, um minuto depois da meia-noite do aparelho. */
+  const amanha = X => { const d = new Date(X.now.getFullYear(), X.now.getMonth(), X.now.getDate() + 1, 0, 1); return {ms: d.getTime(), dia: X.ymd(d)}; };
+
+  /* 1. NO CELULAR, abrir ja e abrir. */
+  const A = criarAparelho("cel", srv, {toque: true});
+  const item = fila(A)[0] || {};
+  ok(fila(A).length === 1 && item.dominio === "dispensa" && item.chave === "abriu/" + A.dateKey, "1. no celular, o app aberto na tela marca o dia", fila(A));
+  ok(JSON.stringify(item.valor) === "{}" && item.del === false, "   sem dizer nada alem do dia", item);
+  ok((new Date(item.expira_em) - new Date(A.dateKey + "T00:00:00.000Z")) / 86400000 === 400, "   e dura 400 dias, porque os dias seguidos sao contados com ela", item.expira_em);
+  A.__conectar();
+  ok(A.SYNC.situacao().fila === 0, "   ela nao aparece como alteracao sua esperando envio", A.SYNC.situacao().fila);
+
+  /* 2. SOBE ANTES DA LEITURA: quem abre so para apagar o cartao fecha em segundos. */
+  const ordem = [], sobe = srv.upsert; srv.upsert = l => { ordem.push("grava " + l.chave.split("/")[0]); return sobe(l); };
+  const de = A.SYNC_CLI.from; A.SYNC_CLI.from = t => { if (t !== "cron_dono") ordem.push("usa " + t); return de(t); };
+  A.SYNC.salvarAlteracao("toefl", "x1", {feito: true});
+  await A.SYNC.iniciar();
+  ok(ordem.slice(0, 3).join(", ") === "usa cron_estado, grava abriu, usa cron_estado" && ordem.indexOf("grava x1") > ordem.indexOf("usa cron_estrutura_base"),
+     "2. na abertura ela vai na frente, e a decisao espera a leitura, como sempre", ordem);
+  ok(noBanco(srv).join() === A.dateKey && fila(A).length === 0 && A.SYNC.situacao().situacao === "pronto", "   e o ciclo termina igual", [noBanco(srv), A.SYNC.situacao().situacao]);
+  srv.upsert = sobe; A.SYNC_CLI.from = de;
+  ok(srv.linhas.every(l => !("fato" in l)), "   sem levar ao banco coluna que ele nao tem");
+
+  /* 3. UMA VEZ POR DIA, e a do outro aparelho vale. */
+  const n = srv.escritas;
+  A.__evento("visibilitychange").__evento("pointerdown").__evento("wheel");
+  ok(srv.escritas === n && fila(A).length === 0, "3. voltar ao app e tocar nele nao marca de novo");
+  const A2 = criarAparelho("cel", srv, {toque: true, storage: Object.assign({}, A.__armazem)});
+  ok(fila(A2).length === 0, "   nem fechar e abrir");
+  const B = criarAparelho("mac", srv).__conectar(); await B.SYNC.carregarEstado(); B.__evento("pointerdown");
+  ok(fila(B).length === 0 && srv.escritas === n, "   nem usar o Mac no mesmo dia, se a marca ja chegou la", fila(B));
+  ok(B.aplicarDispensaOnline(srv.linhas.find(l => /^abriu/.test(l.chave))).length === 0 && Object.keys(B.LS("cron:hoje-dispensados", {})).length === 0,
+     "   e quem a recebe nao redesenha nada nem a guarda como dispensa de rotina");
+
+  /* 4. NO COMPUTADOR, a janela aberta nao e voce. */
+  const M = criarAparelho("mac", srv);
+  M.__evento("visibilitychange").__evento("pageshow").__evento("focus");
+  ok(fila(M).length === 0, "4. no computador, a pagina na tela nao marca", fila(M));
+  ok(["pointerdown", "keydown", "wheel"].every(g => abertas(criarAparelho("mac", srv).__evento(g)).join() === M.dateKey),
+     "   o primeiro clique, tecla ou rolagem, sim");
+
+  /* 5. A MEIA-NOITE. */
+  const v = amanha(M); M.__evento("keydown");
+  M.__congelar(v.ms); M.__evento("visibilitychange");
+  ok(abertas(M).join() === M.dateKey, "5. o Mac que passou a noite aberto nao marca o dia novo", abertas(M));
+  M.__evento("keydown");
+  ok(abertas(M).join() === M.dateKey + "," + v.dia, "   ate voce mexer nele", abertas(M));
+  const C = criarAparelho("cel", srv, {toque: true}); C.__congelar(v.ms); C.__evento("visibilitychange");
+  ok(abertas(C).join() === C.dateKey + "," + v.dia, "   e o celular marca o dia novo quando o app volta a tela", abertas(C));
+
+  /* 6. A TELA ESCONDIDA nao marca, nem no celular. */
+  const H = criarAparelho("cel", srv, {toque: true, escondido: true});
+  H.__evento("visibilitychange"); ok(fila(H).length === 0, "6. o app carregado fora da tela nao marca");
+  H.document.visibilityState = "visible"; H.__evento("visibilitychange"); ok(abertas(H).join() === H.dateKey, "   marca quando aparece");
+
+  /* 7. FORA DA CONTA, o dia espera e conta quando voce entrar. */
+  const srvF = criarServidor(), F = criarAparelho("fora", srvF, {ligado: false, toque: true});
+  ok(abertas(F).join() === F.dateKey && F.SYNC.situacao().fila === 0 && srvF.escritas === 0, "7. fora da conta, a marca espera, sem aviso de alteracao pendente");
+  F.save("cron:sync-ligado", true); F.__conectar(); await F.SYNC.carregarEstado(); await F.SYNC.drenarFila();
+  ok(noBanco(srvF).join() === F.dateKey, "   e sobe ao entrar");
+
+  /* 8. SEM REDE. */
+  const srvR = criarServidor(), R = criarAparelho("cel", srvR, {toque: true}).__conectar();
+  R.SYNC.salvarAlteracao("toefl", "x2", {feito: true}); srvR.falhar = true;
+  await R.SYNC.drenarFila(true);
+  ok(fila(R).length === 2 && R.SYNC.situacao().fila === 1, "8. sem rede, as duas ficam na fila, e so a decisao e contada", fila(R).map(x => x.chave));
+  srvR.falhar = false; await R.SYNC.reconectar(true);
+  ok(fila(R).length === 0 && noBanco(srvR).join() === R.dateKey && srvR.linhas.length === 2, "   e sobem as duas na volta", srvR.linhas.map(l => l.chave));
+
+  /* 9. SE O SERVIDOR A RECUSASSE, ela nao poderia prender o que voce decidiu: e a primeira
+     da fila todo dia, e a drenagem para na primeira falha. */
+  const srvN = criarServidor(), N = criarAparelho("cel", srvN, {toque: true}).__conectar(), grava = srvN.upsert;
+  srvN.upsert = l => { if (/^abriu/.test(l.chave)) throw new Error("recusado"); return grava(l); };
+  N.SYNC.salvarAlteracao("toefl", "x3", {feito: true}); N.SYNC.salvarAlteracao("toefl", "x4", {feito: true});
+  await N.SYNC.iniciar();
+  ok(srvN.linhas.map(l => l.chave).join() === "x3,x4" && N.SYNC.situacao().fila === 0, "9. a marca recusada nao segura as decisoes que vieram depois dela", srvN.linhas.map(l => l.chave));
+  ok(fila(N).length === 1 && N.SYNC.situacao().situacao === "pronto", "   fica na fila para a proxima vez, e o app nao diz que esta sem conexao", [fila(N).length, N.SYNC.situacao().situacao]);
+  srvN.upsert = grava; await N.SYNC.reconectar(true);
+  ok(noBanco(srvN).join() === N.dateKey, "   e sobe quando o servidor aceitar");
 }
 
 console.log("\n==============================================================");

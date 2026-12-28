@@ -163,6 +163,8 @@ grant  execute on function public.cron_e_dono() to authenticated;
 --                   (28/12/2026: comentário apenas. A definição não expira, e
 --                   sair é lápide, sem o nome. Nada no esquema mudou.)
 --   dispensa        rotina/AAAA-MM-DD/id     {}   |   meta-aviso/AAAA-MM   {}
+--                   abriu/AAAA-MM-DD         {}                  o app foi aberto nesse dia; expira em 400
+--                   (28/12/2026: comentário apenas. Quem a lê é o cron_contagem.sql.)
 --
 -- POR QUE `item` E `estrutura_sub` SÃO LINHAS SEPARADAS PARA O MESMO SUBITEM.
 -- Esta é a resposta ao único conflito real da Fase 9: o pipeline e você

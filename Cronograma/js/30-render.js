@@ -20,11 +20,11 @@
    tras e a revisao le a semana corrente: marca de rotina com mais de 90 dias
    nao e lida por ninguem. Sem lapide — "nao marcada" e um estado, e e assim
    que DESMARCAR atravessa aparelhos. */
-function rotinaExpira(dia){
+function rotinaExpira(dia, vida){
   try{
     var t = new Date(String(dia) + "T00:00:00.000Z").getTime();
     if(!isFinite(t)) return null;
-    return new Date(t + ROTINA_VIDA_DIAS * 86400000).toISOString();
+    return new Date(t + (vida || ROTINA_VIDA_DIAS) * 86400000).toISOString();
   }catch(e){ return null; }
 }
 function tocarRotina(dia, id, feito){
@@ -198,7 +198,8 @@ function marcarAtrasada(dia, id){
    vertical; no estado online e `rotina/AAAA-MM-DD/id`, o formato que o esquema
    declara desde a 9A. O prefixo existe porque a tabela guarda os dois tipos de
    dispensa na mesma chave composta: o outro, `meta-aviso/AAAA-MM`, e o do aviso
-   de metas em aberto, e quem o escreve e o dispensarAviso() (28/12/2026).
+   de metas em aberto, e quem o escreve e o dispensarAviso() (28/12/2026). O terceiro,
+   `abriu/AAAA-MM-DD`, nao tem forma no aparelho: ver marcarAbertura(), no 40-app.js.
 
    NAO HA LAPIDE, e a ausencia e do dominio: nao existe "desdispensar". A
    entrada some sozinha quando o dia sai da janela de sete dias — e do servidor,

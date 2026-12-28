@@ -1648,7 +1648,9 @@ function aplicarMinhaRotinaOnline(id, linha){
    `meta-aviso/AAAA-MM` (28/12/2026) e o aviso de metas em aberto de meses anteriores,
    que voce fechou no outro aparelho: vira a chave daquele mes. Qualquer outra forma e
    IGNORADA, e nao adivinhada: gravar um formato que nenhum leitor entende sujaria a
-   gaveta sem ninguem notar.
+   gaveta sem ninguem notar. Entre as ignoradas esta `abriu/AAAA-MM-DD`: a abertura do dia
+   nao muda nada na tela, e o cache da camada, que a guarda, e tudo o que o marcarAbertura()
+   consulta.
 
    SEM MESCLA COM `em` LOCAL, e sem lapide, pelas mesmas razoes da rotina: a
    entrada e `{chave: true}` e nunca guardou instante, quem decide o relogio e o

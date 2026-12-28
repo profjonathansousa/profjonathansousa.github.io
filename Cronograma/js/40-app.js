@@ -270,6 +270,43 @@ try{
   }, 60000);
 }catch(e){ console.error("busca da entrada falhou:", e); }
 
+/* ---- Abriu hoje (28/12/2026) ----
+   Uma marca por dia, que nao aparece em lugar nenhum: ela diz ao banco que voce ja abriu
+   o Cronograma, e e o que evita, ou apaga, a contagem regressiva da tela bloqueada do
+   iPhone (sql/cron_contagem.sql). E uma DISPENSA, como a da rotina atrasada e a do aviso
+   de metas: abrir o app dispensa o aviso daquela noite.
+
+   UMA VEZ POR DIA, VENHA DE ONDE VIER: a marca que chegou do outro aparelho vale aqui.
+
+   ABRIR NAO E ESTAR ABERTO. No celular, app na tela e voce com ele na mao. No computador
+   a janela fica aberta por dias, e a virada da meia-noite recarrega a pagina sozinha: ali
+   vale o primeiro clique, tecla ou rolagem do dia. Sem essa diferenca, um Mac esquecido
+   ligado diria toda noite que voce abriu, e o cartao nunca apareceria. O widget e o
+   notificador rodam este arquivo sem tela de toque e sem gesto, e por isso nao marcam. */
+var ABERTURA_DE = "";      /* o dia ja marcado: a rolagem chama isto dezenas de vezes */
+function marcarAbertura(){
+  var hoje = ymd(new Date());
+  if(ABERTURA_DE === hoje) return;
+  try{
+    if(typeof SYNC === "undefined" || !SYNC.guarda()) return;
+    ABERTURA_DE = hoje;
+    if(syncCache()[SYNC.chave("dispensa", "abriu/" + hoje)]) return;
+    SYNC.salvarAlteracao("dispensa", "abriu/" + hoje, {},
+                         {fato:true, expira_em: rotinaExpira(hoje, ABERTURA_VIDA_DIAS)});
+    SYNC.drenarFila(true);      /* com a conta ja ligada, sobe agora; senao, o iniciar() a leva */
+  }catch(e){ console.error("abertura do dia:", e); }
+}
+try{
+  if(navigator.maxTouchPoints > 0){
+    var _naTela = function(){ if(document.visibilityState === "visible") marcarAbertura(); };
+    document.addEventListener("visibilitychange", _naTela);
+    _naTela();
+  }
+  ["pointerdown", "keydown", "wheel"].forEach(function(gesto){
+    window.addEventListener(gesto, marcarAbertura, {passive:true});
+  });
+}catch(e){ console.error("abertura do dia:", e); }
+
 /* ---- Fase 9A: a sincronia online, se este aparelho a tiver ligado ----
    ULTIMA LINHA DO BOOT, e de proposito: tudo acima ja rodou, entao um erro aqui
    nao pode deixar a pagina pela metade. E ela devolve na primeira linha quando
