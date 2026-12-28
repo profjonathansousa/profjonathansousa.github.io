@@ -27,7 +27,7 @@ const AVISOS = {
   VAPID: "BFtj6rzJSQXtACGAi-aX4-o8K-Ezr7GqIx6qz3zYuTjmGPhbaERTyxWHi3SotPKvBVVB71nMslj-cqTOmjKURJM"
 };
 
-const APP_VERSION = "2026-12-27-pos-doc-em-dois";
+const APP_VERSION = "2026-12-28-nucleo-e-reserva";
 /* `link` e `painel` NAO sao a mesma coisa, e a diferenca e a Fase 2 inteira.
 
    `painel` e so o botao: leva ao trilho e nao escolhe nada.
@@ -39,6 +39,10 @@ const APP_VERSION = "2026-12-27-pos-doc-em-dois";
    `tambem` (27/12/2026) e a segunda porta: mais um botao, para outro painel, ao
            lado do primeiro. So a rotina do pos-doc usa, que e uma no dia e tem
            dois paineis.
+   `fixa` (28/12/2026) e a leitura que e so daquela rotina: Taylor, nas noites de
+           sabado e domingo. A rotina a mostra ate ela acabar, e depois segue a
+           lista; as outras rotinas a pulam (ver estagioDaRotina). O titulo dessas
+           duas diz o autor da vez, porque o aviso e o widget so mostram o titulo.
    `desde` (27/12/2026) e o dia em que a rotina passa a contar. Antes dele ela
            aparece no Hoje e se marca, mas a revisao de domingo nao a cobra.
 
@@ -90,7 +94,7 @@ const DIAS = {
      ], uber:"Cowork quando der. Na fase de sprint: Momento 1 da EBD aqui"},
   3:{nome:"Quarta", eixo:"Leitura", anchors:[],
      tasks:[
-       {id:"qua-leit", t:"Leitura, 2 h", n:"A lista da politeia; quando ela terminar, o núcleo de religious studies", link:"filosofia", depois:"leituras", desde:"2027-01-08"},
+       {id:"qua-leit", t:"Leitura, 2 h", n:"A lista da politeia, com Herdt logo depois de Laffin. Quando ela terminar, o núcleo de religious studies", link:"filosofia", depois:"leituras", desde:"2027-01-08"},
        {id:"qua-toefl", processo:"toefl", tag:"pulverizado"}
      ], uber:"Cowork quando der."},
   4:{nome:"Quinta", eixo:"Leitura", anchors:[],
@@ -107,14 +111,14 @@ const DIAS = {
        {id:"sab-agentes", t:"Processar o que os agentes trouxeram", n:"Chamadas de publicação, vagas de pós-doc e concursos da semana", link:"concursos"},
        {id:"sab-consol", t:"Consolidar a semana", n:"O que andou, o que fica para a próxima", painel:"pipeline"},
        {id:"sab-tec", t:"Bloco técnico", n:"Dar andamento a 1 projeto: Sites, Canais dark, Ordo App, Workshop", link:"tecnico", ctx:"computador"},
-       {id:"sab-leit", t:"Leitura à noite: Taylor", n:"Perto de 1 h. A Secular Age, introdução e partes I e V, até terminar", painel:"leituras", desde:"2027-01-08"}
+       {id:"sab-leit", get t(){ return tituloDaLeitura("Leitura à noite", this); }, n:"Perto de 1 h. Taylor até terminar; depois, a próxima leitura da lista", link:"leituras", fixa:"rs1-3", desde:"2027-01-08"}
      ], uber:"Cowork quando der, nas duas janelas"},
   0:{nome:"Domingo", eixo:"EBD, igreja & descanso",
      anchors:[{t:"9h00", n:"Escola Bíblica Dominical — IBFC"}],
      tasks:[
        {id:"dom-igreja", t:"Igreja", n:"Culto, ministério, presença"},
        {id:"dom-desc", t:"Descanso", n:"Domingo já traz a revisão da semana; aqui é só descanso."},
-       {id:"dom-leit", t:"Leitura à noite: Taylor", n:"Perto de 1 h. A Secular Age, introdução e partes I e V, até terminar", painel:"leituras", desde:"2027-01-08"}
+       {id:"dom-leit", get t(){ return tituloDaLeitura("Leitura à noite", this); }, n:"Perto de 1 h. Taylor até terminar; depois, a próxima leitura da lista", link:"leituras", fixa:"rs1-3", desde:"2027-01-08"}
      ], uber:"Descanso. Sem Uber, sem TOEFL"}
 };
 const ORDEM_SEMANA = [1,2,3,4,5,6,0];
@@ -229,47 +233,60 @@ const PIPELINE_DEFAULT = [
   {id:"a02", t:"Set · A categoria de \"religião\" e a primeira modernidade", mes:"2026-09", n:"MTSR ou Numen (Brill). Spinoza e Hobbes. Obriga Nongbri, Masuzawa, Harrison e J. Z. Smith.", vida:"arquivado", vidaDesde:"2026-11-19", subs:etapasDaSemente("a02")},
   {id:"a07", t:"Abr · Spinoza, eco do luteranismo?", mes:"2027-04", n:"JAAR ou Kriterion. Em chave genealogica, não de influência. Schmitt, Blumenberg e Löwith.", vida:"arquivado", vidaDesde:"2026-11-19", subs:etapasDaSemente("a07")}
 ];
+/* ====== AS LEITURAS DE RELIGIOUS STUDIES: O NUCLEO E A RESERVA (28/12/2026) ======
+
+   Eram seis blocos com 29 leituras, todos abertos: um mapa do campo, e nao uma lista
+   do que ler. Agora ha uma lista aberta, a do nucleo, e quatro em reserva, cada uma
+   para uma situacao. As 29 leituras tem todas um lugar aqui, menos os sumarios das
+   revistas, que sao da ultima quinta do mes (ver a rotina qui-leit).
+
+   A LISTA EM RESERVA nasce fechada (`vida:"arquivado"`) e diz, no `reserva`, quando
+   abrir. Ela aparece no fim do painel, so para ver, com o botao que a abre: e o mesmo
+   restaurar das outras pecas, e por isso ja atravessa aparelhos. `abreCom` e o artigo
+   da esteira que a abre sozinho, quando chega a vez dele (ver abrirListasDoArtigo).
+
+   A ORDEM AQUI E A DA LEITURA: a lista que voce abriu por um motivo vem antes do
+   nucleo. `apos` e a leitura que vem logo depois de outra, de outra lista: Herdt,
+   depois de Laffin (ver estagioDaRotina). */
 const LEITURAS_DEFAULT = [
-  {id:"l1", t:"A · Clássicos fundadores", n:"Leitura seletiva e boas sínteses. Servem de pano de fundo que a virada crítica problematiza.", subs:[
-    {id:"l1-1", t:"Durkheim · As formas elementares da vida religiosa", st:0},
-    {id:"l1-2", t:"Weber · A ética protestante; Sociologia da religião (ponte natural)", st:0},
-    {id:"l1-3", t:"Otto · O sagrado", st:0},
-    {id:"l1-4", t:"James · As variedades da experiência religiosa", st:0},
-    {id:"l1-5", t:"Eliade · O sagrado e o profano (e por que é criticado)", st:0},
-    {id:"l1-6", t:"W. C. Smith · The Meaning and End of Religion", st:0}
+  {id:"rs2", t:"Teoria e método", n:"", vida:"arquivado", reserva:"Abra quando um programa ou uma vaga pedir teoria e método da religião.", subs:[
+    {id:"rs2-1", t:"Masuzawa · The invention of world religions", st:0},
+    {id:"rs2-2", t:"McCutcheon · Manufacturing religion; Critics, not caretakers", st:0},
+    {id:"rs2-3", t:"J. Z. Smith · Map is not territory", st:0},
+    {id:"rs2-4", t:"W. C. Smith · The meaning and end of religion", st:0},
+    {id:"rs2-5", t:"Harrison · The territories of science and religion", st:0},
+    {id:"rs2-6", t:"Mahmood · Politics of piety; Religious difference in a secular age", st:0}
   ]},
-  {id:"l2", t:"B · A virada crítica", n:"Prioridade máxima. Se o tempo for escasso, é aqui que ele deve ser investido.", subs:[
-    {id:"l2-1", t:"J. Z. Smith · Imagining Religion; Map Is Not Territory (inegociável)", st:0},
-    {id:"l2-2", t:"Asad · Genealogies of Religion + introdução de Formations (inegociável)", st:0},
-    {id:"l2-3", t:"Masuzawa · The Invention of World Religions", st:0},
-    {id:"l2-4", t:"Nongbri · Before Religion", st:0},
-    {id:"l2-5", t:"McCutcheon · Manufacturing Religion; Critics, Not Caretakers", st:0},
-    {id:"l2-6", t:"Geertz · Religion as a Cultural System (dominar o debate Geertz–Asad)", st:0}
+  {id:"rs3", t:"Ética religiosa", n:"", vida:"arquivado", abreCom:"a08", reserva:"Abre sozinha quando chegar a vez do artigo de Gálatas, na esteira. Se precisar antes, abra você.", subs:[
+    {id:"rs3-1", t:"Stout · Ethics after Babel", st:0},
+    {id:"rs3-2", t:"Schweiker · ética teológica comparada", st:0},
+    {id:"rs3-3", t:"Stalnaker · Overcoming our evil", st:0}
   ]},
-  {id:"l3", t:"C · O debate sobre o secular", n:"Sua ponte mais forte: é onde Lutero e Spinoza rendem de imediato.", subs:[
-    {id:"l3-1", t:"Taylor · A Secular Age, ao menos introdução e partes I e V (inegociável)", st:0},
-    {id:"l3-2", t:"Casanova · Public Religions in the Modern World", st:0},
-    {id:"l3-3", t:"Mahmood · Politics of Piety; Religious Difference in a Secular Age", st:0},
-    {id:"l3-4", t:"Harrison · The Territories of Science and Religion", st:0}
+  {id:"rs4", t:"Introdução à religião", n:"", vida:"arquivado", reserva:"Abra quando aparecer uma vaga para ensinar introdução à religião.", subs:[
+    {id:"rs4-1", t:"Durkheim · As formas elementares da vida religiosa", st:0},
+    {id:"rs4-2", t:"Weber · A ética protestante; Sociologia da religião", st:0},
+    {id:"rs4-3", t:"Otto · O sagrado", st:0},
+    {id:"rs4-4", t:"W. James · As variedades da experiência religiosa", st:0},
+    {id:"rs4-5", t:"Eliade · O sagrado e o profano, e por que é criticado", st:0},
+    {id:"rs4-6", t:"Douglas e Turner · vocabulário ritual básico", st:0},
+    {id:"rs4-7", t:"Braun e McCutcheon (org.) · Guide to the study of religion", st:0},
+    {id:"rs4-8", t:"Mark C. Taylor (org.) · Critical terms for religious studies", st:0},
+    {id:"rs4-9", t:"Sharpe · Comparative religion: a history", st:0}
   ]},
-  {id:"l4", t:"D · Ética religiosa", n:"Lar disciplinar do pós-doc. Periódico próprio: Journal of Religious Ethics.", subs:[
-    {id:"l4-1", t:"Stout · Ethics After Babel; Democracy and Tradition", st:0},
-    {id:"l4-2", t:"Herdt · Putting On Virtue", st:0},
-    {id:"l4-3", t:"Schweiker · ética teológica comparada", st:0},
-    {id:"l4-4", t:"Stalnaker · Overcoming Our Evil", st:0}
+  {id:"rs5", t:"Sociologia e antropologia", n:"", vida:"arquivado", reserva:"Abra quando um programa trouxer sociologia ou antropologia da religião.", subs:[
+    {id:"rs5-1", t:"Casanova · Public religions in the modern world", st:0},
+    {id:"rs5-2", t:"Orsi · religião vivida", st:0},
+    {id:"rs5-3", t:"Morgan · cultura material e visual da religião", st:0},
+    {id:"rs5-4", t:"Boyer · Religion explained", st:0},
+    {id:"rs5-5", t:"Chidester e Richard King · crítica pós-colonial do campo", st:0}
   ]},
-  {id:"l5", t:"E · Correntes contemporâneas", n:"Panorama, leitura leve. Reconhecer os contornos para não soar datado.", subs:[
-    {id:"l5-1", t:"Orsi · religião vivida", st:0},
-    {id:"l5-2", t:"Morgan · cultura material e visual da religião", st:0},
-    {id:"l5-3", t:"Boyer · Religion Explained", st:0},
-    {id:"l5-4", t:"Chidester e Richard King · crítica pós-colonial do campo", st:0},
-    {id:"l5-5", t:"Douglas e Turner · vocabulário ritual básico", st:0}
-  ]},
-  {id:"l6", t:"F · Infraestrutura e periódicos", n:"Contínuo e em paralelo a tudo.", subs:[
-    {id:"l6-1", t:"Guide to the Study of Religion (Braun e McCutcheon)", st:0},
-    {id:"l6-2", t:"Critical Terms for Religious Studies (Mark C. Taylor)", st:0},
-    {id:"l6-3", t:"Sharpe · Comparative Religion: A History", st:0},
-    {id:"l6-4", t:"Acompanhar sumários e resenhas: JAAR, MTSR, Religion e JRE", st:0}
+  {id:"rs1", t:"Núcleo de religious studies", n:"Seis leituras. Taylor é a das noites de sábado e domingo, e Herdt vem logo depois de Laffin. As outras começam quando a lista da politeia terminar. Se um texto não estiver à mão, adie-o no botão ⋯.", subs:[
+    {id:"rs1-1", t:"Asad · Genealogies of religion, cap. 1, e introdução de Formations of the secular; com Geertz, Religion as a cultural system", st:0},
+    {id:"rs1-2", t:"Herdt · Putting on virtue, cap. 6", st:0, apos:"filosofia/a13/a13-l1"},
+    {id:"rs1-3", t:"Taylor · A secular age, introdução e partes I e V", st:0},
+    {id:"rs1-4", t:"J. Z. Smith · Imagining religion, introdução e cap. 3", st:0},
+    {id:"rs1-5", t:"Nongbri · Before religion, cap. 5", st:0},
+    {id:"rs1-6", t:"Stout · Democracy and tradition, cap. 3", st:0}
   ]}
 ];
 /* ====== AS LEITURAS DA FILOSOFIA: UMA LISTA POR ARTIGO (27/12/2026) ======
@@ -462,7 +479,7 @@ const PAINEIS = [
   /* `leitura`: a lista de leitura nao e uma sequencia de etapas. O item adiado
      nao tranca a fila (ver estagioDoTrilho). */
   {id:"filosofia",  key:"cron:filosofia",  titulo:"Leituras · filosofia", sub:"uma lista por artigo", seed:FILOSOFIA_DEFAULT, aberto:false, peso:"medio", leitura:true},
-  {id:"leituras",   key:"cron:leituras",   titulo:"Leituras · religious studies", sub:"mapa do campo", seed:LEITURAS_DEFAULT,   aberto:false, peso:"medio", leitura:true},
+  {id:"leituras",   key:"cron:leituras",   titulo:"Leituras · religious studies", sub:"o núcleo e as listas em reserva", seed:LEITURAS_DEFAULT,   aberto:false, peso:"medio", leitura:true},
   {id:"candidatura",key:"cron:candidatura",titulo:"Doutorado no exterior (PhD)", sub:"dossê, cartas e entrevista", seed:CANDIDATURA_DEFAULT, aberto:false, peso:"alto"},
   {id:"posdoc",     key:"cron:posdoc",     titulo:"Pós-doc no Brasil",   sub:"FAPERJ e FAPESP", seed:POSDOC_DEFAULT, aberto:false, peso:"alto"},
   /* `modelo`: neste painel o item novo e a ficha de uma chamada, e nasce com os passos. */

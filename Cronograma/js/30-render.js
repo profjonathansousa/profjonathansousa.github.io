@@ -265,7 +265,7 @@ function renderProcessos(){
        ate a prova; um trilho conta os dias desde o ultimo avanco, e pode nao
        ter nenhum ainda. */
     const dias = (r && typeof r.dias === "number")
-      ? r.dias+" dia"+(r.dias===1?"":"s") : "\u2014";
+      ? (r.dias===0 ? "hoje" : r.dias+" dia"+(r.dias===1?"":"s")) : "\u2014";
     h += '<details class="proc" '+(aberto?"open":"")+
          ' ontoggle="alternarProcesso(\''+P.id+'\', this.open)">'+
          '<summary><span class="proc-t">'+escapeHtml(P.titulo)+'</span>'+
@@ -635,13 +635,12 @@ function renderHoje(){
     /* `painel` NAVEGA E NAO ESCOLHE. E o que sobrou das rotinas academicas
        depois da Fase 2: o botao continua levando ao trilho, mas quem diz em
        qual artigo trabalhar e a prioridade, la em cima. */
-    const alvoPainel = painelDaRotina(t);
+    const prox = estagioDaRotina(t), alvoPainel = prox ? prox.pid : painelDaRotina(t);
     if(alvoPainel){
       const P=painelDef(alvoPainel);
       /* `link` ainda desenha o estagio, mas so onde nao ha escolha a fazer.
          Com dois projetos ativos o trilhoSemEscolha devolve null e a rotina
-         fica sendo rotina. */
-      const prox = t.link ? trilhoSemEscolha(alvoPainel) : null;
+         fica sendo rotina. Nas leituras, ver estagioDaRotina. */
       if(t.link==="pipeline" && pc){
         extra+=`<div class="task-live">${pc.proxima?"a seguir \u00b7 ":""}${escapeHtml(pc.curto)}</div>`;
       }
@@ -1636,6 +1635,10 @@ function tocarVidaProj(pid,pr){
                           {vida: pr.vida, vidaDesde: pr.vidaDesde || ""}, instanteISO());
 }
 function delProj(pid,projId){if(!confirm("Arquivar este item e tudo o que est\u00e1 dentro dele?\n\nNada \u00e9 apagado \u2014 ele vai para Encerrados, no fim da aba Trilhos, e pode ser restaurado."))return;
+  arquivarProj(pid,projId);}
+/* Sem pergunta: e o que a lista de leitura usa para voltar a reserva, com um toque e
+   sem perder marca nenhuma (28/12/2026). */
+function arquivarProj(pid,projId){
   var p=getProjs(pid);var pr=acharProj(p,projId);if(!pr)return;
   pr.vida="arquivado";pr.vidaDesde=ymd(now);
   setProjs(pid,p);tocarVidaProj(pid,pr);renderPainel(pid);renderArquivo();renderTrilhos();sincronizarHoje(pid);}
@@ -1733,8 +1736,22 @@ function renderPainel(pid){
          '<button class="del" onclick="delSub(\''+pid+'\',\''+p.id+'\',\''+x.id+'\')" aria-label="Arquivar subtarefa">&times;</button></div>';
     });
     h+='<button class="add-sub" onclick="addSub(\''+pid+'\',\''+p.id+'\')">+ subtarefa</button>'+
-       '<button class="del-proj" onclick="delProj(\''+pid+'\',\''+p.id+'\')">remover este item</button>'+
+       (p.reserva ? '<button class="del-proj" onclick="arquivarProj(\''+pid+'\',\''+p.id+'\')">guardar na reserva</button>'
+                  : '<button class="del-proj" onclick="delProj(\''+pid+'\',\''+p.id+'\')">remover este item</button>')+
        '</div></details>';
+  });
+  /* AS LISTAS EM RESERVA (28/12/2026): no fim do painel, so para ver, com o botao que
+     abre. Tracejadas como o modelo da ficha: ainda nao pedem nada. */
+  (getProjs(pid)||[]).forEach(function(p){
+    if(!p.reserva || !estaArquivado(p)) return;
+    var ls=vivos(p.subs), lidas=ls.filter(function(x){return x.st===2;}).length;
+    h+='<details class="proj modelo" data-proj="'+pid+'/'+p.id+'" '+(projAberto(pid,p.id,false)?"open":"")+
+       ' ontoggle="setProjAberto(\''+pid+'\',\''+p.id+'\',this.open)">'+
+       '<summary class="proj-head"><div class="proj-name">'+escapeHtml(p.t)+'</div><span class="proj-meta">'+
+       '<span class="proj-prog">reserva</span><span class="proj-prog">'+(lidas?lidas+"/":"")+ls.length+'</span></span></summary>'+
+       '<div class="proj-body"><div class="proj-note">'+escapeHtml(p.reserva)+'</div><ul class="modelo-passos">'+
+       ls.map(function(x){ return '<li>'+escapeHtml(x.t)+(x.st===2?" \u00b7 lida":"")+'</li>'; }).join("")+'</ul>'+
+       '<button class="add-row" onclick="restaurarProj(\''+pid+'\',\''+p.id+'\')">Abrir esta lista</button></div></details>';
   });
   var M=(painelDef(pid)||{}).modelo;
   if(M){

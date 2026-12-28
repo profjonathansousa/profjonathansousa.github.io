@@ -119,11 +119,19 @@ escrever em dia livre. Dois campos novos da rotina servem a isso:
 
 - **`depois`** — o painel que assume quando não sobra o que ler no do `link`. A
   leitura de quarta e quinta aponta para a lista do artigo e, quando ela acaba,
-  para o religious studies. Quem decide é `painelDaRotina(t)`, e o Hoje e o motor
-  de prioridades perguntam a ela, nunca ao `link` direto.
+  para o religious studies. Quem decide o painel é `painelDaRotina(t)`.
 - **`desde`** — o dia em que a rotina passa a contar. Antes dele ela aparece no
   Hoje e se marca, mas a revisão de domingo não a cobra. As leituras contam a
   partir de 08/01/2027.
+- **`fixa`** (28/12/2026) — a leitura que é só daquela rotina: Taylor, nas noites
+  de sábado e domingo. Ela aparece ali até terminar, e nos outros dias a vez passa
+  por cima dela. O título dessas duas rotinas diz o autor da vez (`tituloDaLeitura`),
+  porque o aviso e o widget só mostram o título.
+
+**Qual leitura a rotina mostra** (`estagioDaRotina`): a `fixa` dela; senão, a que vem
+logo depois de outra já lida (`apos`, na própria leitura: Herdt, depois de Laffin);
+senão, a da vez na lista. O texto adiado cede a vez nos três casos. O Hoje e o motor
+de prioridades perguntam a esta função, nunca ao `link` direto.
 
 A rotina do pós-doc, na terça, serve a dois painéis, e por isso tem **`tambem`**: a
 segunda porta, um botão ao lado do `link`. Serve só para levar até lá. Quem escolhe
@@ -377,10 +385,12 @@ Um projeto de trilho vira processo por `processoDeTrilho(pid, pr)`, que adapta
 `onde` e `prova`, mais o `estagioDoTrilho()` de sempre. **Nenhum metadado novo,
 nenhum cadastro paralelo, nenhuma chave de `localStorage`, nenhum tipo de toque.**
 
-**Iniciado é uma definição só.** `projetoComecou(pr)` — algum subitem com `em`
-preenchido ou `st > 0` — é a mesma regra que o motor de prioridades e as
-retomadas já aplicavam. Nomeá-la é o que impede a aba de discordar do motor
-sobre o mesmo projeto. Concluído fica de fora.
+**Iniciado é uma definição só.** `projetoComecou(pr)` — alguma etapa em andamento ou
+feita (`st > 0`) — é a mesma regra do motor de prioridades e das retomadas. Nomeá-la
+é o que impede a aba de discordar do motor sobre o mesmo projeto. Concluído fica de
+fora. Até 28/12/2026 bastava a data (`em`): uma etapa marcada e logo desmarcada punha
+o bloco em Processos, e ele era cobrado como parado. Adiar também não inicia. O número
+à direita do cartão são os dias do calendário desde a última mudança ("hoje", se foi hoje).
 
 **O processo derivado é somente leitura.** `acaoDoDia()` devolve `null` e
 `acoes()` devolve vazio, as duas por decisão:
@@ -451,11 +461,12 @@ novo recebe os passos quando a ficha ainda não existe. Por isso, ao criar um it
 
 **O painel guardado em que ninguém mexeu se renova** (`renovarIntocado`, no
 `10-nucleo.js`). O que sai da semente não sai do aparelho: a cópia guardada continua
-com o bloco antigo. Na primeira abertura da versão, antes do `mesclarEntrada`, a cópia
-do `posdoc` sem nenhum sinal seu (etapa marcada, item seu, nome trocado, arquivo, ou
-marca recebida de outro aparelho) dá lugar à semente. Com qualquer sinal, fica como
-está. Um painel publicado no `entrada.json` não deve passar por aqui: os textos dele
-não vêm da semente.
+com o bloco antigo. Na primeira abertura da versão, antes do `mesclarEntrada`, cada
+bloco do `posdoc` e das `leituras` sem nenhum sinal seu (etapa marcada ou adiada, item
+seu, nome trocado, arquivo, ou decisão recebida de outro aparelho) dá lugar à semente.
+O bloco com sinal fica como está; se já saiu da semente, vai para o fim do painel. A
+marca desfeita não é sinal: só deixou a data. Um painel publicado no `entrada.json` não
+deve passar por aqui: os textos dele não vêm da semente.
 
 Testes: `teste_sync.js`, seção 85; `teste_hoje.js`, seção 48b (as duas portas).
 
@@ -464,6 +475,28 @@ na esteira (`a13`, a politeia), e o id da leitura é `<peça>-l<n>`, para não s
 confundir com o da etapa. Em 2027 só a lista da politeia fica aberta; as outras
 entram no `FILOSOFIA_DEFAULT` quando a peça abrir. A lista diz o que ler, e não o
 que falta obter.
+
+**As de religious studies são um núcleo e quatro listas em reserva (28/12/2026).** Eram
+seis blocos abertos com 29 leituras. Agora só o núcleo (`rs1`, seis leituras) está
+aberto; teoria e método, ética religiosa, introdução à religião, e sociologia e
+antropologia (`rs2` a `rs5`) esperam a situação que pede cada uma.
+
+- **A lista em reserva** tem o campo `reserva`, com o texto que diz quando abrir, e
+  nasce `vida: "arquivado"`. Aparece no fim do painel, tracejada e sem ponto para
+  marcar, com o botão "Abrir esta lista". Abrir é o `restaurarProj` de sempre, e
+  guardar é o `arquivarProj`, sem pergunta: as duas decisões atravessam aparelhos pelo
+  `estrutura_proj`, e as leituras feitas ficam.
+- **Ela não encerrou.** Não entra em "Encerrados" nem na conta dele, e o
+  `publicarEstruturaAntiga` não a manda ao banco: nascer fechada é desenho, e não
+  decisão.
+- **`abreCom`** é a peça da esteira que abre a lista sozinha, quando chega a vez dela ou
+  quando ela é iniciada (`abrirListasDoArtigo`, em cada abertura do app). A de ética
+  religiosa abre com a `a08`. Isso não escreve no banco e só vale enquanto não houver
+  decisão sua sobre a lista.
+- **A ordem do painel é a da leitura.** Com mais de uma lista aberta, a que você abriu
+  vem antes do núcleo.
+
+Testes: `teste_hoje.js`, seções 48 e 48c; `teste_sync.js`, seção 86.
 
 ### Conclusão automática
 
@@ -2279,7 +2312,8 @@ qualquer painel, com a data em que foi arquivado (`vidaDesde`). Antes ela
 mostrava só o dia do mês. A concluída abre e mostra as etapas com o mesmo ponto
 do painel, que é como se reabre; a arquivada tem o botão restaurar. Os ids do
 HTML (`#arquivo`, `#painel-arquivo`) e a chave `cron:painel-open:arquivo` não
-mudaram, para não perder o aberto/fechado de cada aparelho.
+mudaram, para não perder o aberto/fechado de cada aparelho. A lista de leitura em
+reserva é arquivada por dentro, mas não entra aqui: ela espera no próprio painel.
 
 Testes: `teste_sync.js`, seção 79.
 

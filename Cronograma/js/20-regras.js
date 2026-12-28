@@ -201,19 +201,17 @@ function processoDef(pid){
    dados que ja existem. NENHUM METADADO NOVO, nenhuma chave de localStorage,
    nenhum tipo de toque, nenhum cadastro paralelo.
 
-   COMECADO E UMA DEFINICAO SO: algum subitem com `em` preenchido ou st > 0.
-   E exatamente a regra que classificarProjeto e retomadas() ja aplicavam em
-   linha, e nomea-la aqui e o que impede a aba de inventar um segundo criterio
-   de "iniciado" e discordar do motor sobre o mesmo projeto. Aqueles dois
-   seguem com o calculo em linha — eles o fazem no mesmo laco em que apuram
-   `ultimo` e `temAtivo`, e troca-los por esta chamada custaria uma segunda
-   varredura sem mudar um resultado. */
+   COMECADO E UMA DEFINICAO SO: alguma etapa em andamento ou feita. O motor e as
+   retomadas usam a mesma, em linha, no laco em que apuram `ultimo` e `temAtivo`.
+
+   ATE 28/12/2026 BASTAVA A DATA. Uma etapa marcada e desmarcada em seguida guarda o
+   `em` do ultimo toque, e um projeto em que nada foi feito aparecia como em curso e
+   era cobrado como parado. A data diz quando voce mexeu; o que diz se comecou e a
+   marca. Pelo mesmo motivo, adiar uma etapa nao comeca o projeto. */
 function projetoComecou(pr){
   var subs = (pr && pr.subs) || [];
   for(var i=0;i<subs.length;i++){
-    var x = normSub(subs[i]);
-    if(x.em) return true;
-    if(x.st > 0) return true;
+    if(normSub(subs[i]).st > 0) return true;
   }
   return false;
 }
@@ -222,30 +220,29 @@ function projetoComecou(pr){
    usa-lo aqui seria inventar tamanho. Subitem "nao se aplica" sai da conta —
    ele nao e etapa que falta, e etapa que nao existe para este projeto. */
 function resumoDoTrilho(pid, pr){
-  var total = 0, feito = 0, ultimo = "", posAtual = 0;
+  var total = 0, feito = 0, ultimo = "", pos = {};
   (pr.subs || []).forEach(function(sx){
     var x = normSub(sx);
     if(x.em && x.em > ultimo) ultimo = x.em;
     if(x.vida === "inaplicavel" || estaArquivado(x)) return;
-    total++;
-    if(x.st === 2){ feito++; return; }
-    /* A POSICAO DA ETAPA ATUAL NAO SE DEDUZ DA CONTAGEM. `feito + 1` so acerta
-       quando as conclusoes sao um prefixo da lista, e nao sao: fechar a etapa 3
-       antes da 2 e comum na esteira, e ali `feito + 1` apontaria a 3 enquanto o
-       estagioDoTrilho — que devolve a PRIMEIRA nao concluida — aponta a 2, e a
-       tela se contradiria. Entao a posicao vem da mesma regra do estagio: a
-       primeira ainda aberta. O `feito` continua sendo a contagem real. */
-    if(!posAtual) posAtual = total;
+    pos[x.id] = ++total;
+    if(x.st === 2) feito++;
   });
-  var et = estagioDoTrilho(pid, pr.id);
+  /* A POSICAO DA ETAPA ATUAL NAO SE DEDUZ DA CONTAGEM. `feito + 1` so acerta quando
+     as conclusoes sao um prefixo da lista, e nao sao: fechar a etapa 3 antes da 2 e
+     comum na esteira. A posicao vem da propria etapa que o estagioDoTrilho aponta, e
+     por isso a tela nao se contradiz nem na lista de leitura, que pula a adiada. */
+  var et = estagioDoTrilho(pid, pr.id), posAtual = (et && !et.concluido && pos[et.subId]) || 0;
   return {
     /* "Etapa 3 de 6" e uma CONTAGEM, nao uma sintese: o texto da etapa nunca e
        reescrito. Ele aparece verbatim no corpo, na linha "Agora". */
     fase: !total ? "sem etapas"
-        : posAtual ? ("Etapa " + posAtual + " de " + total)
+        : posAtual ? ((ehLeitura(pid) ? "Leitura " : "Etapa ") + posAtual + " de " + total)
         : "sem etapa aberta",
     feito: feito, total: total, falta: total - feito,
-    dias: ultimo ? diasDesde(ultimo) : null,
+    /* Dias do calendario, e nunca negativo: `now` e a hora em que a pagina abriu, e o
+       que se marca depois dela dava "-1 dias" (28/12/2026). */
+    dias: isFinite(Date.parse(ultimo)) ? Math.max(0, -diasAte(ymd(new Date(ultimo)))) : null,
     estagio: (et && !et.concluido) ? et : null
   };
 }
@@ -260,9 +257,9 @@ function corpoDoTrilho(pid, pr){
      painel repetindo-se. A lista NAO perdeu nada — ela ja destaca a etapa
      corrente pelo rotulo e pela classe .agora, que e a mesma marcacao visual.
      O `atual` continua sendo calculado, e continua sendo ele quem marca. */
-  h += '<div class="g-grupo primeiro">Etapas <em>\u00b7 ' +
+  h += '<div class="g-grupo primeiro">' + (ehLeitura(pid) ? "Leituras" : "Etapas") + ' <em>\u00b7 ' +
        r.feito + ' de ' + r.total + ' conclu\u00eddas</em></div>';
-  (pr.subs || []).forEach(function(sx){
+  vivos(pr.subs).forEach(function(sx){
     var x = normSub(sx);
     /* O SELO DIZ DE QUEM DEPENDE A ETAPA. Os dois campos vem do entrada.json e
        estao preenchidos nos 78 subitens: `prova` diz quem fecha (estrela e
@@ -272,7 +269,8 @@ function corpoDoTrilho(pid, pr){
       ? '<span class="pr-estrela">' + TRILHO_PROVA[x.prova] + '</span>' : "";
     var onde = x.onde ? '<span class="sub-onde">' + escapeHtml(x.onde) + '</span>' : "";
     var marca = x.vida === "inaplicavel" ? "n\u00e3o se aplica"
-              : x.st === 2 ? "feita" : (x.id === atual ? "agora" : "falta");
+              : x.st === 2 ? (ehLeitura(pid) ? "lida" : "feita")
+              : x.id === atual ? "agora" : (x.st === 1 ? "em curso" : "falta");
     h += '<div class="proc-linha' + (x.id === atual ? ' agora' : '') + '">' +
          '<span class="pl-r">' + marca + '</span>' +
          '<span class="pl-v">' + escapeHtml(x.t || "") + ' ' + onde + selo + '</span></div>';
@@ -287,7 +285,8 @@ function corpoDoTrilho(pid, pr){
 function processoDeTrilho(pid, pr){
   return {
     id: "trilho:" + pid + "/" + pr.id,
-    titulo: pr.t || pr.id,
+    /* A lista do artigo tem o nome do artigo: sem isto os dois sairiam iguais. */
+    titulo: (ehLeitura(pid) ? "Leituras \u00b7 " : "") + (pr.t || pr.id),
     resumo:    function(){ return resumoDoTrilho(pid, pr); },
     acaoDoDia: function(){ return null; },
     linhas:    function(){ return ""; },
@@ -540,7 +539,7 @@ function paradoPorDecisao(x){
   return !(/^\d{4}-\d{2}-\d{2}$/.test(x.voltar_em || "") && x.voltar_em <= ymd(now));
 }
 function estagioDoTrilho(pid, projId){
-  var projs = vivos(getProjs(pid)), leitura = ehLeitura(pid), parado = null;
+  var projs = vivos(getProjs(pid)), leitura = ehLeitura(pid), parado = null, fixa = null;
   for(var i=0;i<projs.length;i++){
     var pr = projs[i];
     if(projId){ if(pr.id !== projId) continue; }
@@ -552,17 +551,19 @@ function estagioDoTrilho(pid, projId){
       var et = {pid:pid, projId:pr.id, projT:pr.t, subId:x.id, subT:x.t, st:x.st,
                 vida:x.vida, motivo:x.motivo, prova:x.prova||"", em:x.em||""};
       if(leitura && paradoPorDecisao(x)){ parado = parado || et; continue; }
+      /* A que e de outra rotina (`fixa`, em DIAS) so entra se nao sobrar mais nada. */
+      if(leitura && ehLeituraFixa(x.id)){ fixa = fixa || et; continue; }
       return et;
     }
     /* So restou o que voce parou: ele aparece, com o selo, em vez de "concluido".
        Sem projeto pedido, uma lista parada nao esconde a seguinte. */
-    if(parado){ if(projId) return parado; continue; }
+    if(fixa || parado){ if(projId) return fixa || parado; continue; }
     /* Pedido por projeto e o projeto acabou: dizer "concluido" e diferente de
        devolver nada. Prioridade apontada para um artigo pronto merece dizer
        que ele esta pronto, e nao sumir da tela sem explicacao. */
     if(projId) return {pid:pid, projId:pr.id, projT:pr.t, concluido:true};
   }
-  return parado;                       /* null quando nao ha nada, nem parado */
+  return fixa || parado;               /* null quando nao ha nada, nem parado */
 }
 function proximaDoTrilho(pid){ return estagioDoTrilho(pid, null); }
 
@@ -576,6 +577,8 @@ function projetosAtivos(pid){
   return vivos(getProjs(pid)).filter(function(pr){ return !projConcluido(pr); });
 }
 function trilhoSemEscolha(pid){
+  /* Nas listas de leitura a ordem ja e a escolha: le-se a primeira aberta (28/12/2026). */
+  if(ehLeitura(pid)) return proximaDoTrilho(pid);
   var ativos = projetosAtivos(pid);
   return ativos.length === 1 ? estagioDoTrilho(pid, ativos[0].id) : null;
 }
@@ -583,17 +586,75 @@ function trilhoSemEscolha(pid){
    `painel` dela. A rotina de leitura tem dois: a lista do artigo e, quando nao
    sobra o que ler nela, a do `depois`. A lista toda lida e a que so tem texto
    adiado passam a vez do mesmo jeito; quando o texto volta, a vez volta. */
-function temOQueLer(pid){
-  return projetosAtivos(pid).some(function(pr){
+function temOQueLer(pid){ return !!acharLeitura(pid, function(){ return true; }); }
+/* A primeira leitura por fazer, nas listas abertas do painel, que passa no teste. */
+function acharLeitura(pid, teste){
+  var achou = null;
+  projetosAtivos(pid).some(function(pr){
     return vivos(pr.subs).some(function(s){
       var x = normSub(s);
-      return x.st !== 2 && x.vida !== "inaplicavel" && !paradoPorDecisao(x);
+      if(x.st === 2 || x.vida === "inaplicavel" || paradoPorDecisao(x) || !teste(x)) return false;
+      achou = {pid:pid, projId:pr.id, projT:pr.t, subId:x.id, subT:x.t, st:x.st,
+               vida:x.vida, motivo:x.motivo, prova:x.prova||"", em:x.em||""};
+      return true;
     });
   });
+  return achou;
 }
 function painelDaRotina(t){
   if(t.link && t.depois && !temOQueLer(t.link)) return t.depois;
   return t.link || t.painel || "";
+}
+/* QUAL ETAPA A ROTINA MOSTRA (28/12/2026). Fora das leituras, a de sempre: a do painel
+   em que nao ha escolha a fazer. Nas leituras, nesta ordem:
+
+     1. a que e so dela (`fixa`): Taylor, nas noites de sabado e domingo, ate acabar;
+     2. a que vem logo depois de outra ja lida (`apos`): Herdt, depois de Laffin,
+        mesmo com a lista do artigo pela metade;
+     3. a da vez, na lista do artigo e, quando ela acaba, na do `depois`.
+
+   Adiar vale nas tres: o texto que nao esta a mao passa a vez. */
+function ehLeituraFixa(subId){
+  return Object.keys(DIAS).some(function(d){ return DIAS[d].tasks.some(function(t){ return t.fixa === subId; }); });
+}
+function jaLida(endereco){
+  var k = String(endereco).split("/"), x = acharSub(getProjs(k[0]), k[1], k[2]);
+  return !!x && x.st === 2;
+}
+function estagioDaRotina(t){
+  if(!t.link) return null;
+  return (t.fixa && acharLeitura(t.link, function(x){ return x.id === t.fixa; })) ||
+         (t.depois && acharLeitura(t.depois, function(x){ return x.apos && jaLida(x.apos); })) ||
+         trilhoSemEscolha(painelDaRotina(t));
+}
+/* "Leitura a noite: Taylor". O texto da leitura e sempre "Autor \u00b7 Obra"; o que voce
+   escrever de outro jeito fica so na linha da leitura. */
+function tituloDaLeitura(base, t){
+  var e = estagioDaRotina(t), p = String((e && !e.concluido && e.subT) || "").split(" \u00b7 ");
+  return p.length > 1 ? base + ": " + p[0] : base;
+}
+/* A LISTA QUE ABRE COM O ARTIGO (28/12/2026). Quando chega a vez dele na esteira, ou
+   quando voce o comeca antes, a lista em reserva que o cita (`abreCom`) abre sozinha.
+
+   SO ENQUANTO VOCE NAO DECIDIU NADA SOBRE ELA. Abrir ou guardar com a mao deixa uma
+   linha no banco, e dai em diante vale a sua decisao. Aqui nao se manda nada ao banco:
+   a esteira e a mesma em todo aparelho, e todos chegam a mesma resposta. Por isso o
+   artigo ja pronto tambem conta: num aparelho novo a lista abre como nos outros. */
+function abrirListasDoArtigo(){
+  var cache = (typeof syncCache === "function") ? (syncCache() || {}) : {}, pc = pecaDoMes(), n = 0;
+  PAINEIS.forEach(function(P){
+    var ps = getProjs(P.id) || [], mudou = false;
+    ps.forEach(function(p){
+      if(!p.abreCom || !estaArquivado(p)) return;
+      if(cache[SYNC.chave("estrutura_proj", P.id + "/" + p.id + "#vida")]) return;
+      var art = acharProj(getProjs("pipeline"), p.abreCom);
+      if(!art || estaArquivado(art)) return;
+      if(!projetoComecou(art) && !(pc && pc.id === art.id)) return;
+      p.vida = "ativo"; mudou = true; n++;
+    });
+    if(mudou) setProjs(P.id, ps);
+  });
+  return n;
 }
 
 /* ==================== PRIORIDADES — Fase 2 ====================
@@ -673,7 +734,7 @@ function candidatoDoMotor(P, pr){
   var ultimo = "", comecou = false, temAtivo = false, adiadoAte = "";
   (pr.subs || []).forEach(function(sx){
     var x = normSub(sx);
-    if(x.em){ comecou = true; if(x.em > ultimo) ultimo = x.em; }
+    if(x.em > ultimo) ultimo = x.em;
     if(x.st > 0) comecou = true;
     if(x.st === 2) return;
     if(x.vida === "inaplicavel" || x.vida === "abandonado" || estaArquivado(x)) return;
@@ -786,9 +847,8 @@ function motorDePrioridades(manuais){
      coisa duas vezes na mesma tela. */
   var naRotina = {};
   ((DIAS[todayIdx] || {}).tasks || []).forEach(function(t){
-    if(!t.link) return;
-    var alvo = painelDaRotina(t), e = trilhoSemEscolha(alvo);
-    if(e && e.projId) naRotina[alvo + "/" + e.projId] = true;
+    var e = estagioDaRotina(t);
+    if(e && e.projId) naRotina[e.pid + "/" + e.projId] = true;
   });
 
   var vistos = {}, saida = [];
@@ -924,7 +984,7 @@ function retomadas(limite){
       var ultimo = "", comecou = false, temAtivo = false;
       (pr.subs || []).forEach(function(sx){
         var x = normSub(sx);
-        if(x.em){ comecou = true; if(x.em > ultimo) ultimo = x.em; }
+        if(x.em > ultimo) ultimo = x.em;
         if(x.st > 0) comecou = true;
         if(x.st === 2) return;
         if(x.vida === "inaplicavel" || x.vida === "abandonado" || estaArquivado(x)) return;

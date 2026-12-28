@@ -4565,19 +4565,27 @@ console.log("\n=== 85. O pos-doc em dois paineis, e a ficha de cada chamada (27/
   ok(ids(C, "posdoc") === "pd1 pd2 pd4" && C.getProjs("posdoc")[2].subs.length === 3, "2. a copia em que ninguem mexeu se renova", ids(C, "posdoc"));
   C = abre(null, {"cron:entrada": JSON.stringify(ENTRADA_VELHA)});
   ok(ids(C, "posdoc") === "pd1 pd2 pd4", "   e a publicacao antiga, ainda guardada, nao traz o bloco de volta", ids(C, "posdoc"));
+  /* 3. BASTA UM SINAL PARA O BLOCO FICAR, e so ele: os outros se renovam. O que saiu da
+     semente vai para o fim. */
+  const pd = (ps, id) => ps.find(p => p.id === id);
   const mexidas = {
-    "etapa marcada": ps => { ps[0].subs[2].st = 1; },
-    "etapa desmarcada, com data": ps => { ps[2].subs[0].em = "2026-12-27T21:00:00.000Z"; },
-    "etapa adiada": ps => { ps[1].subs[0].vida = "adiado"; },
-    "bloco arquivado": ps => { ps[1].vida = "arquivado"; },
-    "item seu": ps => { ps.push({id: "p9", t: "Meu", origem: "manual", subs: []}); },
-    "etapa sua": ps => { ps[2].subs.push({id: "s9", t: "Minha", st: 0, origem: "manual"}); },
-    "nome seu": ps => { ps[0].t = "FAPERJ"; }
+    "etapa marcada": ps => { pd(ps, "pd3").subs[0].st = 1; },
+    "etapa adiada": ps => { pd(ps, "pd3").subs[0].vida = "adiado"; },
+    "bloco arquivado": ps => { pd(ps, "pd3").vida = "arquivado"; },
+    "etapa sua": ps => { pd(ps, "pd3").subs.push({id: "s9", t: "Minha", st: 0, origem: "manual"}); },
+    "submetido": ps => { pd(ps, "pd3").submetida = "2026-12-01"; }
   };
-  const perdeu = Object.keys(mexidas).filter(k => ids(abre(mexidas[k]), "posdoc").indexOf("pd1 pd2 pd3 pd4") !== 0);
-  ok(perdeu.length === 0, "3. com qualquer sinal seu, o painel fica como esta", perdeu);
-  const noCache = {}; noCache[N.SYNC.chave("item", "posdoc/pd3/pd3-1")] = {valor: {st: 1}, del: false, em: "2026-12-27T21:00:00.000Z", aparelho: "mac"};
-  ok(ids(abre(null, {"cron:sync-cache": JSON.stringify(noCache)}), "posdoc") === "pd1 pd2 pd3 pd4", "   inclusive a marca recebida do outro aparelho");
+  const perdeu = Object.keys(mexidas).filter(k => { const X = abre(mexidas[k]);
+    return ids(X, "posdoc") !== "pd1 pd2 pd4 pd3" || pd(X.getProjs("posdoc"), "pd4").subs.length !== 3; });
+  ok(perdeu.length === 0, "3. o bloco com um sinal seu fica, no fim, e os outros se renovam", perdeu);
+  C = abre(ps => { ps[0].t = "FAPERJ"; ps[1].subs[0].t = "Do meu jeito"; ps.push({id: "p9", t: "Meu", origem: "manual", subs: []}); });
+  ok(ids(C, "posdoc") === "pd1 pd2 pd4 p9" && C.getProjs("posdoc")[0].t === "FAPERJ" && C.getProjs("posdoc")[1].subs[0].t === "Do meu jeito",
+     "   o nome que voce trocou e o item que voce criou tambem", ids(C, "posdoc"));
+  ok(ids(abre(ps => { pd(ps, "pd3").subs[0].em = "2026-12-27T21:00:00.000Z"; }), "posdoc") === "pd1 pd2 pd4", "   a marca desfeita, que so deixou a data, nao segura o bloco");
+  const noCache = v => { const c = {}; c[N.SYNC.chave("item", "posdoc/pd3/pd3-1")] = {valor: v, del: false, em: "2026-12-27T21:00:00.000Z", aparelho: "mac"}; return {"cron:sync-cache": JSON.stringify(c)}; };
+  ok(ids(abre(null, noCache({st: 1, vida: "ativo"})), "posdoc") === "pd1 pd2 pd4 pd3" && ids(abre(null, noCache({st: 0, vida: "adiado"})), "posdoc") === "pd1 pd2 pd4 pd3" &&
+     ids(abre(null, noCache({st: 0, vida: "ativo"})), "posdoc") === "pd1 pd2 pd4",
+     "   e o mesmo vale para a marca recebida do outro aparelho");
   C = abre(null, {"cron:cache-reaplicado": JSON.stringify(vm.runInContext("APP_VERSION", N))});
   ok(ids(C, "posdoc") === "pd1 pd2 pd3 pd4", "   e so na primeira abertura de cada versao", ids(C, "posdoc"));
 
@@ -4636,6 +4644,42 @@ console.log("\n=== 85. O pos-doc em dois paineis, e a ficha de cada chamada (27/
   ok(nasceu.length === 1 && nasceu[0].id === "vg-fonte-1-2" && nasceu[0].t === "Fellow, Universidade W \u00b7 at\u00e9 31/10/2027",
      "   a ficha leva o nome, a instituicao e o prazo, e um id que cabe na chave", nasceu.map(p => [p.id, p.t]));
   ok(botao({id: "fonte/1'2"}) === "ver", "   e o botao passa a leva-lo a ela");
+}
+
+console.log("\n=== 86. As listas de religious studies atravessam aparelhos (28/12/2026) ===");
+{
+  const srv = criarServidor(), pid = "leituras";
+  const abertas = X => X.vivos(X.getProjs(pid)).map(p => p.id).join(" ");
+  /* O aparelho de antes: seis blocos, um deles marcado e desmarcado. */
+  const SEIS = "123456".split("").map(k => ({id: "l" + k, t: "Bloco " + k, n: "x", subs: [{id: "l" + k + "-1", t: "Leitura", st: 0}, {id: "l" + k + "-2", t: "Outra", st: 0}]}));
+  const antes = (mexe, mais) => { const ps = JSON.parse(JSON.stringify(SEIS)); ps[0].subs[0].em = "2026-09-01T12:00:00.000Z"; if (mexe) mexe(ps);
+    return {storage: Object.assign({"cron:leituras": JSON.stringify(ps)}, mais || {})}; };
+  const linha = (chave, valor) => { const c = {}; c["item\u241f" + chave] = {valor: valor, del: false, em: "2026-09-01T12:00:00.000Z", aparelho: "cel"}; return {"cron:sync-cache": JSON.stringify(c)}; };
+  const A = criarAparelho("cel", srv, antes(null, linha("leituras/l1/l1-1", {st: 0, vida: "ativo"}))).__conectar();
+  ok(A.getProjs(pid).map(p => p.id).join(" ") === "rs2 rs3 rs4 rs5 rs1" && abertas(A) === "rs1", "1. os seis blocos sem leitura feita dao lugar as listas novas", A.getProjs(pid).map(p => p.id));
+  const M = criarAparelho("cel2", srv, antes(ps => { ps[1].subs[0].st = 2; }));
+  ok(abertas(M) === "rs1 l2" && M.getProjs(pid).find(p => p.id === "l2").subs[0].st === 2, "   e o que tivesse uma leitura feita ficaria, no fim", abertas(M));
+
+  /* 2. A reserva nasce fechada, e isso nao e decisao: nada sobe. */
+  const sobe = X => (X.LS("cron:sync-fila", []) || []).filter(x => /^leituras\/rs/.test(x.chave)).map(x => x.dominio + " " + x.chave + " " + JSON.stringify(x.valor));
+  A.publicarEstruturaAntiga();
+  ok(sobe(A).length === 0, "2. a lista que nasceu em reserva nao vai para o banco", sobe(A));
+  A.restaurarProj(pid, "rs4"); A.cycleSub(pid, "rs4", "rs4-1"); A.cycleSub(pid, "rs4", "rs4-1");
+  await A.SYNC.drenarFila();
+  const B = criarAparelho("mac", srv).__conectar(); await B.SYNC.buscarDelta();
+  ok(abertas(B) === "rs4 rs1" && B.getProjs(pid).find(p => p.id === "rs4").subs[0].st === 2, "3. aberta num aparelho, abre no outro, com a leitura feita", abertas(B));
+  B.arquivarProj(pid, "rs4"); await B.SYNC.drenarFila();
+  srv.linhas.filter(l => /^leituras\/rs4/.test(l.chave)).forEach(l => A.SYNC.aplicarRemoto(JSON.parse(JSON.stringify(l))));
+  ok(abertas(A) === "rs1" && A.getProjs(pid).find(p => p.id === "rs4").subs[0].st === 2, "   guardada la, volta a reserva aqui, sem perder a leitura", abertas(A));
+
+  /* 4. O aparelho na versao anterior recebeu a decisao sobre uma lista que nao conhecia. */
+  const cache = {}; srv.linhas.filter(l => /^leituras\/rs4/.test(l.chave)).forEach(l => { cache[l.dominio + "\u241f" + l.chave] = {valor: /#vida/.test(l.chave) ? {vida: "ativo", vidaDesde: ""} : l.valor, del: false, em: l.em, aparelho: "cel"}; });
+  const V = criarAparelho("velho", srv, antes(null, {"cron:sync-cache": JSON.stringify(cache)}));
+  ok(abertas(V) === "rs4 rs1" && V.getProjs(pid).find(p => p.id === "rs4").subs[0].st === 2, "4. quem estava na versao anterior a encontra aberta, com a leitura feita", abertas(V));
+  /* 5. E a versao seguinte nao fecha a que voce abriu, nem renova a que voce guardou. */
+  const depois = X => criarAparelho("depois", srv, {storage: {"cron:leituras": JSON.stringify(X.getProjs(pid)), "cron:cache-reaplicado": JSON.stringify("outra-versao")}});
+  const F = criarAparelho("fora-da-conta", srv); F.restaurarProj(pid, "rs2"); F.localStorage.removeItem("cron:sync-cache");
+  ok(abertas(depois(F)) === "rs2 rs1", "5. na versao seguinte, a lista que voce abriu continua aberta", abertas(depois(F)));
 }
 
 console.log("\n==============================================================");

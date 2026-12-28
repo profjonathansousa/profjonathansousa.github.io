@@ -365,6 +365,7 @@ function arquivados(){
   PAINEIS.forEach(function(P){
     (getProjs(P.id) || []).forEach(function(p){
       if(estaArquivado(p)){
+        if(p.reserva) return;   /* a lista em reserva espera no proprio painel, e nao encerrou */
         fora.push({pid:P.id, tipo:"projeto", projId:p.id, t:tituloDaPeca(p), de:"", vidaDesde:p.vidaDesde || ""});
         return;   /* subitem de projeto arquivado nao entra duas vezes */
       }
@@ -497,34 +498,46 @@ function painelDef(pid){ for(var i=0;i<PAINEIS.length;i++){ if(PAINEIS[i].id===p
 function getProjs(pid){ var P=painelDef(pid); if(!P) return [];
   var v=LS(P.key, JSON.parse(JSON.stringify(P.seed))); if(v&&v.forEach) v.forEach(normProj); return v; }
 function setProjs(pid,v){ save(painelDef(pid).key, v); }
-/* O PAINEL EM QUE NINGUEM MEXEU E SO UMA COPIA DA SEMENTE (27/12/2026). Quando o desenho
-   dele muda (peca que sai, etapa que vai para outro painel), a copia guardada sai e a
-   semente nova entra no lugar. A publicacao nao faz isso: ela acrescenta e troca texto, e
-   o que ela nao cita nunca sai de um aparelho.
+/* O BLOCO EM QUE NINGUEM MEXEU E SO UMA COPIA DA SEMENTE (27/12/2026). Quando o desenho
+   do painel muda (bloco que sai, etapa que vai para outro painel), a copia guardada da
+   lugar a semente nova. A publicacao nao faz isso: ela acrescenta e troca texto, e o que
+   ela nao cita nunca sai de um aparelho.
 
-   BASTA UM SINAL SEU PARA NADA ACONTECER: marca, adiamento, arquivo, item ou nome seu,
-   guardado aqui ou recebido do outro aparelho. Ai o painel fica como esta, e o que sobrar
-   nele sai pela sua mao. */
+   BASTA UM SINAL SEU PARA O BLOCO FICAR COMO ESTA: marca, adiamento, arquivo, item ou
+   nome seu, guardado aqui ou recebido do outro aparelho. Os outros se renovam, e o que
+   ficou de um desenho antigo vai para o fim e sai pela sua mao.
+
+   A MARCA DESFEITA NAO E SINAL (28/12/2026): ela deixa so a data do toque, e nada feito.
+   E a mesma regra do projetoComecou(). */
 function renovarIntocado(pid){
   var P = painelDef(pid);
   if(!P || LS(P.key, null) === null) return false;
-  var daSemente = {};
-  P.seed.forEach(function(p){ daSemente[p.id] = p.t; (p.subs || []).forEach(function(s){ daSemente[p.id + "/" + s.id] = s.t; }); });
+  var daSemente = {}, fechada = {}, doOutro = {}, cache = (typeof syncCache === "function") ? (syncCache() || {}) : {};
+  P.seed.forEach(function(p){
+    daSemente[p.id] = p.t; fechada[p.id] = estaArquivado(p);
+    (p.subs || []).forEach(function(s){ daSemente[p.id + "/" + s.id] = s.t; });
+  });
+  /* O que ja chegou do outro aparelho sobre cada bloco, mesmo sem ter encontrado a etapa. */
+  Object.keys(cache).forEach(function(kk){
+    var par = kk.split("\u241f"), v = (cache[kk] || {}).valor || {}, k = String(par[1] || "").split("/");
+    if(k[0] !== pid || ["item", "estrutura_proj", "estrutura_sub"].indexOf(par[0]) < 0) return;
+    if(par[0] === "item" && !v.st && (v.vida || "ativo") === "ativo") return;
+    doOutro[String(k[1] || "").split("#")[0]] = true;
+  });
   /* O nome so conta contra a semente onde ela ainda tem o item: o que saiu dela pode ter
      o texto de uma publicacao antiga, que nao e escolha sua. */
   var outroNome = function(k, t){ return (k in daSemente) && daSemente[k] !== t; };
-  var mexido = (getProjs(pid) || []).some(function(p){
-    return p.origem === "manual" || estaArquivado(p) || !!p.submetida || outroNome(p.id, p.t) ||
+  var mexidos = (getProjs(pid) || []).filter(function(p){
+    /* A lista em reserva nasce fechada: sinal e estar diferente da semente. */
+    return doOutro[p.id] || p.origem === "manual" || estaArquivado(p) !== !!fechada[p.id] || !!p.submetida || outroNome(p.id, p.t) ||
       (p.subs || []).some(function(x){
-        return !!x.st || !!x.em || x.vida !== "ativo" || x.origem === "manual" || outroNome(p.id + "/" + x.id, x.t);
+        return !!x.st || x.vida !== "ativo" || x.origem === "manual" || outroNome(p.id + "/" + x.id, x.t);
       });
   });
-  if(mexido) return false;
-  var cache = (typeof syncCache === "function") ? (syncCache() || {}) : {};
-  if(["item", "estrutura_proj", "estrutura_sub"].some(function(dom){
-       return Object.keys(cache).some(function(k){ return k.indexOf(SYNC.chave(dom, pid + "/")) === 0; });
-     })) return false;
   localStorage.removeItem(P.key);
+  if(!mexidos.length) return true;
+  var ficam = getProjs(pid).map(function(p){ return acharProj(mexidos, p.id) || p; });
+  setProjs(pid, ficam.concat(mexidos.filter(function(p){ return ficam.indexOf(p) < 0; })));
   return true;
 }
 function getTec(){return getProjs("tecnico");}
@@ -1471,7 +1484,8 @@ function publicarEstruturaAntiga(){
                                {em: x.tEm || instanteISO()});
           fora.manuais++;
         });
-        if(pr.vida === "arquivado" && !temOnline("estrutura_proj", base + "#vida")){
+        /* A lista em reserva nasce fechada: isso e desenho, e nao decisao sua. */
+        if(pr.vida === "arquivado" && !pr.reserva && !temOnline("estrutura_proj", base + "#vida")){
           var dia = /^\d{4}-\d{2}-\d{2}$/.test(pr.vidaDesde || "") ? pr.vidaDesde + "T00:00:00.000Z" : instanteISO();
           SYNC.salvarAlteracao("estrutura_proj", base + "#vida",
                                {vida: "arquivado", vidaDesde: pr.vidaDesde || ""}, {em: dia});

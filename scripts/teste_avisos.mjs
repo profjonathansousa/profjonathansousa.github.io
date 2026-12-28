@@ -335,6 +335,13 @@ ok(rQua.ancoras.length === 0, '    e sem hora de aula: o Joel está de férias',
 ok(rDom.nome === 'Domingo' && rDom.ancoras.length === 1 && /^9h00 · Escola Bíblica/.test(rDom.ancoras[0]),
    '    a âncora do domingo chega ao resumo', rDom.ancoras);
 
+// A LEITURA DA NOITE diz o autor da vez, e segue o que foi decidido em outro aparelho.
+const aNoite = (linhas) => (resumo(16, 12, LINHAS_DIA.concat(linhas || [])).rotinas.find((x) => x.id === 'sab-leit') || {}).titulo;
+const TAYLOR_LIDO = L('item', 'leituras/rs1/rs1-3', { st: 2, vida: 'ativo' }), ABRIU = L('estrutura_proj', 'leituras/rs4#vida', { vida: 'ativo', vidaDesde: '2027-01-12' });
+ok(aNoite() === 'Leitura à noite: Taylor' && aNoite([TAYLOR_LIDO]) === 'Leitura à noite: Asad' &&
+   aNoite([TAYLOR_LIDO, ABRIU]) === 'Leitura à noite: Durkheim' && aNoite([ABRIU]) === 'Leitura à noite: Taylor',
+   '    a leitura da noite diz o autor da vez: Taylor até terminar, e depois a lista aberta', [aNoite(), aNoite([TAYLOR_LIDO]), aNoite([TAYLOR_LIDO, ABRIU])]);
+
 const rAmanha = D.resumoDoDia(D.carregarApp({ fonte: FONTE_APP, entrada: ENTRADA, linhas: LINHAS_DIA,
                                               instante: D.instanteDeAmanha(new Date(2027, 0, 16, 18, 0)) }));
 ok(rAmanha.data === '2027-01-17' && rAmanha.nome === 'Domingo', '(dia) amanhã é outro contexto, ao meio-dia', [rAmanha.data, rAmanha.nome]);
