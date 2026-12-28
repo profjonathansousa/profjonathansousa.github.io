@@ -1,8 +1,1023 @@
 {
   "_o_que_e": "O que o filtro barrou, com a razao. Serve para afinar criterios_chamadas.json com evidencia em vez de palpite.",
   "_teto": 200,
-  "_barrados_nesta_rodada": 157,
+  "_barrados_nesta_rodada": 145,
   "itens": [
+    {
+      "id": "philevents-156133",
+      "titulo": "Nagoya Forum on the Philosophy of Engineering 2027: Engineering, Science",
+      "url": "https://philevents.org/event/show/156133",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156137",
+      "titulo": "CFP: \n\tNagoya Forum on the Philosophy of Engineering 2027: Engineering, Science",
+      "url": "https://philevents.org/event/show/156137",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156141",
+      "titulo": "Second Algorithmacy Conference (2027): Decision Experience Design",
+      "url": "https://philevents.org/event/show/156141",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156145",
+      "titulo": "CFP: \n\tSecond Algorithmacy Conference (2027): Decision Experience Design",
+      "url": "https://philevents.org/event/show/156145",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156149",
+      "titulo": "W. Hugh Woodin (Harvard University)",
+      "url": "https://philevents.org/event/show/156149",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156153",
+      "titulo": "Uppsala Metaethics Workshop",
+      "url": "https://philevents.org/event/show/156153",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156157",
+      "titulo": "CFP: \n\tUppsala Metaethics Workshop",
+      "url": "https://philevents.org/event/show/156157",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156165",
+      "titulo": "2027 Rotman Graduate Student  Conference: Philosophical Issues in Scientific Uncertainty",
+      "url": "https://philevents.org/event/show/156165",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156173",
+      "titulo": "CFP: \n\t2027 Rotman Graduate Student  Conference: Philosophical Issues in Scientific Uncertainty",
+      "url": "https://philevents.org/event/show/156173",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156177",
+      "titulo": "2nd Annual McGill Graduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/156177",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156181",
+      "titulo": "CFP: \n\t2nd Annual McGill Graduate Philosophy Conference",
+      "url": "https://philevents.org/event/show/156181",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156185",
+      "titulo": "North American Society for Early Phenomenology / Max Scheler of Society of North America (Joint Meeting)",
+      "url": "https://philevents.org/event/show/156185",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156189",
+      "titulo": "CFP: \n\tNorth American Society for Early Phenomenology / Max Scheler of Society of North America (Joint Meeting)",
+      "url": "https://philevents.org/event/show/156189",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156193",
+      "titulo": "SALT 37",
+      "url": "https://philevents.org/event/show/156193",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156197",
+      "titulo": "CFP: \n\tSimpliciter: Brandeis Undergraduate Philosophy Journal",
+      "url": "https://philevents.org/event/show/156197",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156201",
+      "titulo": "CFP: \n\tThe Conditions of Intimacy. Human Relationships with AI and Robots",
+      "url": "https://philevents.org/event/show/156201",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156205",
+      "titulo": "Elke Elisabeth Schmidt (Universität Siegen)\n\n   \n\tJhenny Rivas Alberti und Alexander Espinoza Rausseo (Universidad de Las Américas",
+      "url": "https://philevents.org/event/show/156205",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156209",
+      "titulo": "CFP: \n\tA Techno-Aesthetics for Contemporary Philosophy – Special Issue of Technophany",
+      "url": "https://philevents.org/event/show/156209",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156213",
+      "titulo": "Gabriele Baratelli (University of Graz)\n\n   \n\tGabriele Baratelli: ‘Mathematical Practice & Sedimentation in Husserl’",
+      "url": "https://philevents.org/event/show/156213",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156217",
+      "titulo": "2027 EPTC (Society for Existential and Phenomenological Theory and Culture) Annual Conference",
+      "url": "https://philevents.org/event/show/156217",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156221",
+      "titulo": "CFP: \n\t2027 EPTC (Society for Existential and Phenomenological Theory and Culture) Annual Conference",
+      "url": "https://philevents.org/event/show/156221",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156225",
+      "titulo": "19th Philosophy of Management Conference",
+      "url": "https://philevents.org/event/show/156225",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156229",
+      "titulo": "CFP: \n\t19th Philosophy of Management Conference",
+      "url": "https://philevents.org/event/show/156229",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156233",
+      "titulo": "Activating Antiquities: Receptions of Ancient Philosophy",
+      "url": "https://philevents.org/event/show/156233",
+      "motivo_saida": "veto no cabeca: ancient philosophy",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156237",
+      "titulo": "CFP: \n\tActivating Antiquities: Receptions of Ancient Philosophy",
+      "url": "https://philevents.org/event/show/156237",
+      "motivo_saida": "veto no cabeca: ancient philosophy",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156241",
+      "titulo": "Stanislas Bigirimana \n\n   \n\tMind and Consciousness: The Human Control System",
+      "url": "https://philevents.org/event/show/156241",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156245",
+      "titulo": "Democracy Against Capital: A Conference in Honour of Ellen Meiksins Wood",
+      "url": "https://philevents.org/event/show/156245",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156249",
+      "titulo": "Loving Barthes: Celebrating the Fiftieth Anniversary of the Publication of A Lover’s Discourse: Fragments",
+      "url": "https://philevents.org/event/show/156249",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156253",
+      "titulo": "CFP: \n\tLoving Barthes: Celebrating the Fiftieth Anniversary of the Publication of A Lover’s Discourse: Fragments",
+      "url": "https://philevents.org/event/show/156253",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156257",
+      "titulo": "CFP: \n\tTechnology and citizenship - V IF Conference · First International Conference",
+      "url": "https://philevents.org/event/show/156257",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156261",
+      "titulo": "Glenn Anderau (University of Cologne)\n\n   \n\tThe threat of AI-induced deskilling",
+      "url": "https://philevents.org/event/show/156261",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156265",
+      "titulo": "To Forgive? Rebuilding Trust, Reconciling Community",
+      "url": "https://philevents.org/event/show/156265",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156277",
+      "titulo": "Relations and Elements. FSU-HuME Joint Conference",
+      "url": "https://philevents.org/event/show/156277",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156281",
+      "titulo": "Deleuze, Derrida",
+      "url": "https://philevents.org/event/show/156281",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156285",
+      "titulo": "Does Criminal Law Theory Have a Methodology? Normative and Empirical Perspectives",
+      "url": "https://philevents.org/event/show/156285",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156289",
+      "titulo": "Value and Responsibility in AI Technologies",
+      "url": "https://philevents.org/event/show/156289",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156293",
+      "titulo": "CFP: \n\tValue and Responsibility in AI Technologies",
+      "url": "https://philevents.org/event/show/156293",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156297",
+      "titulo": "Self-Effacement, Moral Reasons",
+      "url": "https://philevents.org/event/show/156297",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156301",
+      "titulo": "CFP: \n\tSelf-Effacement, Moral Reasons",
+      "url": "https://philevents.org/event/show/156301",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156309",
+      "titulo": "SPA Annual Conference and AGM 2026",
+      "url": "https://philevents.org/event/show/156309",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156313",
+      "titulo": "26th Annual Pitt-CMU Graduate Student Philosophy Conference",
+      "url": "https://philevents.org/event/show/156313",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156317",
+      "titulo": "CFP: \n\t26th Annual Pitt-CMU Graduate Student Philosophy Conference",
+      "url": "https://philevents.org/event/show/156317",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156321",
+      "titulo": "Phantom Equators: Being Beyond Time and Place with Alphonso Lingis",
+      "url": "https://philevents.org/event/show/156321",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156325",
+      "titulo": "2027 Political Concepts Graduate Conference",
+      "url": "https://philevents.org/event/show/156325",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156329",
+      "titulo": "CFP: \n\t2027 Political Concepts Graduate Conference",
+      "url": "https://philevents.org/event/show/156329",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156333",
+      "titulo": "CFP: \n\t48th Annual Graduate Philosophy Conference @ UIUC",
+      "url": "https://philevents.org/event/show/156333",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156337",
+      "titulo": "Natural Neuroscience: Brain, Body",
+      "url": "https://philevents.org/event/show/156337",
+      "motivo_saida": "veto no cabeca: neuroscience",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156341",
+      "titulo": "CFP: \n\tNatural Neuroscience: Brain, Body",
+      "url": "https://philevents.org/event/show/156341",
+      "motivo_saida": "veto no cabeca: neuroscience",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156345",
+      "titulo": "CFP: \n\tSTYR Journal",
+      "url": "https://philevents.org/event/show/156345",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156349",
+      "titulo": "Natasha Lushetich (University of Dundee), Joel White (University of the West of England), Philippe Lynes (University of Dundee)",
+      "url": "https://philevents.org/event/show/156349",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156353",
+      "titulo": "CERNAI Workshop on Normative Generics",
+      "url": "https://philevents.org/event/show/156353",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156357",
+      "titulo": "CFP: \n\tCERNAI Workshop on Normative Generics",
+      "url": "https://philevents.org/event/show/156357",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156361",
+      "titulo": "Isis Urgell (Monash University (PhD))\n\n   \n\tMeasuring the left–right asymmetry in epistemic vice on social media.",
+      "url": "https://philevents.org/event/show/156361",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156365",
+      "titulo": "The 4th Context",
+      "url": "https://philevents.org/event/show/156365",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156369",
+      "titulo": "Rasita Vinay (University of Zürich)\n\n   \n\tConversational AI for Cognitive Impairment: What we know & what we owe",
+      "url": "https://philevents.org/event/show/156369",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156373",
+      "titulo": "Truth",
+      "url": "https://philevents.org/event/show/156373",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156377",
+      "titulo": "Scientific and Other Knowledge Systems: Epistemic and Non-Epistemic Stances — Day 1",
+      "url": "https://philevents.org/event/show/156377",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156381",
+      "titulo": "Scientific and Other Knowledge Systems: Epistemic and Non-Epistemic Stances — Day 2",
+      "url": "https://philevents.org/event/show/156381",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156385",
+      "titulo": "Chiara Martini (Cambridge University)\n\n   \n\tChiara MARTINI (Cambridge/Oxford)",
+      "url": "https://philevents.org/event/show/156385",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156389",
+      "titulo": "John Morrison (Barnard College)\n\n   \n\t Annual Lecture Series – John Morrison -  Do neural networks understand what they are doing?",
+      "url": "https://philevents.org/event/show/156389",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156393",
+      "titulo": "David Kaiser \n\n   \n\tAnnual Lecture Series   -    David Kaiser - Secret Clocks: Einstein’s Relativity, the US Military",
+      "url": "https://philevents.org/event/show/156393",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156397",
+      "titulo": "CFP: \n\tUniversity of Chicago Philosophy Review",
+      "url": "https://philevents.org/event/show/156397",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156401",
+      "titulo": "Patrick Duerr \n\n   \n\t Patrick Duerr  -  Principled inquiry: a functionalist account of principles in physics (and beyond)",
+      "url": "https://philevents.org/event/show/156401",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156405",
+      "titulo": "Embodied Cognition in Music",
+      "url": "https://philevents.org/event/show/156405",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156409",
+      "titulo": "Causal Explanation in the Sciences (CaEitS) 2027",
+      "url": "https://philevents.org/event/show/156409",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156413",
+      "titulo": "2027 USC-UCLA Graduate Conference in Philosophy",
+      "url": "https://philevents.org/event/show/156413",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156417",
+      "titulo": "CFP: \n\t2027 USC-UCLA Graduate Conference in Philosophy",
+      "url": "https://philevents.org/event/show/156417",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156421",
+      "titulo": "CFP: \n\tMoral Psychology of Awe and Wonder (Bloomsbury series book proposal)",
+      "url": "https://philevents.org/event/show/156421",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156425",
+      "titulo": "Representation and Values in Science and Art II.",
+      "url": "https://philevents.org/event/show/156425",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156429",
+      "titulo": "Nikhil Venkatesh (University of Sheffield)\n\n   \n\tCapitalism and the Very Long Term",
+      "url": "https://philevents.org/event/show/156429",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156437",
+      "titulo": "Gregory S. Moss (Chinese University of Hong Kong)\n\n   \n\tThe Truth of Contradiction: Rethinking the Absolute with Gregory S. Moss",
+      "url": "https://philevents.org/event/show/156437",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156441",
+      "titulo": "The Actions, Attitudes",
+      "url": "https://philevents.org/event/show/156441",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156445",
+      "titulo": "CFP: \n\tThe Actions, Attitudes",
+      "url": "https://philevents.org/event/show/156445",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156449",
+      "titulo": "CFP: \n\tTime in Health and Bioethics",
+      "url": "https://philevents.org/event/show/156449",
+      "motivo_saida": "veto no cabeca: bioethics",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156457",
+      "titulo": "Louis Laborelli \n\n   \n\tIs AI Already Improving Itself?",
+      "url": "https://philevents.org/event/show/156457",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156461",
+      "titulo": "Memory",
+      "url": "https://philevents.org/event/show/156461",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156465",
+      "titulo": "Future Workshop: Mind You! On Diversity",
+      "url": "https://philevents.org/event/show/156465",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156469",
+      "titulo": "CFP: \n\tFuture Workshop: Mind You! On Diversity",
+      "url": "https://philevents.org/event/show/156469",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156473",
+      "titulo": "CFP: \n\tAkademeia",
+      "url": "https://philevents.org/event/show/156473",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156477",
+      "titulo": "Making Visible",
+      "url": "https://philevents.org/event/show/156477",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156481",
+      "titulo": "Emmanuel Alloa (Université de Fribourg)\n\n   \n\tLe tournant responsif de la phénoménologie : Levinas",
+      "url": "https://philevents.org/event/show/156481",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156485",
+      "titulo": "ENPOSS 2027",
+      "url": "https://philevents.org/event/show/156485",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156489",
+      "titulo": "CFP: \n\tENPOSS 2027",
+      "url": "https://philevents.org/event/show/156489",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156493",
+      "titulo": "Qualitative Methods in Embodied Cognitive Science (PhD course)",
+      "url": "https://philevents.org/event/show/156493",
+      "motivo_saida": "veto no cabeca: cognitive science",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156497",
+      "titulo": "CFP: \n\tCall for submissions for an edited volume on “War and the Environment”",
+      "url": "https://philevents.org/event/show/156497",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156501",
+      "titulo": "Ramsey’s Truth & Probability at 100",
+      "url": "https://philevents.org/event/show/156501",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156505",
+      "titulo": "Ramsey’s Truth & Probability at 100",
+      "url": "https://philevents.org/event/show/156505",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156513",
+      "titulo": "ICDC: Integrating Civil Discourse into the Curriculum",
+      "url": "https://philevents.org/event/show/156513",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156517",
+      "titulo": "Making Visible, Making Audible - Rendre visible",
+      "url": "https://philevents.org/event/show/156517",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156521",
+      "titulo": "CFP: \n\tJournal of the History of Women Philosophers and Scientists",
+      "url": "https://philevents.org/event/show/156521",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156525",
+      "titulo": "Doing the Sciences of the Democracies: Evidences, Interlocutors",
+      "url": "https://philevents.org/event/show/156525",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156529",
+      "titulo": "CFP: \n\tDoing the Sciences of the Democracies: Evidences, Interlocutors",
+      "url": "https://philevents.org/event/show/156529",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156533",
+      "titulo": "2027 California Law Review Symposium on Law's Persons",
+      "url": "https://philevents.org/event/show/156533",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156537",
+      "titulo": "56th Annual North Texas Philosophical Association",
+      "url": "https://philevents.org/event/show/156537",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156541",
+      "titulo": "CFP: \n\t56th Annual North Texas Philosophical Association",
+      "url": "https://philevents.org/event/show/156541",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156545",
+      "titulo": "CFP: \n\tWhat Does Equality Require in the Long Run",
+      "url": "https://philevents.org/event/show/156545",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156549",
+      "titulo": "Living (in) Urbanscapes—Habitual Realms, Media Experiences",
+      "url": "https://philevents.org/event/show/156549",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156553",
+      "titulo": "CFP: \n\tLiving (in) Urbanscapes—Habitual Realms, Media Experiences",
+      "url": "https://philevents.org/event/show/156553",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156565",
+      "titulo": "British Society for Ethical Theory",
+      "url": "https://philevents.org/event/show/156565",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156569",
+      "titulo": "CFP: \n\tBritish Society for Ethical Theory",
+      "url": "https://philevents.org/event/show/156569",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156573",
+      "titulo": "CFP: \n\tCINEMA 18: CINEMATIC REPRESENTATIONS OF SUICIDE",
+      "url": "https://philevents.org/event/show/156573",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156577",
+      "titulo": "Jakub Węgrecki (Jagiellonian University)\n\n   \n\tThe Dynamics of Eternal Attitudes",
+      "url": "https://philevents.org/event/show/156577",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156581",
+      "titulo": "Longing, Self-Transcendence",
+      "url": "https://philevents.org/event/show/156581",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156585",
+      "titulo": "Beyond Human Worlds: From the Anthropocene to the Symbiocene",
+      "url": "https://philevents.org/event/show/156585",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156589",
+      "titulo": "CFP: \n\tBeyond Human Worlds: From the Anthropocene to the Symbiocene",
+      "url": "https://philevents.org/event/show/156589",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156601",
+      "titulo": "Continuous Assurance for Agentic Digital Twins",
+      "url": "https://philevents.org/event/show/156601",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156605",
+      "titulo": "CFP: \n\tContinuous Assurance for Agentic Digital Twins",
+      "url": "https://philevents.org/event/show/156605",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156609",
+      "titulo": "CFP: \n\tPhilosophies - Special Issue: \"Phenomenology",
+      "url": "https://philevents.org/event/show/156609",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156613",
+      "titulo": "National Doctoral Colloquium",
+      "url": "https://philevents.org/event/show/156613",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156617",
+      "titulo": "CFP: \n\tNational Doctoral Colloquium",
+      "url": "https://philevents.org/event/show/156617",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156621",
+      "titulo": "IFS 2027 Bi-Annual Meeting",
+      "url": "https://philevents.org/event/show/156621",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156625",
+      "titulo": "CFP: \n\tIFS 2027 Bi-Annual Meeting",
+      "url": "https://philevents.org/event/show/156625",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156629",
+      "titulo": "Frédérique de Vignemont (Institut Jean Nicod)\n\n   \n\tEmotional and perceptual recalcitrance",
+      "url": "https://philevents.org/event/show/156629",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156637",
+      "titulo": "Crises of Meaning in Kantian and Post-Kantian Philosophy",
+      "url": "https://philevents.org/event/show/156637",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156641",
+      "titulo": "Agostino Cera (Università Di Ferrara)\n\n   \n\tHUMAN-TECHNOLOGY RELATION: THE “SEX ROBOTS CASE”",
+      "url": "https://philevents.org/event/show/156641",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156649",
+      "titulo": "Hugo Drochon \n\n   \n\tElites and Democracy",
+      "url": "https://philevents.org/event/show/156649",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156653",
+      "titulo": "CFP: \n\tPlausible Deniability. The Philosophy of Strategic Ambiguity",
+      "url": "https://philevents.org/event/show/156653",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-156657",
+      "titulo": "Distributive Justice and Animals",
+      "url": "https://philevents.org/event/show/156657",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157885",
+      "titulo": "Philosophy and AI. Hallucinations, algorithmic creativity, and the validation of knowledge",
+      "url": "https://philevents.org/event/show/157885",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157889",
+      "titulo": "CFP: \n\tPhilosophy and AI. Hallucinations, algorithmic creativity, and the validation of knowledge",
+      "url": "https://philevents.org/event/show/157889",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157893",
+      "titulo": "The Religious and the Vegetal. Knowledge, Practices",
+      "url": "https://philevents.org/event/show/157893",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157897",
+      "titulo": "CFP: \n\tThe Religious and the Vegetal. Knowledge, Practices",
+      "url": "https://philevents.org/event/show/157897",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157913",
+      "titulo": "The International Conference on Shaping Knowledge Beyond Digital Archiving",
+      "url": "https://philevents.org/event/show/157913",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157921",
+      "titulo": "Ecological Limits and the Rise of Authoritarianism",
+      "url": "https://philevents.org/event/show/157921",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157925",
+      "titulo": "The Society for Philosophy and Psychology 53rd Annual Meeting",
+      "url": "https://philevents.org/event/show/157925",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157929",
+      "titulo": "CFP: \n\tThe Society for Philosophy and Psychology 53rd Annual Meeting",
+      "url": "https://philevents.org/event/show/157929",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157941",
+      "titulo": "2027 History & Philosophy of Science & Medicine Graduate Conference",
+      "url": "https://philevents.org/event/show/157941",
+      "motivo_saida": "veto no cabeca: philosophy of science",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157945",
+      "titulo": "CFP: \n\t2027 History & Philosophy of Science & Medicine Graduate Conference",
+      "url": "https://philevents.org/event/show/157945",
+      "motivo_saida": "veto no cabeca: philosophy of science",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157949",
+      "titulo": "Historical Materialism Athens 2027",
+      "url": "https://philevents.org/event/show/157949",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157953",
+      "titulo": "CFP: \n\tHistorical Materialism Athens 2027",
+      "url": "https://philevents.org/event/show/157953",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157957",
+      "titulo": "Love in Ancient Greek, Roman",
+      "url": "https://philevents.org/event/show/157957",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157961",
+      "titulo": "CFP: \n\tLove in Ancient Greek, Roman",
+      "url": "https://philevents.org/event/show/157961",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157973",
+      "titulo": "2027 Conference on the Philosophy of Content Moderation",
+      "url": "https://philevents.org/event/show/157973",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157977",
+      "titulo": "CFP: \n\t2027 Conference on the Philosophy of Content Moderation",
+      "url": "https://philevents.org/event/show/157977",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157981",
+      "titulo": "Cybernetics and Diverse Methodologies: Systems, Tools",
+      "url": "https://philevents.org/event/show/157981",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157985",
+      "titulo": "The Turn to Spirituality: Varieties of Spiritual Experience",
+      "url": "https://philevents.org/event/show/157985",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-157997",
+      "titulo": "Good Distinctions",
+      "url": "https://philevents.org/event/show/157997",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-158001",
+      "titulo": "CFP: \n\tGood Distinctions",
+      "url": "https://philevents.org/event/show/158001",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-158005",
+      "titulo": "Phenomenology of Desire",
+      "url": "https://philevents.org/event/show/158005",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-158009",
+      "titulo": "Andreas Mogensen (London School of Economics)\n\n   \n\t\"What’s really at stake when we debate whether AI could be conscious?\"",
+      "url": "https://philevents.org/event/show/158009",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-158013",
+      "titulo": "Philosophy in Technology Conference – 6th Edition: AI, Human Uniqueness",
+      "url": "https://philevents.org/event/show/158013",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-158017",
+      "titulo": "CFP: \n\tPhilosophy in Technology Conference – 6th Edition: AI, Human Uniqueness",
+      "url": "https://philevents.org/event/show/158017",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-158021",
+      "titulo": "CFP: \n\tMEΘEXIS Journal of Research in Values and Spirituality",
+      "url": "https://philevents.org/event/show/158021",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-158025",
+      "titulo": "Kafka's Living Riddles (free seminar)",
+      "url": "https://philevents.org/event/show/158025",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philevents-158029",
+      "titulo": "Omnipresence in the Middle Ages",
+      "url": "https://philevents.org/event/show/158029",
+      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
+      "visto_em": "2026-12-28"
+    },
     {
       "id": "philevents-156661",
       "titulo": "Marybel Menzies (University of Toronto at Scarborough)\n\n   \n\tPhenomenal Perfection",
@@ -387,1021 +1402,6 @@
       "url": "https://philevents.org/event/show/156881",
       "motivo_saida": "veto no cabeca: buddhist",
       "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156889",
-      "titulo": "Brook Ziporyn \n\n   \n\tOne Moment Three Thousand Worlds: The Heart of Tiantai Meditation",
-      "url": "https://philevents.org/event/show/156889",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156897",
-      "titulo": "CFP: \n\tThe Buddhist Mind and Modern Challenges: Reflections on Concepts",
-      "url": "https://philevents.org/event/show/156897",
-      "motivo_saida": "veto no cabeca: buddhist",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156901",
-      "titulo": "Adrian Johnston (University of New Mexico)\n\n   \n\tOedipus in the Clouds:  An Infinite Greed for Knowledge",
-      "url": "https://philevents.org/event/show/156901",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156905",
-      "titulo": "Which Future, if any",
-      "url": "https://philevents.org/event/show/156905",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156909",
-      "titulo": "CFP: \n\tWhich Future, if any",
-      "url": "https://philevents.org/event/show/156909",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156913",
-      "titulo": "Citizenship Dilemma",
-      "url": "https://philevents.org/event/show/156913",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156917",
-      "titulo": "CFP: \n\tCitizenship Dilemma",
-      "url": "https://philevents.org/event/show/156917",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156921",
-      "titulo": "Ecology",
-      "url": "https://philevents.org/event/show/156921",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156925",
-      "titulo": "The Race, Politics",
-      "url": "https://philevents.org/event/show/156925",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156929",
-      "titulo": "CFP: \n\tThe Race, Politics",
-      "url": "https://philevents.org/event/show/156929",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156933",
-      "titulo": "CFP: \n\tJournal of Interdisciplinary Studies XXXIX 2027: \"The Future of Democracy: Renewing Ordered Liberty\"",
-      "url": "https://philevents.org/event/show/156933",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156937",
-      "titulo": "JIS Symposium 2027: The God Question: A Great New Religious Awakening?",
-      "url": "https://philevents.org/event/show/156937",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156941",
-      "titulo": "CFP: \n\tJIS Symposium 2027: The God Question: A Great New Religious Awakening?",
-      "url": "https://philevents.org/event/show/156941",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156945",
-      "titulo": "XXI Mediterranean Roots of Philosophy \"Mediterranean Realism: On the 500th Anniversary of the Death of Niccolò Machiavelli\"",
-      "url": "https://philevents.org/event/show/156945",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156949",
-      "titulo": "CFP: \n\tXXI Mediterranean Roots of Philosophy \"Mediterranean Realism: On the 500th Anniversary of the Death of Niccolò Machiavelli\"",
-      "url": "https://philevents.org/event/show/156949",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156953",
-      "titulo": "Tebbani Lynda-Nawel, Bigot Mathilde \n\n   \n\t“Ricœur",
-      "url": "https://philevents.org/event/show/156953",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156957",
-      "titulo": "Simon Glendinning (London School of Economics)",
-      "url": "https://philevents.org/event/show/156957",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156961",
-      "titulo": "The Racial Politics of Listening: A Book Symposium",
-      "url": "https://philevents.org/event/show/156961",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156965",
-      "titulo": "What’s in a good life? 3rd cross-sectional conference",
-      "url": "https://philevents.org/event/show/156965",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156969",
-      "titulo": "CFP: \n\tWhat’s in a good life? 3rd cross-sectional conference",
-      "url": "https://philevents.org/event/show/156969",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156973",
-      "titulo": "Marius Timmann Mjaaland \n\n   \n\tKeynote: On Human Extinction. Hope in an Age of Artificial Intelligence and Synthetic Biology",
-      "url": "https://philevents.org/event/show/156973",
-      "motivo_saida": "veto no cabeca: artificial intelligence",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156977",
-      "titulo": "Knut Tore Sælør \n\n   \n\tKeynote: Relational Hopes in Times of Individualization",
-      "url": "https://philevents.org/event/show/156977",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156981",
-      "titulo": "Tora Söderström Gaden",
-      "url": "https://philevents.org/event/show/156981",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156989",
-      "titulo": "Tora Söderström Gaden",
-      "url": "https://philevents.org/event/show/156989",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156993",
-      "titulo": "Hanne Rinholm \n\n   \n\tThe Art of Grand Play. On Hope, Musical Experience",
-      "url": "https://philevents.org/event/show/156993",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-156997",
-      "titulo": "European Philosophy of Science Association 11th Biennial Conference (EPSA27)",
-      "url": "https://philevents.org/event/show/156997",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157001",
-      "titulo": "CFP: \n\tEuropean Philosophy of Science Association 11th Biennial Conference (EPSA27)",
-      "url": "https://philevents.org/event/show/157001",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157005",
-      "titulo": "AI Consciousness and Moral Patienthood",
-      "url": "https://philevents.org/event/show/157005",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157009",
-      "titulo": "New Global Cosmopolitanism: Beyond Binary Thinking in a Divided World",
-      "url": "https://philevents.org/event/show/157009",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157013",
-      "titulo": "Helga Ehrmann-Falkenau \n\n   \n\tPsychologie und Glaube - Edith Steins Kritik an einer „Psychologie ohne Seele\"",
-      "url": "https://philevents.org/event/show/157013",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157017",
-      "titulo": "AI + Data Ethics and Philosophy of Science for AI Summer (AIDE Summer)",
-      "url": "https://philevents.org/event/show/157017",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157021",
-      "titulo": "Roberto Granieri (Università degli Studi Roma Tre)\n\n   \n\tSimone SEMINARA (Pisa)",
-      "url": "https://philevents.org/event/show/157021",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157025",
-      "titulo": "PGSA@UTK: Moral Heroes, Hypocrites",
-      "url": "https://philevents.org/event/show/157025",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157029",
-      "titulo": "CFP: \n\tPGSA@UTK: Moral Heroes, Hypocrites",
-      "url": "https://philevents.org/event/show/157029",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157033",
-      "titulo": "Critical Thinking: How Does It Work",
-      "url": "https://philevents.org/event/show/157033",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157037",
-      "titulo": "CFP: \n\tCritical Thinking: How Does It Work",
-      "url": "https://philevents.org/event/show/157037",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157041",
-      "titulo": "Pacific Study Group of the North American Kant Society",
-      "url": "https://philevents.org/event/show/157041",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157045",
-      "titulo": "CFP: \n\tPacific Study Group of the North American Kant Society",
-      "url": "https://philevents.org/event/show/157045",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157049",
-      "titulo": "Relationalism and Its Discontents",
-      "url": "https://philevents.org/event/show/157049",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157053",
-      "titulo": "Jan Toman \n\n   \n\tHomeopathy: On the Fringe of Medicine",
-      "url": "https://philevents.org/event/show/157053",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157057",
-      "titulo": "Beauty and Human Flourishing: The Aesthetics of a Meaningful Life",
-      "url": "https://philevents.org/event/show/157057",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157061",
-      "titulo": "CFP: \n\tMarc Sanders Prize in Metaethics",
-      "url": "https://philevents.org/event/show/157061",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157065",
-      "titulo": "18th Biennial International Network for Economic Method (INEM) Conference",
-      "url": "https://philevents.org/event/show/157065",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157069",
-      "titulo": "CFP: \n\t18th Biennial International Network for Economic Method (INEM) Conference",
-      "url": "https://philevents.org/event/show/157069",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157073",
-      "titulo": "Miyazaki Philosophy Conference",
-      "url": "https://philevents.org/event/show/157073",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157077",
-      "titulo": "The 31st Annual SUNY Oneonta Undergraduate Philosophy Conference",
-      "url": "https://philevents.org/event/show/157077",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157081",
-      "titulo": "CFP: \n\tThe 31st Annual SUNY Oneonta Undergraduate Philosophy Conference",
-      "url": "https://philevents.org/event/show/157081",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157085",
-      "titulo": "Women and Education in the Enlightenment (Erxleben, E. Reimarus, Wollstonecraft, Von Hippel",
-      "url": "https://philevents.org/event/show/157085",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157637",
-      "titulo": "Who counts & how are they counted? Population categories and patient perspectives",
-      "url": "https://philevents.org/event/show/157637",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157641",
-      "titulo": "CFP: \n\tWho counts & how are they counted? Population categories and patient perspectives",
-      "url": "https://philevents.org/event/show/157641",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157645",
-      "titulo": "CFP: \n\tMemory",
-      "url": "https://philevents.org/event/show/157645",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157653",
-      "titulo": "Explaining Our Sense of Acquaintance",
-      "url": "https://philevents.org/event/show/157653",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157657",
-      "titulo": "66th Annual Meeting of the Southeast Conference of the Association for Asian Studies (SEC/AAS)",
-      "url": "https://philevents.org/event/show/157657",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157661",
-      "titulo": "Vivien Jiaqian Zhu (Stanford University)\n\n   \n\tPresident’s New Books Roundtable Exploring Art",
-      "url": "https://philevents.org/event/show/157661",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157665",
-      "titulo": "5th Annual World Logic Day",
-      "url": "https://philevents.org/event/show/157665",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157669",
-      "titulo": "Mark Wynn (University of Leeds)\n\n   \n\t Aquinas Lecture 2027 with Mark Wynn (Oxford): Truth­ful­ness and Desire: Teresa of Avila on Growth in the Chris­tian Life",
-      "url": "https://philevents.org/event/show/157669",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157673",
-      "titulo": "CFP: \n\tExplaining Our Sense of Acquaintance",
-      "url": "https://philevents.org/event/show/157673",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157677",
-      "titulo": "东师汇智·东北师范大学海内外青年学者交流会（2026）",
-      "url": "https://philevents.org/event/show/157677",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157681",
-      "titulo": "Mathematical explanations from the Pythagoreans to the Old Academy and Early Peripatos",
-      "url": "https://philevents.org/event/show/157681",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157685",
-      "titulo": "CFP: \n\tMathematical explanations from the Pythagoreans to the Old Academy and Early Peripatos",
-      "url": "https://philevents.org/event/show/157685",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157689",
-      "titulo": "CFP: \n\tFINAL CALL — STYR Journal: Philosophy as Life (Inaugural Issue)",
-      "url": "https://philevents.org/event/show/157689",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157697",
-      "titulo": "Phenomenologies of Need",
-      "url": "https://philevents.org/event/show/157697",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157705",
-      "titulo": "Ettore Casari Workshop on Logic and Philosophy of Mathematics",
-      "url": "https://philevents.org/event/show/157705",
-      "motivo_saida": "veto no cabeca: philosophy of mathematics",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157713",
-      "titulo": "CFP: \n\tEttore Casari Workshop on Logic and Philosophy of Mathematics",
-      "url": "https://philevents.org/event/show/157713",
-      "motivo_saida": "veto no cabeca: philosophy of mathematics",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157717",
-      "titulo": "Philosophy in an Age of Transformations",
-      "url": "https://philevents.org/event/show/157717",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157721",
-      "titulo": "The 4th CWB Philosophy of Science Annual Workshop",
-      "url": "https://philevents.org/event/show/157721",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157725",
-      "titulo": "CFP: \n\tThe 4th CWB Philosophy of Science Annual Workshop",
-      "url": "https://philevents.org/event/show/157725",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157729",
-      "titulo": "ENERGY & MEMORY: Forget Sustainability",
-      "url": "https://philevents.org/event/show/157729",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157733",
-      "titulo": "Canadian Society for the History and Philosophy of Science Annual Conference 2027",
-      "url": "https://philevents.org/event/show/157733",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157737",
-      "titulo": "CFP: \n\tCanadian Society for the History and Philosophy of Science Annual Conference 2027",
-      "url": "https://philevents.org/event/show/157737",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157741",
-      "titulo": "Canadian Society for the History and Philosophy of Science Annual Conference 2027",
-      "url": "https://philevents.org/event/show/157741",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157745",
-      "titulo": "CFP: \n\tCanadian Society for the History and Philosophy of Science Annual Conference 2027",
-      "url": "https://philevents.org/event/show/157745",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157749",
-      "titulo": "Liberal Nationalism and Immigration: Borders, Climate Risk",
-      "url": "https://philevents.org/event/show/157749",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157753",
-      "titulo": "CFP: \n\tLiberal Nationalism and Immigration: Borders, Climate Risk",
-      "url": "https://philevents.org/event/show/157753",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157757",
-      "titulo": "Public Philosophy: In Theory and Practice",
-      "url": "https://philevents.org/event/show/157757",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157761",
-      "titulo": "CFP: \n\tPublic Philosophy: In Theory and Practice",
-      "url": "https://philevents.org/event/show/157761",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157765",
-      "titulo": "Republicanism in Central and Eastern Europe: Methodology and History",
-      "url": "https://philevents.org/event/show/157765",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157769",
-      "titulo": "CFP: \n\tRepublicanism in Central and Eastern Europe: Methodology and History",
-      "url": "https://philevents.org/event/show/157769",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157773",
-      "titulo": "Democracy, Scientific Experts",
-      "url": "https://philevents.org/event/show/157773",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157777",
-      "titulo": "CFP: \n\tDemocracy, Scientific Experts",
-      "url": "https://philevents.org/event/show/157777",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157781",
-      "titulo": "9th World Logic Day",
-      "url": "https://philevents.org/event/show/157781",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157789",
-      "titulo": "Abdelkarim Nouar (Istanbul Medeniyet University)\n\n   \n\tAuthenticity in Contemporary Moroccan Thought: A Critical Reading and an Interdisciplinary Approach",
-      "url": "https://philevents.org/event/show/157789",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157793",
-      "titulo": "2nd UChicago WAMIP Philosophy Graduate Conference",
-      "url": "https://philevents.org/event/show/157793",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157797",
-      "titulo": "CFP: \n\t2nd UChicago WAMIP Philosophy Graduate Conference",
-      "url": "https://philevents.org/event/show/157797",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157809",
-      "titulo": "Berkeley-Stanford-Davis Graduate Conference in Philosophy 2027",
-      "url": "https://philevents.org/event/show/157809",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157813",
-      "titulo": "CFP: \n\tBerkeley-Stanford-Davis Graduate Conference in Philosophy 2027",
-      "url": "https://philevents.org/event/show/157813",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157817",
-      "titulo": "Spring 2027 Tulane German Philosophy Workshop Series",
-      "url": "https://philevents.org/event/show/157817",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157821",
-      "titulo": "CFP: \n\tSpring 2027 Tulane German Philosophy Workshop Series",
-      "url": "https://philevents.org/event/show/157821",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157825",
-      "titulo": "I Simpósio Latino-Americano de Pesquisa da Consciência",
-      "url": "https://philevents.org/event/show/157825",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157829",
-      "titulo": "CFP: \n\tI Simpósio Latino-Americano de Pesquisa da Consciência",
-      "url": "https://philevents.org/event/show/157829",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157833",
-      "titulo": "ST38: What Concepts and Transformations of Political Theory to address New Technologies ?",
-      "url": "https://philevents.org/event/show/157833",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157837",
-      "titulo": "CFP: \n\tST38: What Concepts and Transformations of Political Theory to address New Technologies ?",
-      "url": "https://philevents.org/event/show/157837",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157841",
-      "titulo": "Peter Godfrey-Smith (University of Sydney)\n\n   \n\tTBA",
-      "url": "https://philevents.org/event/show/157841",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157849",
-      "titulo": "26th International Graduate Student Conference (IGSC 2027)",
-      "url": "https://philevents.org/event/show/157849",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157853",
-      "titulo": "Opening the Mind",
-      "url": "https://philevents.org/event/show/157853",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157857",
-      "titulo": "Vivien Jiaqian Zhu (Stanford University)\n\n   \n\tReading Through Looking: Embodied Attention and Ethical Response in Classical Chinese Drama",
-      "url": "https://philevents.org/event/show/157857",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157861",
-      "titulo": "New Orleans Workshop on Agency & Responsibility (NOWAR)",
-      "url": "https://philevents.org/event/show/157861",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157865",
-      "titulo": "CFP: \n\tNew Orleans Workshop on Agency & Responsibility (NOWAR)",
-      "url": "https://philevents.org/event/show/157865",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157869",
-      "titulo": "2nd Annual University of Chicago Graduate Student Conference",
-      "url": "https://philevents.org/event/show/157869",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157873",
-      "titulo": "CFP: \n\t2nd Annual University of Chicago Graduate Student Conference",
-      "url": "https://philevents.org/event/show/157873",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157877",
-      "titulo": "16th International Tbilisi Symposium on Logic, Language",
-      "url": "https://philevents.org/event/show/157877",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-157881",
-      "titulo": "CFP: \n\t16th International Tbilisi Symposium on Logic, Language",
-      "url": "https://philevents.org/event/show/157881",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-21"
-    },
-    {
-      "id": "philevents-152577",
-      "titulo": "CFP: \n\t\"Apocalypse now what? Capitalism and the end of the world\"",
-      "url": "https://philevents.org/event/show/152577",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-153577",
-      "titulo": "Eingriffskraft unter Druck. Intentionalität und Wirkung der Künste/Encroachment Under Pressure – Intentionality and Effect of the Arts",
-      "url": "https://philevents.org/event/show/153577",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-155577",
-      "titulo": "Ulrich Arnswald (University of Innsbruck)\n\n   \n\tDie Innovations- und Fortschrittsthese der „Tech-Bros“ und ihr philosophischer Hintergrund. Gedanken zum Mythos der Innovationsstagnation und der vermeintlichen Notwendigkeit einer Disruption",
-      "url": "https://philevents.org/event/show/155577",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157089",
-      "titulo": "UTD Undergraduate Philosophy Conference",
-      "url": "https://philevents.org/event/show/157089",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157093",
-      "titulo": "Levi Spectre (Open University of Israel)\n\n   \n\tParadoxes and proof: Newcombe",
-      "url": "https://philevents.org/event/show/157093",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157097",
-      "titulo": "Lewis Gordon (University of Connecticut)\n\n   \n\tPhilosophy & Political Commitment",
-      "url": "https://philevents.org/event/show/157097",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157101",
-      "titulo": "Zagreb Applied Ethics Conference (ZAEC) 2027: Artificial Intelligence",
-      "url": "https://philevents.org/event/show/157101",
-      "motivo_saida": "veto no cabeca: artificial intelligence",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157105",
-      "titulo": "CFP: \n\tZagreb Applied Ethics Conference (ZAEC) 2027: Artificial Intelligence",
-      "url": "https://philevents.org/event/show/157105",
-      "motivo_saida": "veto no cabeca: artificial intelligence",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157117",
-      "titulo": "Réparation et Formes de vie. Devenir de l’irréparable",
-      "url": "https://philevents.org/event/show/157117",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157121",
-      "titulo": "Beyond Belief: Reasons",
-      "url": "https://philevents.org/event/show/157121",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157125",
-      "titulo": "CFP: \n\tBeyond Belief: Reasons",
-      "url": "https://philevents.org/event/show/157125",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157129",
-      "titulo": "18th International Balkan Education Science Congress: New Perspectives in Educational Science",
-      "url": "https://philevents.org/event/show/157129",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157133",
-      "titulo": "CFP: \n\t 18th International Balkan Education Science Congress: New Perspectives in Educational Science",
-      "url": "https://philevents.org/event/show/157133",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157141",
-      "titulo": "CFP: \n\tModes of Appearing — Metodo",
-      "url": "https://philevents.org/event/show/157141",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157145",
-      "titulo": "7th International Conference on Philosophy of Mind: Artificial Intelligence (7ICPH)",
-      "url": "https://philevents.org/event/show/157145",
-      "motivo_saida": "veto no cabeca: artificial intelligence",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157149",
-      "titulo": "CFP: \n\t7th International Conference on Philosophy of Mind: Artificial Intelligence (7ICPH)",
-      "url": "https://philevents.org/event/show/157149",
-      "motivo_saida": "veto no cabeca: artificial intelligence",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157153",
-      "titulo": "Knowledge-Making in Chinese Traditions (A History of Philosophy of Science Event)",
-      "url": "https://philevents.org/event/show/157153",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157157",
-      "titulo": "CFP: \n\tKnowledge-Making in Chinese Traditions (A History of Philosophy of Science Event)",
-      "url": "https://philevents.org/event/show/157157",
-      "motivo_saida": "veto no cabeca: philosophy of science",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157169",
-      "titulo": "AI and Philosophy 2027: Philosophers Reflecting on AI",
-      "url": "https://philevents.org/event/show/157169",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157173",
-      "titulo": "CFP: \n\tAI and Philosophy 2027: Philosophers Reflecting on AI",
-      "url": "https://philevents.org/event/show/157173",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157177",
-      "titulo": "What Does Science Do? Knowledge, Values",
-      "url": "https://philevents.org/event/show/157177",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157181",
-      "titulo": "Minds Without Bodies? Bridging Perception, Semiosis, and Intelligence: Humans, Animals",
-      "url": "https://philevents.org/event/show/157181",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157185",
-      "titulo": "CFP: \n\tWhat Does Science Do? Knowledge, Values",
-      "url": "https://philevents.org/event/show/157185",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157189",
-      "titulo": "Jennifer Saul (University of Waterloo)\n\n   \n\tWhistles",
-      "url": "https://philevents.org/event/show/157189",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157193",
-      "titulo": "Ives Radrizzani (LMU Munich), Maurizio Maria Malimpensa (Palacky University)",
-      "url": "https://philevents.org/event/show/157193",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157201",
-      "titulo": "CFP: \n\tSchema and Process: On Form and the Geometry of Feeling",
-      "url": "https://philevents.org/event/show/157201",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157213",
-      "titulo": "Beate Krickel (Technische Universität Berlin)\n\n   \n\tHow Should We Carve Up the Mind? Mechanisms",
-      "url": "https://philevents.org/event/show/157213",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157217",
-      "titulo": "CFP: \n\tIdealism(s) before Idealism",
-      "url": "https://philevents.org/event/show/157217",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157221",
-      "titulo": "Filosofía y Desarrollo: Celebración del Día Mundial de la Filosofía 2026 en América Latina y el Caribe",
-      "url": "https://philevents.org/event/show/157221",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157225",
-      "titulo": "Kathryn Petrozzo (Illinois Institute of Technology)\n\n   \n\tUnlicensed and Unregulated: The Concerning Role of AI in Mental Healthcare",
-      "url": "https://philevents.org/event/show/157225",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157229",
-      "titulo": "Katherine Bassil \n\n   \n\tMe, My therapist",
-      "url": "https://philevents.org/event/show/157229",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157233",
-      "titulo": "IX Jornadas Novatores: \"Confianza epistémica y autoridad científica\"",
-      "url": "https://philevents.org/event/show/157233",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157245",
-      "titulo": "2027 MAP-Penn Conference on Solidarity and Social Movements",
-      "url": "https://philevents.org/event/show/157245",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157249",
-      "titulo": "CFP: \n\t2027 MAP-Penn Conference on Solidarity and Social Movements",
-      "url": "https://philevents.org/event/show/157249",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157253",
-      "titulo": "2027 Pacific University Undergraduate Philosophy Conference",
-      "url": "https://philevents.org/event/show/157253",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157257",
-      "titulo": "CFP: \n\t2027 Pacific University Undergraduate Philosophy Conference",
-      "url": "https://philevents.org/event/show/157257",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157261",
-      "titulo": "CFP: \n\tICDC: Integrating Civil Discourse into the Curriculum",
-      "url": "https://philevents.org/event/show/157261",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157273",
-      "titulo": "Neoplatonism and Islamicate Philosophy",
-      "url": "https://philevents.org/event/show/157273",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157277",
-      "titulo": "CFP: \n\tNeoplatonism and Islamicate Philosophy",
-      "url": "https://philevents.org/event/show/157277",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157281",
-      "titulo": "Online Bayle Seminar 2027",
-      "url": "https://philevents.org/event/show/157281",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157285",
-      "titulo": "CFP: \n\tDon’t represent me that way!  The science and ethics of social prediction in machine learning",
-      "url": "https://philevents.org/event/show/157285",
-      "motivo_saida": "veto no cabeca: machine learning",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157289",
-      "titulo": "Philosophy of Psychiatry & Lived Experience 2027",
-      "url": "https://philevents.org/event/show/157289",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
-    },
-    {
-      "id": "philevents-157293",
-      "titulo": "CFP: \n\tPhilosophy of Psychiatry & Lived Experience 2027",
-      "url": "https://philevents.org/event/show/157293",
-      "motivo_saida": "sem aderencia no cabeca (titulo/AOS/AOC)",
-      "visto_em": "2026-12-16"
     }
   ]
 }

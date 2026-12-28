@@ -1,8 +1,22 @@
 {
   "_o_que_e": "O que o filtro barrou, com a razao. Serve para afinar criterios_vagas.json com evidencia em vez de palpite.",
   "_teto": 200,
-  "_barrados_nesta_rodada": 5,
+  "_barrados_nesta_rodada": 2,
   "itens": [
+    {
+      "id": "philjobs-33257",
+      "titulo": "Research Fellowship: Ethics of AI or Theoretical Philosophy of AI",
+      "url": "https://philjobs.org/job/show/33257",
+      "motivo_saida": "veto no cabeca: AI ethics, ethics of AI",
+      "visto_em": "2026-12-28"
+    },
+    {
+      "id": "philjobs-33261",
+      "titulo": "2 PhD-Positions: Ethics of AI or Theoretical Philosophy of AI",
+      "url": "https://philjobs.org/job/show/33261",
+      "motivo_saida": "veto no cabeca: AI ethics, ethics of AI",
+      "visto_em": "2026-12-28"
+    },
     {
       "id": "philjobs-33233",
       "titulo": "Lecturer, Philosophy",
@@ -1386,20 +1400,6 @@
       "id": "anpof-re-selecao-para-doutorado-em-filosofia-turma-2027-retificado",
       "titulo": "PPGFIL/UFES abre seleção para Doutorado em Filosofia - Turma 2027 (Retificado)",
       "url": "https://anpof.org.br/agenda/concursos-e-selecoes/ppgfilufes-abre-selecao-para-doutorado-em-filosofia--turma-2027-retificado",
-      "motivo_saida": "tipo 'discente' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-bre-selecao-para-mestrado-em-filosofia-turma-2027-retificado",
-      "titulo": "PPGFIL/UFES abre seleção para Mestrado em Filosofia (Turma 2027) - Retificado",
-      "url": "https://anpof.org.br/agenda/concursos-e-selecoes/ppgfilufes-abre-selecao-para-mestrado-em-filosofia-turma-2027--retificado",
-      "motivo_saida": "tipo 'discente' nao e vaga",
-      "visto_em": "2026-12-07"
-    },
-    {
-      "id": "anpof-gfilufes-abre-selecao-para-doutorado-em-filosofia-turma-2027",
-      "titulo": "PPGFIL/UFES abre seleção para Doutorado em Filosofia - Turma 2027",
-      "url": "https://anpof.org.br/agenda/concursos-e-selecoes/ppgfilufes-abre-selecao-para-doutorado-em-filosofia--turma-2027",
       "motivo_saida": "tipo 'discente' nao e vaga",
       "visto_em": "2026-12-07"
     }
