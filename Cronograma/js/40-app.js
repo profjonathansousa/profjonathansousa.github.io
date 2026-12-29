@@ -381,6 +381,8 @@ try{
         try{ renderProcessos(); }catch(e){}
       }
     }catch(e){ console.error("publicacao das decisoes antigas:", e); }
+    /* A lista de vagas pode ter chegado antes da conta. */
+    try{ acertarDatasDasVagas(); }catch(e){ console.error("datas das vagas:", e); }
     /* Depois do carregarEstado (dentro do iniciar): a publicacao unica da
        estrutura confere no cache o que ja esta online, para nao subir de novo. */
     try{ publicarEstruturaAntiga(); }catch(e){ console.error("publicacao da estrutura antiga:", e); }

@@ -261,6 +261,27 @@ apagadas** de `cron:eventos`.
 
 Cada evento é endereçado pelo **id**, nunca pelo índice da tela.
 
+**A candidatura vira data (29/12/2026).** Marcar "vou me candidatar" ou "vou
+submeter" cria uma data importante com o prazo e um título curto.
+
+- **O dia** é o prazo. Sem prazo final, é a consideração plena, e o título diz. Sem
+  nenhum dos dois, o cartão da vaga oferece um campo para pôr a data à mão.
+- **Sair da marca tira a data:** desmarcar, descartar, arquivar, enviar ou desistir.
+- **O prazo que muda no anúncio leva a data junto**, quando a lista de vagas é
+  carregada (abas Vagas e Semana). O campo `vd` do evento guarda o dia que o app
+  escreveu. Se a data não é mais a do `vd`, o autor a mudou, e o app não mexe.
+- **A data apagada não volta.** A vaga continua marcada. O `acertarDatasDasVagas()` só
+  cria para quem não tem linha nenhuma no cache da sincronia, viva ou apagada, e só
+  com a conta em dia. A que ele cria leva o instante da marca, e por isso perde para
+  qualquer edição feita em outro aparelho.
+- **O id é `vg-<id da vaga>`**: dois aparelhos chegam à mesma data, e não a duas.
+
+O nome das datas importantes não vai ao log do Actions, que é público
+(`textoDoLog`, em `avisos/enviar.mjs`). Ao telefone vai inteiro.
+
+**A caixa do Sprint EBD saiu do topo (29/12/2026)**, a pedido do autor. Era texto
+fixo, escolhido pela semana do mês. As linhas da fase do mês continuam no rodapé.
+
 ### 6. Indicador de Vagas
 Uma linha (`6 novas · 2 para revisar`). A triagem inteira continua na aba Vagas.
 

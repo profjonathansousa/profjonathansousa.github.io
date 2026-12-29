@@ -506,6 +506,10 @@ ok(logs.length && logs.every((m) => !/Pagar a conta|Lutero e Spinoza/.test(m)) &
    '(log) o corpo do resumo do dia NUNCA vai ao log público do Actions', logs);
 ok(/Journal A/.test(N.textoDoLog(dCh[0])), '    e o das chamadas, que é público, continua indo');
 
+const avEv = N.montarAvisoEventos([{ id: 'vg-1', t: 'Candidatura: Vienna', dias: 3, data: '2027-01-16' }]);
+ok(/Candidatura: Vienna/.test(avEv.corpo) && !/Vienna/.test(N.textoDoLog(avEv)),
+   '    o nome de uma data importante vai ao telefone, e não ao log', N.textoDoLog(avEv));
+
 const yml = fs.readFileSync(path.join(RAIZ_D, '.github', 'workflows', 'avisos.yml'), 'utf8');
 ok(!/git push/.test(yml) && /contents: read/.test(yml),
    '(reg) o workflow não escreve mais no repositório');

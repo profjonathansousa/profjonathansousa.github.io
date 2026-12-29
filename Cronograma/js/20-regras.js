@@ -1253,6 +1253,70 @@ function vgVencida(i){
    voce responder. */
 var VG_FILTROS_COM_HISTORICO = ["sim", "enviadas", "nao", "arquivadas"];
 
+/* ============ A CANDIDATURA NAS DATAS IMPORTANTES (29/12/2026) ============
+   Marcar "vou me candidatar" cria uma data importante com o prazo da vaga. Ela e um
+   evento como os outros: o autor muda o nome, o dia e o cadeado, e ela atravessa os
+   aparelhos pelo mesmo caminho.
+
+   O DIA: o prazo. Sem prazo final, a consideracao plena, e o titulo diz isso. Sem
+   nenhum dos dois, ou com o dia ja passado, nao nasce data nenhuma. */
+function vgDataAlvo(i){
+  if(!i || vgVencida(i)) return null;
+  var boa = function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d || "") && d >= ymd(now); };
+  if(i.prazo) return boa(i.prazo) ? {data:i.prazo, plena:false} : null;
+  return boa(i.consideracao_plena) ? {data:i.consideracao_plena, plena:true} : null;
+}
+function vgCortar(s, n){
+  if(s.length <= n) return s;
+  return s.slice(0, n - 1).replace(/\s+\S*$/, "").replace(/[\s,;:&\u2013-]+$/, "") + "\u2026";
+}
+function vgSemGrito(s){
+  return s !== s.toUpperCase() ? s : s.charAt(0) + s.slice(1).toLowerCase();
+}
+/* O NOME CURTO. Na vaga, a instituicao sem o "University of"; na do Brasil, a sigla.
+   Na chamada, a revista quando o titulo a diz, e senao o comeco do titulo. */
+var VG_SIGLA = /\b(?:U[A-Z]{2,9}|UnB|USP|PUC(?:[- ][A-Z][A-Za-z]+)?|IF[A-Z]{1,3}|FAPE[A-Z]{1,3}|CEFET|CEBRAP|CNPq|CAPES)\b/;
+function vgNomeCurto(i){
+  var titulo = String(i.titulo || "").replace(/\s+/g, " ").trim();
+  if(i.forma || i._chamada){
+    var revista = /\brevista\s+(?!d[aeo]s?\b)[^:;,(\u2013-]+/i.exec(titulo);
+    if(revista){
+      var rv = revista[0].trim();
+      if(rv === rv.toUpperCase()) rv = rv.toLowerCase().replace(/(^|\s)\S/g, function(c){ return c.toUpperCase(); });
+      return vgCortar(rv, 40);
+    }
+    var limpo = titulo.replace(/^(?:(?:cfp|cfa|call for (?:papers|abstracts)|convite|dossi\u00ea|chamada(?:\s+(?:de|para)\s+(?:artigos|submiss\u00f5es|trabalhos|publica\u00e7\u00e3o|o dossi\u00ea))?)\s*(?:[:\u2013-]\s*|(?=['"\u2018\u201c])))+/i, "")
+                      .replace(/^['"\u2018\u201c]/, "") || titulo;
+    /* Antes dos dois-pontos, salvo se sobrar uma palavra solta ("Ethics: All Things..."). */
+    var cabeca = limpo.split(/:\s/)[0].trim();
+    return vgCortar(vgSemGrito(cabeca.length >= 12 ? cabeca : limpo), 40);
+  }
+  var inst = String(i.instituicao || "").split("|")[0].replace(/\s+/g, " ").trim();
+  if(i.fonte !== "philjobs"){
+    var s = VG_SIGLA.exec(titulo) || VG_SIGLA.exec(inst);
+    if(s) return s[0];
+  }
+  if(!inst) return vgCortar(vgSemGrito(titulo), 40);
+  return vgCortar(inst.replace(/^The\s+/i, "").replace(/^University of (the\s+)?/i, "")
+    .replace(/\s+University(?=\s*[-\u2013,]|$)/i, "").trim() || inst, 32);
+}
+var VG_TIPO_NO_TITULO = ["pos-doc", "senior", "tenure-track", "efetivo", "visitante", "substituto"];
+function vgTituloDaData(i, plena){
+  var ehChamada = !!i.forma || !!i._chamada;
+  var fim = plena ? "considera\u00e7\u00e3o plena"
+          : (!ehChamada && VG_TIPO_NO_TITULO.indexOf(i.tipo) >= 0) ? vgL(i.tipo) : "";
+  return (ehChamada ? "Submiss\u00e3o: " : "Candidatura: ") + vgNomeCurto(i) + (fim ? ", " + fim : "");
+}
+function vgAchar(id){
+  return (VG_VAGAS.itens || []).concat(VG_CHAMADAS.itens || [], VG_HIST.itens || [])
+    .find(function(i){ return i && i.id === id; }) || null;
+}
+/* O ID SAI DO ID DA VAGA, e por isso dois aparelhos chegam a mesma data, e nao a duas. */
+function vgEventoDe(id){
+  var eid = vgIdDaFicha(id);
+  return getEventos().find(function(e){ return e.id === eid; }) || null;
+}
+
 function vgVisivel(i){
   var st = vgEstado(i.id);
   if(vgVencida(i) && VG_FILTROS_COM_HISTORICO.indexOf(VG_FILTRO) < 0) return false;

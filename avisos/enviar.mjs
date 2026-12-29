@@ -288,9 +288,9 @@ export async function enviarAviso(aviso, inscricoes, dep) {
   return { entregues, mortos, falhos };
 }
 
-/* O LOG DO ACTIONS É PÚBLICO, porque o repositório é. Vagas, chamadas e
-   datas públicas já são públicas — o texto delas pode ir ao log. O resumo do
-   dia NÃO: as prioridades e as rotinas moram numa base privada justamente para
+/* O LOG DO ACTIONS É PÚBLICO, porque o repositório é. Vagas e
+   chamadas já são públicas — o texto delas pode ir ao log. As datas importantes e o
+   resumo do dia NÃO: as prioridades e as rotinas moram numa base privada justamente para
    não morar num repositório aberto, e escrevê-las no log as publicaria por
    outra porta. Dele, o log mostra só o título (que vem do 00-config.js, já
    versionado) e o tamanho. */
@@ -299,6 +299,10 @@ export function textoDoLog(aviso) {
     return aviso.titulo + ' — [corpo omitido: ' + String(aviso.corpo || '').split('\n').length +
            ' linha(s); o log do Actions é público]';
   }
+  /* AS DATAS IMPORTANTES TAMBÉM NÃO (29/12/2026). O nome delas mora na mesma base privada,
+     e desde hoje a vaga marcada "vou me candidatar" vira uma: o log diria a quem quisesse
+     ler a que o autor se candidata. O telefone continua recebendo o texto inteiro. */
+  if (aviso.tag === 'eventos') return aviso.titulo + ' — [nomes omitidos: o log do Actions é público]';
   return aviso.titulo + ' — ' + aviso.corpo;
 }
 

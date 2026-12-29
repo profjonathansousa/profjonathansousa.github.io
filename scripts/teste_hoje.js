@@ -2531,6 +2531,105 @@ console.log("\n=== 51. A fila e o banco de ideias (27/12/2026) ===");
      "4. em marco, as metas sao as duas submissoes", marco.getMetas("2027-03"));
 }
 
+console.log("\n=== 52. A candidatura nas Datas importantes (29/12/2026) ===");
+{
+  /* O relogio do teste e 2026-10-07. */
+  const nova = (nome, extra) => {
+    const D = criarAparelho(nome, extra);
+    const pj = (id, x) => Object.assign({ id, titulo: "Assistant Professor", fonte: "philjobs", bloco: "C",
+      instituicao: "University of Vienna", tipo: "tenure-track", veredicto: "relevante" }, x);
+    D.VG_VAGAS = { itens: [pj("p-1", { prazo: "2026-11-30" }),
+      pj("p-2", { em_fluxo: true, consideracao_plena: "2026-11-15" }),
+      pj("p-3", { em_fluxo: true, consideracao_plena: "2026-10-01" }),
+      pj("p-4", { prazo: "2026-10-01" }), pj("p/5'x", { prazo: "2026-12-01" })] };
+    D.VG_CHAMADAS = { itens: [{ id: "c-1", forma: "publicacao", titulo: "Revista S\u00edsifo; Dossi\u00ea: A Tradu\u00e7\u00e3o",
+      prazo: "2027-01-01" }] };
+    return D;
+  };
+  const vgs = D => D.getEventos().filter(e => e.id.indexOf("vg-") === 0);
+  const D = nova("datas"), de = id => D.vgEventoDe(id), quantos = D.getEventos().length;
+
+  D.vgMarcar("p-1", 1);
+  ok(de("p-1") && de("p-1").data === "2026-11-30" && de("p-1").t === "Candidatura: Vienna, tenure-track" && !de("p-1").priv,
+     "1. marcar 'vou me candidatar' cria a data, com titulo curto", de("p-1"));
+  ok(/Candidatura: Vienna/.test(D.document.getElementById("eventos").innerHTML), "   e ela ja aparece na lista do Hoje");
+  ok(/nas Datas importantes: 30 de novembro/.test(D.vgCard(D.VG_VAGAS.itens[0])), "   e o cartao da vaga diz o dia");
+  D.vgMarcar("p-1", 1);
+  ok(!de("p-1") && D.getEventos().length === quantos, "2. desmarcar a tira, e so a ela");
+  [2, 3, 4].forEach(st => { D.vgMarcar("p-1", 1); const havia = !!de("p-1"); D.vgMarcar("p-1", st);
+    ok(havia && !de("p-1"), "   sair para o estado " + st + " tambem"); });
+  D.vgMarcar("p-1", 1); ok(!!de("p-1"), "   desfazer o envio devolve a data");
+  D.vgMotivo("p-1", "prazo", 5); ok(!de("p-1"), "   e 'nao deu tempo' a tira");
+
+  D.vgMarcar("p-2", 1);
+  ok(de("p-2").data === "2026-11-15" && de("p-2").t === "Candidatura: Vienna, considera\u00e7\u00e3o plena",
+     "3. sem prazo final, vale a consideracao plena, e o titulo diz", de("p-2"));
+  D.vgMarcar("p-3", 1); D.vgMarcar("p-4", 1);
+  ok(!de("p-3") && !de("p-4"), "   dia que ja passou nao vira data");
+  ok(/sem prazo: ponha a data/.test(D.vgCard(D.VG_VAGAS.itens[2])), "   e a vaga sem dia pede um");
+  D.vgDataAMao("p-3", "2026-12-20");
+  ok(de("p-3").data === "2026-12-20" && !de("p-3").vd, "   que o autor poe no proprio cartao", de("p-3"));
+  D.vgMarcar("c-1", 1);
+  ok(de("c-1").t === "Submiss\u00e3o: Revista S\u00edsifo", "4. na chamada, a revista", de("c-1"));
+  const nomes = [["CONVITE - DOSSI\u00ca: M\u00edstica feminina: s\u00edmbolo", "M\u00edstica feminina"],
+    ["Chamada para submiss\u00f5es: Filosofia dos Animes", "Filosofia dos Animes"],
+    ["CFP: \n\tEthics: All Things Considered", "Ethics: All Things Considered"],
+    ["Chamada para o Dossi\u00ea 'Anne Carson: 40 anos depois de Eros'", "Anne Carson: 40 anos depois de Eros'"],
+    ["NOVA PUBLICA\u00c7\u00c3O DA REVISTA INCONFIDENTIA (V.10)", "Revista Inconfidentia"]];
+  const errados = nomes.map(([t, n]) => [D.vgNomeCurto({ forma: "publicacao", titulo: t }), n]).filter(([x, n]) => x !== n);
+  ok(!errados.length, "   e o nome pula 'chamada', 'CFP' e 'dossi\u00ea'", errados);
+  D.vgMarcar("p/5'x", 1);
+  ok(D.vgEventoDe("p/5'x").id === "vg-p-5-x", "   e o id e seguro dentro do onclick");
+
+  /* A correcao na chegada da lista, com a conta em dia e so com ela. */
+  const S = nova("datas-sync", { storage: { "cron:sync-ligado": "true" } });
+  S.save("cron:triagem", { "p-1": { st: 1, em: "2026-10-01T10:00:00.000Z" }, "p-2": { st: 2, em: "2026-10-01T10:00:00.000Z" } });
+  S.acertarDatasDasVagas();
+  ok(vgs(S).length === 0, "5. fora da conta, nada nasce sozinho");
+  S.SYNC_CLI = {}; S.SYNC_DONO = "d"; S.SYNC_SITUACAO = "conectando"; S.acertarDatasDasVagas();
+  ok(vgs(S).length === 0, "   nem antes da primeira leitura");
+  S.SYNC_SITUACAO = "pronto"; S.acertarDatasDasVagas();
+  ok(vgs(S).length === 1 && vgs(S)[0].em === "2026-10-01T10:00:00.000Z",
+     "   em dia, so a marcada ganha a data, com o instante da marca", vgs(S));
+  ok(S.acertarDatasDasVagas() === 0, "   e a segunda passada nao faz nada");
+  const subiu = S.syncCache()[S.SYNC.chave("evento", "vg-p-1")];
+  ok(subiu && subiu.valor.vd === "2026-11-30" && subiu.valor.t === "Candidatura: Vienna, tenure-track", "   ela sobe com o dia do app", subiu);
+
+  S.VG_VAGAS.itens[0].prazo = "2026-12-15"; S.acertarDatasDasVagas();
+  ok(S.vgEventoDe("p-1").data === "2026-12-15", "6. o prazo prorrogado leva a data junto");
+  S.editEv("vg-p-1", "Viena"); S.VG_VAGAS.itens[0].prazo = "2026-12-20"; S.acertarDatasDasVagas();
+  ok(S.vgEventoDe("p-1").data === "2026-12-20" && S.vgEventoDe("p-1").t === "Viena", "   sem desfazer o nome que o autor deu");
+  S.dateEv("vg-p-1", "2026-12-10"); S.VG_VAGAS.itens[0].prazo = "2026-12-31"; S.acertarDatasDasVagas();
+  ok(S.vgEventoDe("p-1").data === "2026-12-10", "   nem o dia que o autor mudou");
+  S.delEv("vg-p-1"); S.acertarDatasDasVagas();
+  ok(!S.vgEventoDe("p-1") && S.vgEstado("p-1") === 1, "7. a data apagada nao volta, e a vaga continua marcada");
+
+  /* O outro aparelho recebe, e nao cria a sua. */
+  const R = nova("datas-recebe");
+  R.aplicarTriagemOnline({ chave: "p-1", em: "2026-10-05T10:00:00.000Z", valor: { st: 1 } });
+  ok(vgs(R).length === 0, "8. receber a marca nao cria data");
+  R.aplicarEventoOnline({ chave: "vg-p-1", em: "2026-10-05T10:00:00.001Z",
+    valor: { data: "2026-11-30", t: "Candidatura: Vienna, tenure-track", priv: false, vd: "2026-11-30" } });
+  ok(vgs(R).length === 1 && vgs(R)[0].vd === "2026-11-30", "   a data chega na linha dela, com o dia do app", vgs(R));
+
+  /* Prazo final que aparece depois da consideracao plena. */
+  const P = nova("datas-plena"); P.SYNC_CLI = {}; P.SYNC_DONO = "d"; P.SYNC_SITUACAO = "pronto";
+  P.vgMarcar("p-2", 1); P.VG_VAGAS.itens[1].prazo = "2026-12-05"; P.acertarDatasDasVagas();
+  ok(P.vgEventoDe("p-2").data === "2026-12-05" && P.vgEventoDe("p-2").t === "Candidatura: Vienna, tenure-track",
+     "9. a consideracao plena vira prazo, no dia e no nome", P.vgEventoDe("p-2"));
+
+  /* Os anuncios reais: nenhum titulo comprido, vazio ou com quebra de linha. */
+  const itens = ["vagas", "chamadas"].flatMap(a => JSON.parse(fs.readFileSync(path.join(RAIZ, "dados", a + ".json"), "utf8")).itens);
+  const ruins = itens.map(i => D.vgTituloDaData(i, false)).filter(t => t.length > 66 || /[\n\t]|: (,|$)/.test(t));
+  ok(itens.length > 0 && !ruins.length, "10. os titulos dos anuncios publicados sao curtos", ruins.slice(0, 5));
+}
+
+console.log("\n=== 53. A caixa do Sprint EBD saiu do Hoje (29/12/2026) ===");
+["2027-01-05", "2027-01-20", "2027-01-27"].forEach(dia => {
+  const H = criarNoDia(dia, "sprint-" + dia); H.renderHoje();
+  ok(!/sprint-card|Sprint EBD/.test(H.document.getElementById("view-hoje").innerHTML), dia + ": sem a caixa");
+});
+
 /* Um navegador com push, de mentira: so o que curarInscricao consulta. */
 function comPush(ctx, sub, permissao) {
   const pedidos = [];

@@ -1026,6 +1026,8 @@ function mesclarEvento(evs, eid, r){
     if(typeof r.t === "string") evs[j].t = r.t;
     evs[j].em = r.quando;
   }
+  /* O dia que o app escreveu numa data nascida de vaga. Ver acertarDatasDasVagas. */
+  if(r.vd) evs[j < 0 ? evs.length - 1 : j].vd = r.vd;
   return true;
 }
 
@@ -1058,6 +1060,7 @@ function aplicarEventoOnline(linha){
      lugar onde ela e decidida. */
   var r = {quando: linha.em, del: !!linha.del, data: v.data, priv: !!v.priv};
   if(Object.prototype.hasOwnProperty.call(v, "t")) r.t = v.t;
+  if(v.vd) r.vd = v.vd;
   if(!mesclarEvento(evs, eid, r)) return [];
   setEventos(evs);
   var renders = ["renderEventos", "renderVistaRevisao"];
@@ -1717,7 +1720,9 @@ function vgCarregar(){
       if(r[0]) VG_VAGAS = r[0];
       if(r[1]) VG_CHAMADAS = r[1];
       if(r[0] || r[1]){ save("cron:feed-cache", {vagas:VG_VAGAS, chamadas:VG_CHAMADAS,
-                                                 quando:new Date().toISOString()}); return true; }
+                                                 quando:new Date().toISOString()});
+                       try{ acertarDatasDasVagas(); }catch(e){ console.error("datas das vagas:", e); }
+                       return true; }
       return false;
     });
 }

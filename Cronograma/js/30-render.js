@@ -694,17 +694,6 @@ function renderHoje(){
   html+=`<p class="plate-date">${dateStr.charAt(0).toUpperCase()+dateStr.slice(1)}</p>`;
   d.anchors.forEach(a=>{html+=`<div class="anchor"><span class="t">${a.t}</span><span class="n">${a.n}</span></div>`;});
   html+=renderAvisosPerdidos();
-  if(phase!=="livre"){
-    html+=`<div class="sprint-card"><div class="lead">Sprint EBD — material do próximo mês</div>`;
-    if(phase==="ebd1"){
-      html+=`<div class="momento"><span class="m-n">1</span><span class="m-t"><b>Rodar o Cowork</b> para estruturar todo o material do mês seguinte.<span>Pode ser no Uber. Um dia dedicado.</span></span></div>`;
-      html+=`<div class="momento"><span class="m-n">2</span><span class="m-t">Ler, avaliar, editar e formatar.<span>Chega na semana IV — bloco protegido, fora do Uber.</span></span></div>`;
-    } else {
-      html+=`<div class="momento"><span class="m-n">1</span><span class="m-t">Estrutura via Cowork <b>já feita</b> na semana III.</span></div>`;
-      html+=`<div class="momento"><span class="m-n">2</span><span class="m-t"><b>Ler, avaliar, editar e formatar</b> plano de aula, material do aluno e texto base.<span>Deve sair pronto antes de virar o mês.</span></span></div>`;
-    }
-    html+=`</div>`;
-  }
   /* O banner FICA no Hoje: dias ate a prova, fase corrente e quanto falta no
      nucleo sao contexto de EXECUCAO — o que voce precisa saber para fazer a
      tarefa de hoje. A estrutura (nucleo, reforco, calendario, recalibragem,
@@ -1092,6 +1081,7 @@ function tocarEvento(ev, apagado, quandoISO){
          campo nao existe quando priv. Sao dois payloads de proposito, e a
          diferenca entre eles e exatamente um campo, neste unico lugar. */
       if(!apagado) valor.t = ev.t || "";
+      if(!apagado && ev.vd) valor.vd = ev.vd;
       SYNC.salvarAlteracao("evento", d.eid, valor, {em: iso, del: d.del});
     }
   }catch(e){ try{ console.error("sync: evento nao subiu:", e); }catch(e2){} }
@@ -2170,7 +2160,82 @@ function vgMarcar(id, st){
   var quando = iso ? new Date(iso) : new Date();
   t[id] = {st:st, quando:ymd(quando), em: iso || quando.toISOString()};
   vgSalvarTriagem(t);
+  vgDataDaMarca(id, st);
   vgRender();
+}
+/* A MARCA CRIA A DATA, E SAIR DELA A TIRA (29/12/2026). So quem marca escreve: o outro
+   aparelho recebe a marca e a data, cada uma na sua linha. Desmarcar, descartar,
+   arquivar, enviar ou desistir tiram a data, mesmo editada: a pergunta dela acabou. */
+function vgGravarEvento(ev, quandoISO){
+  var evs = getEventos(), j = evs.findIndex(function(e){ return e.id === ev.id; });
+  if(j < 0) evs.push(ev); else evs[j] = ev;
+  ev.em = tocarEvento(ev, false, quandoISO) || ev.em;
+  setEventos(evs);
+}
+function vgDataDaMarca(id, st){
+  var ev = vgEventoDe(id);
+  if(st !== VG_ST.SIM){
+    if(!ev) return;
+    setEventos(getEventos().filter(function(e){ return e.id !== ev.id; }));
+    tocarEvento(ev, true);
+  } else {
+    var i = vgAchar(id), alvo = vgDataAlvo(i);
+    if(ev || !alvo) return;
+    vgGravarEvento({id:vgIdDaFicha(id), t:vgTituloDaData(i, alvo.plena), data:alvo.data, vd:alvo.data, priv:false});
+  }
+  renderEventos();
+}
+/* A data que voce poe na vaga sem prazo. Sem `vd`: o dia e seu, e o app nao o muda. */
+function vgDataAMao(id, v){
+  var i = vgAchar(id);
+  if(!i || !/^\d{4}-\d{2}-\d{2}$/.test(v || "") || vgEventoDe(id)) return;
+  vgGravarEvento({id:vgIdDaFicha(id), t:vgTituloDaData(i, false), data:v, priv:false});
+  renderEventos();
+  vgRender();
+}
+/* DUAS CORRECOES QUE NINGUEM TOCOU, quando a lista de vagas chega:
+
+     1. a marcada sem data ganha a sua: a que foi marcada antes de isto existir, e a que
+        so agora teve o prazo lido;
+     2. o prazo que mudou no anuncio leva a data junto, se o dia ainda for o que o app
+        escreveu (`vd`). O dia que voce mudou fica como esta.
+
+   A DATA QUE VOCE APAGOU NAO VOLTA: a lapide fica no cache da sincronia, e quem tem linha
+   ali, viva ou morta, nao nasce de novo. A que nasce leva o INSTANTE DA MARCA, e nao o de
+   agora: se o outro aparelho ja a editou ou apagou, a decisao dele e mais nova e vence.
+
+   SO COM A CONTA EM DIA, porque antes da primeira leitura este aparelho nao sabe o que
+   ja foi apagado no outro. */
+function acertarDatasDasVagas(){
+  if(typeof SYNC === "undefined" || !SYNC.pronto() || SYNC_SITUACAO !== "pronto") return 0;
+  var tri = vgTriagem(), cache = syncCache(), n = 0;
+  (VG_VAGAS.itens || []).concat(VG_CHAMADAS.itens || []).forEach(function(i){
+    var r = i && tri[i.id], alvo = r && r.st === VG_ST.SIM ? vgDataAlvo(i) : null;
+    if(!alvo) return;
+    var eid = vgIdDaFicha(i.id), ev = vgEventoDe(i.id);
+    if(!ev){
+      if(cache[SYNC.chave("evento", eid)]) return;
+      vgGravarEvento({id:eid, t:vgTituloDaData(i, alvo.plena), data:alvo.data, vd:alvo.data, priv:false}, r.em);
+      n++;
+    } else if(ev.vd && ev.data === ev.vd && ev.data !== alvo.data){
+      /* O nome so muda se ainda for o do app: "consideracao plena" pode virar prazo. */
+      if(ev.t === vgTituloDaData(i, !alvo.plena)) ev.t = vgTituloDaData(i, alvo.plena);
+      ev.data = ev.vd = alvo.data;
+      vgGravarEvento(ev);
+      n++;
+    }
+  });
+  if(n) renderEventos();
+  return n;
+}
+/* No cartao marcado: o dia que esta no Hoje ou, sem prazo nenhum, onde po-lo. */
+function vgLinhaDaData(i, st){
+  if(st !== VG_ST.SIM || vgVencida(i)) return "";
+  var ev = vgEventoDe(i.id);
+  if(ev) return '<div class="vg-porque"><span>nas Datas importantes: ' + vgEsc(fmtData(ev.data)) + '</span></div>';
+  if(vgDataAlvo(i)) return "";
+  return '<div class="vg-porque"><label>sem prazo: ponha a data \u00e0 m\u00e3o ' +
+         '<input type="date" min="' + ymd(now) + '" onchange="vgDataAMao(\'' + i.id + '\',this.value)"></label></div>';
 }
 /* O PORQUE DE UM DESCARTE OU DE UMA DESISTENCIA. Mesmo funil e mesma ordem do
    vgMarcar — o instante antes, uma gravacao so —, e por isso o motivo chega ao
@@ -2196,6 +2261,7 @@ function vgMotivo(id, mot, st){
   t[id] = Object.assign({st:st, quando:ymd(quando), em: iso || quando.toISOString()},
                         vgMotivoDe(st, r));
   vgSalvarTriagem(t);
+  vgDataDaMarca(id, st);
   vgRender();
 }
 function vgEsc(s){ return String(s==null?"":s)
@@ -2342,6 +2408,7 @@ function vgCard(i){
     '<div class="vg-tags">'+tags.join("")+'</div>'+
     pergunta +
     (acoes ? '<div class="vg-acoes">'+acoes+'</div>' : '')+
+    vgLinhaDaData(i, st) +
     vgFicha(i, st) +
     vgPorque(i, st, r, ehChamada) +
   '</div>';
