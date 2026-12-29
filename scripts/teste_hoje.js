@@ -1977,14 +1977,16 @@ console.log("\n=== O desfecho da candidatura: enviada, desistida e o porque (15/
     .filter(V.vgVisivel).map(i => i.id).join(","); };
   /* Aqui: v1 e v6 enviadas, v2 marcada, v3 descartada, v4 vencida sem marca,
      v5 desistida, c1 sem marca. */
-  ok(vis("abertas") === "v2,v4,c1", "11. 'Em aberto' nao mostra enviada, desistida nem descartada", vis("abertas"));
+  /* A v4 saia aqui ate 28/12/2026, marcada "venceu", durante a carencia. */
+  ok(vis("abertas") === "v2,c1", "11. 'Em aberto' nao mostra enviada, desistida, descartada nem vencida", vis("abertas"));
   ok(vis("sim") === "v2", "    'Vou me candidatar' so tem a que ainda esta por fazer", vis("sim"));
   ok(vis("enviadas") === "v1,v6", "    'Enviadas' tem as duas", vis("enviadas"));
   ok(vis("nao") === "v3,v5", "    'Descartadas' junta descartada e desistida", vis("nao"));
   V.vgMarcar("v4", V.VG_ST.ARQ);
   ok(vis("arquivadas") === "v4", "12. a arquivada tem filtro proprio", vis("arquivadas"));
   ok(vis("tudo").indexOf("v4") < 0, "    e continua fora de 'Tudo', como antes");
-  ok(/vgMarcar\('v4',3\)">Desarquivar/.test(cartao("v4")), "    com caminho de volta");
+  ok(/vgMarcar\('v4',1\)">Desarquivar/.test(cartao("v4")),
+     "    com caminho de volta — para 'vou me candidatar', porque a vencida nao marcada nao aparece", cartao("v4"));
   V.VG_FILTRO = "abertas";
 
   const cont = V.contagemDeVagas();
@@ -2011,6 +2013,49 @@ console.log("\n=== O desfecho da candidatura: enviada, desistida e o porque (15/
      "    e os motivos de chamada sao os dela");
 }
 
+console.log("\n=== A vencida fora da lista, e a triagem inteira (28/12/2026) ===");
+{
+  const X = criarAparelho("vencidas");
+  const vg = (id, e) => Object.assign({ id, titulo: "T-" + id, url: "https://x/" + id, bloco: "A", veredicto: "relevante", novo: true }, e || {});
+  /* O relogio do teste e 2026-10-07. Nenhuma destas veio marcada `vencida`. */
+  X.VG_VAGAS = { itens: [vg("viva", { prazo: "2026-10-07" }), vg("ontem", { prazo: "2026-10-06" }),
+    vg("ontem-sim", { prazo: "2026-10-06", urgente: true, dias_ate_prazo: 0 }),
+    vg("fluxo", { em_fluxo: true, consideracao_plena: "2026-10-01" }), vg("sem")] };
+  X.VG_CHAMADAS = { itens: [] };
+  X.VG_HIST = { estado: "ok", itens: [
+    { id: "h-sim", titulo: "T-h-sim", prazo: "2026-09-01", _hist: true },
+    { id: "h-fechou", titulo: "T-h-fechou", encerrada: true, _hist: true },
+    { id: "h-nao", titulo: "T-h-nao", prazo: "2026-09-01", _hist: true },
+    { id: "h-arq", titulo: "T-h-arq", prazo: "2026-09-01", _hist: true },
+    { id: "h-nada", titulo: "T-h-nada", prazo: "2026-09-01", _hist: true }] };
+  ["ontem-sim", "h-sim", "h-fechou", "h-sumiu"].forEach(id => X.vgMarcar(id, X.VG_ST.SIM));
+  X.vgMarcar("h-nao", X.VG_ST.NAO); X.vgMarcar("h-arq", X.VG_ST.ARQ);
+  const antes = JSON.stringify(X.vgTriagem());
+  const tela = (f) => { X.VG_FILTRO = f; X.vgRender(); return X.document.getElementById("view-vagas").innerHTML; };
+  const ids = (h) => (h.match(/>T-[a-z-]+</g) || []).map(s => s.slice(3, -1)).join(",");
+
+  ["abertas", "novas", "tudo"].forEach(f =>
+    ok(ids(tela(f)) === "viva,fluxo,sem", "1. '" + f + "' nao mostra vencida, nem a que venceu depois da coleta", ids(tela(f))));
+  ok(/>em fluxo</.test(tela("abertas")) && /consideração plena até 2026-10-01/.test(tela("abertas")),
+     "2. sem prazo final, 'em fluxo' — com a consideracao plena ao lado, mesmo passada");
+  ok(!/urgente/.test(tela("abertas").split("vg-filtros")[0]), "   e a vencida nao conta como urgente");
+  const sim = tela("sim");
+  ok(ids(sim) === "ontem-sim,h-sim,h-fechou" || ids(sim).split(",").sort().join() === "h-fechou,h-sim,ontem-sim",
+     "3. as marcadas que venceram ficam em 'Vou me candidatar'", ids(sim));
+  ok((sim.match(/O prazo passou\. Você se candidatou\?/g) || []).length === 2 &&
+     /A vaga foi encerrada\. Você se candidatou\?/.test(sim), "   perguntando, e a encerrada no site diz isso");
+  ok(/Vou me candidatar \(4\)/.test(sim) && /1 marcada não aparece aqui/.test(sim),
+     "   e a que nao se acha em lugar nenhum e contada, nao escondida");
+  ok(ids(tela("nao")) === "h-nao" && ids(tela("arquivadas")) === "h-arq", "4. descartadas e arquivadas vem do historico");
+  ok(!/vg-acoes/.test(X.vgCard(X.VG_HIST.itens[2])), "   a descartada vencida nao oferece voltar a 'nao marcada'");
+  ok(!/h-nada/.test(["abertas", "sim", "nao", "arquivadas", "enviadas", "tudo"].map(tela).join("")),
+     "5. a vencida que voce nunca marcou fica so no historico");
+  ok(JSON.stringify(X.vgTriagem()) === antes, "6. e desenhar todas as telas nao mexe em uma linha da triagem");
+  X.vgMarcar("h-sim", X.VG_ST.ENV);
+  ok(ids(tela("sim")).indexOf("h-sim") < 0 && /T-h-sim/.test(tela("enviadas")), "7. respondida, sai dali e vai para 'Enviadas'");
+  ok(X.contagemDeVagas().total === 3, "8. o indicador do Hoje conta so as vivas", X.contagemDeVagas());
+}
+
 console.log("\n=== As enviadas que ja sairam da coleta (15/10/2026) ===");
 {
   /* Passada a carencia, a vaga vai para o historico — que o app nao lia. A
@@ -2025,8 +2070,8 @@ console.log("\n=== As enviadas que ja sairam da coleta (15/10/2026) ===");
   let env = W.vgEnviadas();
   ok(env.total === 4 && env.lista.length === 1, "1. sem o historico, so a do feed aparece", env);
 
-  ["abertas", "sim", "nao", "arquivadas", "tudo"].forEach(f => { W.VG_FILTRO = f; W.vgRender(); });
-  ok(W.VG_HIST.estado === "nunca", "2. nenhum outro filtro baixa o historico (~400 KB)", W.VG_HIST.estado);
+  ["abertas", "novas", "revisar", "tudo"].forEach(f => { W.VG_FILTRO = f; W.vgRender(); });
+  ok(W.VG_HIST.estado === "nunca", "2. nenhum filtro de trabalho baixa o historico (~1 MB)", W.VG_HIST.estado);
   W.VG_FILTRO = "enviadas";
   W.vgRender();
   ok(W.VG_HIST.estado !== "nunca", "   e abrir 'Enviadas' baixa", W.VG_HIST.estado);
@@ -2042,8 +2087,10 @@ console.log("\n=== As enviadas que ja sairam da coleta (15/10/2026) ===");
   ok(env.lista.every(i => i.id !== "nunca-marcada"), "   e so as enviadas: o historico nao vira lista");
 
   const cVelha = W.vgCard(env.lista.find(i => i.id === "velha"));
-  ok(/enviada em /.test(cVelha) && !/vg-acoes/.test(cVelha),
-     "4. o cartao de quem ja saiu da coleta nao tem botao — desfeito, sumiria sem volta", cVelha);
+  /* Ate 28/12/2026 este cartao nao tinha botao: desfeito, sumiria. Agora o
+     filtro "Vou me candidatar" tambem le o historico, e o toque errado volta. */
+  ok(/enviada em /.test(cVelha) && /vgMarcar\('velha',1\)/.test(cVelha) && !/vgMarcar\('velha',0\)/.test(cVelha),
+     "4. o enviado que saiu da coleta desfaz para 'vou me candidatar', nunca para 'nao marcada'", cVelha);
   ok(/submetida em /.test(W.vgCard(env.lista.find(i => i.id === "chamada-velha"))),
      "   e a chamada do historico continua dizendo 'submetida'");
 

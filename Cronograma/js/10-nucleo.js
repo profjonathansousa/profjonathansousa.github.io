@@ -1722,14 +1722,15 @@ function vgCarregar(){
     });
 }
 
-/* O HISTORICO, SO PARA AS ENVIADAS. Passada a carencia de 21 dias, o coletor
-   tira a vencida de dados/vagas.json e a guarda em dados/*_historico.json, que
-   o app nunca lia. A decisao continuava no banco e a candidatura sumia da
+/* O HISTORICO, SO PARA O QUE VOCE JA DECIDIU. No dia em que vence (ate 28/12/2026
+   havia uma carencia de 21 dias), o coletor tira a vaga de dados/vagas.json e a
+   guarda em dados/*_historico.json, que o app nunca lia. A decisao continuava no banco e a candidatura sumia da
    tela — e o resultado de um concurso sai meses depois do prazo, que e
    justamente quando se quer reencontra-la.
 
-   PREGUICOSO DE PROPOSITO: os dois arquivos somam ~400 KB e so sao buscados
-   quando o filtro "Enviadas" abre, uma vez por sessao. Nao vao para o cache:
+   PREGUICOSO DE PROPOSITO: os dois arquivos somam ~1 MB e so sao buscados
+   quando abre um dos quatro filtros de decisao (VG_FILTROS_COM_HISTORICO), uma
+   vez por sessao. Nao vao para o cache:
    sem rede, a lista mostra o que ainda esta no feed, e diz que falta o resto.
 
    O item do historico e mais magro que o do feed — nao tem `forma` nem

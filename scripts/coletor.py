@@ -57,7 +57,7 @@ import sys
 import time
 import html as htmllib
 import unicodedata
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -73,6 +73,7 @@ PAUSA = 1.2           # segundos entre requisicoes: educacao com o servidor
 MAX_SONDAS = 120      # teto de ids sondados por execucao
 MAX_VAZIOS = 25       # para de sondar apos N ids seguidos inexistentes
 MAX_MINUTOS_SONDA = 25  # relogio por fonte de sonda: site lento para aqui, nao no timeout do job
+MAX_MINUTOS_REVISITA = 8  # relogio da revisita as vagas em fluxo do PhilJobs
 MAX_ITENS_LISTA = 40  # teto de itens novos buscados por fonte de lista
 PARAR_APOS_LIDOS = 40 # fonte de lista: N links seguidos ja lidos = chegou ao que ja foi visto
 APRENDER_MOLDURA = 10 # paginas para (re)aprender a moldura de um site
@@ -406,6 +407,205 @@ def parse_data(s):
         except ValueError:
             continue
     return "", brando
+
+
+# ------------------------------------------------- o fim do periodo (2026-12-28)
+
+# SOMA, NAO SUBSTITUI. O campo() + parse_data() continuam lendo como sempre. O
+# que vem aqui entra DEPOIS deles: preenche o prazo que eles nao acharam, e so
+# corrige o que acharam num caso — quando a data lida e o COMECO de um periodo
+# cujo fim esta escrito ao lado. Decisao do usuario em 2026-12-28.
+#
+# O QUE FALTAVA, MEDIDO em 2026-12-28: 54 de 54 vagas da ANPOF sem prazo, com a
+# data no texto. 'de 12/02/2026 a 03/03/2026', '04 a 13/11/2026', 'ate dia
+# 04/03/26', 'terminam em 20/04/2026' — nenhum desses passa por um rotulo
+# seguido de UMA data inteira, que e o que a leitura antiga procura.
+_MES = (r"(?:jan(?:eiro|uary)?|fev(?:ereiro)?|feb(?:ruary)?|mar(?:co|ch)?|abr(?:il)?|apr(?:il)?|"
+        r"maio?|may|jun(?:ho|e)?|jul(?:ho|y)?|ago(?:sto)?|aug(?:ust)?|set(?:embro)?|"
+        r"sept?(?:ember)?|out(?:ubro)?|oct(?:ober)?|nov(?:embro|ember)?|dez(?:embro)?|"
+        r"dec(?:ember)?)\b\.?")
+MESES_EN = {"feb": 2, "apr": 4, "may": 5, "aug": 8, "sep": 9, "oct": 10, "dec": 12}
+_DIA = r"(?<![\d/.,])(?:\d{1,2})(?:º|°|o|st|nd|rd|th)?"
+_ANO = r"(?:\d{4}|\d{2})(?![\d/])"
+_DATA = (r"(?:\d{4}-\d{2}-\d{2}"
+         r"|" + _DIA + r"\s?/\s?\d{1,2}(?:\s?/\s?" + _ANO + r")?(?![\d/])"
+         r"|" + _DIA + r"\.\d{1,2}\.\d{4}(?!\d)"
+         r"|" + _DIA + r"\s+(?:de\s+|of\s+)?" + _MES + r"(?:,?\s+(?:de\s+)?\d{4}(?!\d))?"
+         r"|(?<![a-z])" + _MES + r"\s+\d{1,2}(?:st|nd|rd|th)?(?!\d)(?:\s?\([a-z]{3}\))?(?:,?\s+\d{4}(?!\d))?)")
+_HORA = r"(?:(?:as\s+)?\d{1,2}\s?[h:](?:\d{2})?(?:min)?\s*(?:horas\s+)?(?:do|de|no)\s+(?:dia\s+)?)?"
+_ARTIGO = r"(?:(?:o|ao|no)\s+)?(?:(?:proximo\s+)?dia\s+|a\s+data\s+de\s+)?"
+
+# Periodo: o que vale e o SEGUNDO lado. O primeiro pode ser so um dia ('de 7 a
+# 28 de outubro') e pode ate estar errado ('23/06/3025 a 22/07/2025', da UFES).
+_PERIODO = re.compile(r"(?P<ini>" + _DATA + r"|" + _DIA + r")\s*(?:,\s*)?"
+                      r"(?:a|ate|e|to|until|and|-|–|—)\s+?(?:as\s+)?" + _HORA + _ARTIGO +
+                      r"(?P<fim>" + _DATA + r")"
+                      r"|(?P<ini2>" + _DATA + r"|" + _DIA + r")\s?[-–—]\s?(?P<fim2>" + _DATA + r")")
+# Data unica: so com uma palavra que diga que e o FIM.
+_LIMITE = re.compile(
+    r"(?:\bate\s+(?:as\s+)?|\bterminam?\s+|\bencerram?(?:-se)?\s+|\bencerramento[^.:\d]{0,40}:?\s*|"
+    r"\b(?:data[- ]limite|prazo)[^.\d]{0,60}?(?::|\be|\bpara|\bem|\bdia)\s*|"
+    r"\bprorrogad[oa]s?\s+para\s+|"
+    r"\b(?:deadline|due)\b[^.\d]{0,60}?(?::|\bis|\bby|\bon)?\s*|\b(?:until|before|by|no later than)\s+)"
+    r"(?:em\s+)?" + _HORA + _ARTIGO + r"(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s+)?(?P<fim>" + _DATA + r")")
+
+# De que a data fala: a palavra mais PERTO dela decide. 'Inscricoes: de X a Y
+# Realizacao das provas: de Z a W' tem as duas, e so uma vale para cada data.
+_FALA_DE_INSCRICAO = re.compile(
+    r"\bin?s?cri[cs]\w*|\bsubmiss\w*|\bsubmet\w*|\bsubmit\w*|\bsubmitted|\benvi(?:o|os|ad[oa]s?|ar)\b|"
+    r"\brecepcao\b|\brecebimento\b|\bencaminhad\w*|\bcandidatura\w*|\bprazo\b|\bdata[- ]limite\b|"
+    r"\bchamada\s+(?:vai|estara|fica)\b|\bencerramento\s+da\s+chamada|\babert[ao]s?\b|"
+    r"(?<!registration )\bdeadline\b|\babstracts?\b|\bproposals?\b|\bapplications?\b")
+_FALA_DE_OUTRA_COISA = re.compile(
+    r"\bprovas?\b|\bdefesas?\b|\bmodulos?\b|\bresultados?\b|\baulas?\b|\baplicad[ao]s?\b|"
+    r"\brealizado\b|\beventos?\b|\bevents?\b|\bpublicacao\s+(?:do|da|prevista|em)\b|\bprevisao\b|\bvigencia\b|"
+    r"\bhomologac\w*|\brecursos?\b|\bisencao\b|\bpagamento\b|\bmatriculas?\b|\blancamento\b|"
+    r"\bentrevistas?\b|\bdocumentac\w*|\bportaria\b|\bposse\b|"
+    r"\bregistration\b|\bregister\b|\bdecisions?\b|\bnotif\w*|\bconference\b|\bheld\b|\btakes?\s+place\b|\bcongresso\b|"
+    r"\bpublished\b|\binform(?:ed)?\b|\bannounced\b|\bacceptance\b|\bstart\s+date\b|\bcamera[- ]ready\b|"
+    r"\bfull\s+papers?\b")
+
+
+def _partes_da_data(s):
+    """(ano ou None, mes, dia) de um trecho que casou com _DATA, ja sem acento."""
+    m = re.match(r"(\d{4})-(\d{2})-(\d{2})$", s)
+    if m:
+        return int(m.group(1)), int(m.group(2)), int(m.group(3))
+    m = re.match(r"(\d{1,2})\D{0,3}?\s?[/.]\s?(\d{1,2})(?:\s?[/.]\s?(\d{2,4}))?$", s)
+    if m:
+        ano = int(m.group(3)) if m.group(3) else None
+        if ano is not None and ano < 100:
+            ano += 2000
+        return ano, int(m.group(2)), int(m.group(1))
+    nome = re.search(r"[a-z]{3,}", re.sub(r"\d+(?:st|nd|rd|th)", " ", s).replace("of ", " "))
+    nums = re.findall(r"\d+", s)
+    if not nome or not nums:
+        return None
+    mes = MESES_PT.get(nome.group(0)[:3]) or MESES_EN.get(nome.group(0)[:3])
+    return (int(nums[1]) if len(nums) > 1 else None), mes, int(nums[0])
+
+
+def data_do_topo(texto_norm):
+    """A data que a ANPOF poe no topo da pagina ('... | ANPOF 02/02/2026'). NUNCA
+    e prazo. Serve para uma coisa: dizer o ano de 'inscricoes ate 5 de marco'."""
+    m = re.search(r"\|\s*anpof\s+(\d{2})/(\d{2})/(\d{4})\b", texto_norm)
+    try:
+        return date(int(m.group(3)), int(m.group(2)), int(m.group(1))) if m else None
+    except ValueError:
+        return None
+
+
+def _com_ano(partes, topo):
+    """Completa o ano que falta, se o topo da pagina permitir: a primeira vez que
+    aquele dia chega a partir da data do topo, ate 183 dias depois. Fora disso
+    nao se sabe, e 'nao se sabe' e sem prazo."""
+    ano, mes, dia = partes
+    if not mes:
+        return None
+    anos = [ano] if ano else ([topo.year, topo.year + 1] if topo else [])
+    for a in anos:
+        try:
+            d = date(a, mes, dia)
+        except ValueError:
+            return None
+        if ano or 0 <= (d - topo).days <= 183:
+            return d
+    return None
+
+
+def _e_de_inscricao(t, ini, meio, fim):
+    """A palavra mais perto decide: antes da data, a ultima; se antes nao ha
+    nenhuma, a primeira depois ('De X a Y estarao abertas as inscricoes')."""
+    antes = t[max(0, ini - 130):meio]
+    ult = lambda rx: max([m.start() for m in rx.finditer(antes)] or [-1])
+    sim, nao = ult(_FALA_DE_INSCRICAO), ult(_FALA_DE_OUTRA_COISA)
+    if sim >= 0 or nao >= 0:
+        if sim > nao:
+            return True
+    depois = re.split(_DATA, t[fim:fim + 70])[0]
+    m, n = (rx.search(depois) for rx in (re.compile(r"^[^.:|]{0,60}?\b(?:inscric|chamada\s+para)"),
+                                         _FALA_DE_OUTRA_COISA))
+    return bool(m and not (n and n.start() < m.end()))
+
+
+def fim_das_inscricoes(texto):
+    """Devolve (fim, comecos): o ULTIMO dia de inscricao ou submissao em
+    AAAA-MM-DD, ou "" quando nao da para ter certeza; e os comecos de periodo
+    vistos, que nunca sao prazo.
+
+    NA DUVIDA, VAZIO. Duas datas de fim diferentes nao se desempatam por
+    palpite: so a palavra 'prorrogad' desempata, porque ela diz qual vale."""
+    t = re.sub(r"\s+", " ", normalizar(texto or ""))
+    topo = data_do_topo(t)
+    achados, comecos, usados = [], set(), []
+    for rx in (_PERIODO, _LIMITE):
+        for m in rx.finditer(t):
+            g = m.groupdict()
+            grupo = "fim" if g.get("fim") else "fim2"
+            a, b = m.span(grupo)
+            if any(x < b and a < y for x, y in usados):
+                continue
+            if t[max(0, a - 8):a].endswith("| anpof "):
+                continue                       # a data do topo da pagina nunca e prazo
+            # '31 de janeiro — Data-limite dos resumos 30 de marco — Data...': lista
+            # em que a data vem ANTES do rotulo. Ler daqui pegaria a data do vizinho.
+            if re.match(r"\s*[-–—]\s*(?:data|prazo|envio|divulgac|resultado)", t[b:b + 20]):
+                continue
+            if not _e_de_inscricao(t, m.start(), a, b):
+                continue
+            partes = _partes_da_data(m.group(grupo))
+            fim = _com_ano(partes, topo) if partes else None
+            usados.append((a, b))
+            ini = g.get("ini") or g.get("ini2")
+            if ini and fim:
+                p = _partes_da_data(ini)
+                c = _com_ano((p[0] or fim.year, p[1], p[2]), None) if p and p[1] else None
+                if c:
+                    comecos.add(c.isoformat())
+            # A palavra vale para a data ao lado dela, sem pular outra data no meio.
+            antes = re.split(_DATA, t[max(0, m.start() - 80):a])[-1]
+            prorrogado = bool(re.search(r"prorrog|extended", antes) or
+                              re.match(r"\s*[(\[,–—-]?\s*(?:prorrog|extended)", t[b:b + 20]))
+            achados.append((fim, partes, prorrogado))
+    # Data sem ano que repete outra com ano e a mesma data, escrita duas vezes.
+    certos = {f for f, _, _ in achados if f}
+    for f, p, _ in achados:
+        if not f and p and not any((c.month, c.day) == (p[1], p[2]) for c in certos):
+            return "", comecos
+    if len(certos) > 1:
+        novos_prazos = {f for f, _, pr in achados if f and pr}
+        certos = novos_prazos if len(novos_prazos) == 1 else set()
+    return (certos.pop().isoformat() if len(certos) == 1 else ""), comecos
+
+
+def completar_prazo(item, corpo):
+    """Soma a leitura do periodo a leitura antiga. GARANTIA DE NAO-PERDA: prazo
+    ja lido so muda se for o COMECO de um periodo cujo fim foi achado."""
+    fim, comecos = fim_das_inscricoes(corpo)
+    if fim and (not item.get("prazo") or
+                (item["prazo"] in comecos and item["prazo"] < fim)):
+        item["prazo"] = fim
+    return item
+
+
+def prazos_philjobs(corpo):
+    """O PhilJobs tem DOIS prazos, em campos separados. VERIFICADO em 2026-12-28
+    em philjobs.org/job/show/32573:
+
+        Deadline for full consideration:  October 26, 2026, 12:00am MST
+        Hard deadline                     No deadline specified (...)
+
+    So o Hard deadline encerra a vaga. O outro diz ate quando a candidatura e
+    lida com prioridade, e a vaga segue aberta depois dele. Devolve None quando a
+    pagina nao tem o campo — e ai vale a leitura de sempre."""
+    m = re.search(r"(?im)^[ \t]*Hard deadline[ \t]*:?[ \t]*\n?[ \t]*([^\n]+)", corpo)
+    if not m:
+        return None
+    prazo, brando = parse_data(m.group(1).strip())
+    p = re.search(r"(?im)^[ \t]*Deadline for full consideration[ \t]*:?[ \t]*\n?[ \t]*([^\n]+)", corpo)
+    plena = parse_data(p.group(1).strip())[0] if p else ""
+    return {"prazo": prazo, "prazo_brando": brando, "consideracao_plena": plena,
+            "em_fluxo": not prazo and bool(re.search(r"(?i)no deadline specified", m.group(1)))}
 
 
 UFS = {
@@ -957,7 +1157,9 @@ def classificar(item, criterios, unidade="vaga"):
     else:
         item["dias_ate_prazo"] = None
         item["urgente"] = False
-        marcas.append("sem prazo")
+        # 'Em fluxo' e o anuncio DIZER que nao ha prazo final. 'Sem prazo' e o
+        # coletor nao ter conseguido ler. Nao sao a mesma coisa.
+        marcas.append("em fluxo" if item.get("em_fluxo") else "sem prazo")
     if item.get("prazo_brando"):
         marcas.append("prazo brando")
 
@@ -969,6 +1171,12 @@ def classificar(item, criterios, unidade="vaga"):
 def vencido(item):
     """Vencido e ROTEAMENTO, nunca penalidade — e nunca por adivinhacao.
     Prazo que nao foi lido NAO conta como vencido: nao se sabe."""
+    if item.get("encerrada"):
+        return True              # o proprio site diz que acabou (revisitar_philjobs)
+    # Pelo prazo, e nao so pelos dias contados: o classificar para cedo no item
+    # rejeitado e nao conta os dias dele, que ficava na lista viva para sempre.
+    if item.get("prazo"):
+        return item["prazo"] < hoje().isoformat()
     d = item.get("dias_ate_prazo")
     return isinstance(d, int) and d < 0
 
@@ -1044,8 +1252,14 @@ def _ler_anuncio(sessao, cfg, ident, batimento):
     prazo, brando = parse_data(campo(corpo, ["Deadline", "Application deadline",
                                              "Submission deadline", "Closing date"],
                                      frouxo=True))
+    dois = prazos_philjobs(corpo)
+    if dois:
+        # O campo proprio da pagina manda: a leitura frouxa para na primeira
+        # vez que a palavra 'deadline' aparece, e em 102 de 132 vagas ela nao
+        # era o prazo final.
+        prazo, brando = dois["prazo"], dois["prazo_brando"]
     pub, _ = parse_data(campo(corpo, ["Posted", "Published", "Announced"], frouxo=True))
-    return {
+    item = {
         "id": "%s-%d" % (rotulo, ident),
         "fonte": rotulo,
         "url": url,
@@ -1062,6 +1276,87 @@ def _ler_anuncio(sessao, cfg, ident, batimento):
         "texto": corpo[:1200],
         "visto_em": hoje().isoformat(),
     }
+    if dois:
+        item["consideracao_plena"] = dois["consideracao_plena"]
+        item["em_fluxo"] = dois["em_fluxo"]
+        if encerrada_no_philjobs(r):
+            item["encerrada"] = True           # ja chegou fechada: direto ao historico
+    else:
+        completar_prazo(item, corpo)           # a pagina INTEIRA, nao os 1200
+    return item
+
+
+def reler_paginas_sem_prazo(sessao, itens, cfg_por_fonte, batimento):
+    """SO NO --reprocessar. O texto guardado e um corte (1200 caracteres no
+    PhilEvents, 2500 nas listas), e o prazo de quem entrou antes de 2026-12-28
+    pode morar depois dele. Le a pagina inteira uma vez e guarda so o prazo."""
+    lidas = achados = 0
+    for item in itens:
+        cfg = cfg_por_fonte.get(item.get("fonte")) or {}
+        cortado = len(item.get("texto") or "") >= 2450
+        if item.get("prazo") or not (item.get("fonte") == "philevents" or
+                                     (cfg.get("metodo") == "lista_html" and cortado)):
+            continue
+        lidas += 1
+        if item["fonte"] == "philevents":
+            novo = _ler_anuncio(sessao, cfg, int(item["id"].rsplit("-", 1)[1]), batimento)
+            if novo and novo.get("prazo"):
+                item["prazo"], item["prazo_brando"] = novo["prazo"], novo["prazo_brando"]
+        else:
+            completar_prazo(item, _buscar_corpo(sessao, item["url"], item["fonte"], batimento) or "")
+        achados += bool(item.get("prazo"))
+    if lidas:
+        batimento["avisos"].append("%d paginas inteiras relidas · %d prazos achados" % (lidas, achados))
+
+
+def encerrada_no_philjobs(r):
+    """A pagina diz que a vaga acabou? Vaga vencida mostra '(EXPIRED)' no titulo;
+    id retirado redireciona para a busca. VERIFICADO em 2026-12-28 (31689, 31700)."""
+    if r.status_code in (301, 302, 303, 404, 410):
+        return True
+    return r.status_code == 200 and "(EXPIRED)" in texto_limpo(r.text)
+
+
+def revisitar_philjobs(sessao, itens, batimento):
+    """Le de novo as vagas do PhilJobs SEM PRAZO FINAL. Duas razoes: vaga 'em
+    fluxo' nao vence por data, e so a pagina diz se ela ainda esta aberta; e o
+    texto guardado tem 1200 caracteres, e o prazo mora perto do 10.000.
+
+    DEGRADA, NAO TRAVA: erro de rede nao muda nada no item, e se NENHUMA pagina
+    responder 200 a rodada inteira e descartada — site fora do ar nao encerra
+    vaga nenhuma."""
+    alvos = [i for i in itens if i.get("fonte") == "philjobs" and not i.get("prazo")]
+    fim = time.monotonic() + 60 * MAX_MINUTOS_REVISITA
+    lidas, vivas = [], 0
+    for item in alvos:
+        if time.monotonic() > fim:
+            batimento["avisos"].append("philjobs: revisita parou no relogio, em %d de %d"
+                                       % (len(lidas), len(alvos)))
+            break
+        try:
+            r = sessao.get(item["url"], timeout=TIMEOUT, allow_redirects=False)
+        except Exception:
+            time.sleep(PAUSA)
+            continue
+        time.sleep(PAUSA)
+        vivas += r.status_code == 200
+        lidas.append((item, encerrada_no_philjobs(r),
+                      prazos_philjobs(texto_limpo(r.text)) if r.status_code == 200 else None))
+    if not vivas:
+        if alvos:
+            batimento["avisos"].append("philjobs: nenhuma das %d revisitas respondeu; "
+                                       "nada mudou" % len(alvos))
+        return
+    encerradas = 0
+    for item, acabou, dois in lidas:
+        if dois:
+            item.update(dois)
+        if acabou:
+            item["encerrada"] = True
+            encerradas += 1
+    batimento["avisos"].append(
+        "philjobs: %d vagas sem prazo final revisitadas · %d em fluxo · %d encerradas no site"
+        % (len(lidas), sum(1 for i, a, _ in lidas if i.get("em_fluxo") and not a), encerradas))
 
 
 def _achar_presente(ler, desde):
@@ -1507,6 +1802,7 @@ def fonte_lista_html(sessao, cfg, conhecidos, batimento, diagnostico=False,
             "texto": corpo[:2500],
             "visto_em": hoje().isoformat(),
         })
+        completar_prazo(novos[-1], corpo)
     # O silencio era o defeito: em 2026-08-25 a ANPOF entregou 40 paginas
     # vazias (404 no endereco remontado errado) e o batimento dizia
     # "ok - 487 links". Corpo vazio em massa agora aparece.
@@ -1684,7 +1980,10 @@ def ordenar(itens):
         # Dentro de 'aberto', a chamada cujo corpo citou a competencia vem antes
         # da que nao disse nada. Ver o comentario de 2026-10-11 no classificar.
         0 if "no corpo:" in (i.get("porque") or "") else 1,
-        i.get("prazo") or "9999-99-99",
+        # Em fluxo, a data que aperta e a da consideracao plena, enquanto nao passa.
+        i.get("prazo") or (i.get("consideracao_plena")
+                           if (i.get("consideracao_plena") or "") >= hoje().isoformat()
+                           else "") or "9999-99-99",
     ))
 
 
@@ -1727,6 +2026,9 @@ def rejulgar_memoria(lidos, cfg_por_fonte, criterios):
         unidade = cfg.get("unidade", "vaga")
         item = {k: it[k] for k in CAMPOS_LIDOS if k in it}
         reextrair_cabeca(item, item.get("texto", ""), "lista_html")
+        completar_prazo(item, item.get("texto", ""))
+        if item.get("prazo"):
+            it["prazo"] = item["prazo"]
         validar_extracao(item, criterios)
         morreu = (descarte_barato(item, criterios)
                   or descarte_pelo_corpo(item, criterios))
@@ -1753,7 +2055,10 @@ def rejulgar_memoria(lidos, cfg_por_fonte, criterios):
     return resgatados
 
 
-def executar(modo, diagnostico=False):
+def executar(modo, diagnostico=False, reprocessar=False):
+    """reprocessar=True refaz so o que ja esta na lista e na memoria, com a
+    leitura de hoje: nao busca anuncio novo, nao anda cursor e nao conta como a
+    coleta da semana. So a revisita do PhilJobs usa rede."""
     criterios = ler_json(os.path.join(RAIZ, "criterios_%s.json" % modo), {})
     if not criterios:
         print("ERRO: criterios_%s.json nao encontrado ou vazio." % modo, file=sys.stderr)
@@ -1778,7 +2083,7 @@ def executar(modo, diagnostico=False):
     ids_na_lista = {}
 
     coletados, unidade_de, porta_de = [], {}, {}
-    for cfg in (criterios.get("fontes") or []):
+    for cfg in ([] if reprocessar else criterios.get("fontes") or []):
         nome = cfg.get("nome", "?")
         metodo = cfg.get("metodo")
         # NO DIAGNOSTICO, O RSS DESLIGADO TAMBEM E TENTADO. As quatro fontes RSS
@@ -1890,6 +2195,9 @@ def executar(modo, diagnostico=False):
     for item in antigos:
         por_fonte.setdefault(item.get("fonte"), []).append(item)
 
+    revisitar_philjobs(sessao, antigos, batimento)
+    if reprocessar:
+        reler_paginas_sem_prazo(sessao, antigos, cfg_por_fonte, batimento)
     refeitos = 0
     for fonte, itens_da_fonte in por_fonte.items():
         cfg = cfg_por_fonte.get(fonte) or {}
@@ -1900,6 +2208,8 @@ def executar(modo, diagnostico=False):
         for item, corpo in zip(itens_da_fonte, corpos):
             item["texto"] = corpo[:2500]
             reextrair_cabeca(item, corpo, metodo)
+            if fonte not in ("philjobs", "curadas"):
+                completar_prazo(item, corpo)
             item.pop("descartado", None)      # a decisao e refeita, nao herdada
             item.pop("motivo_saida", None)
             validar_extracao(item, criterios)
@@ -1955,21 +2265,21 @@ def executar(modo, diagnostico=False):
             novos.append(item)
         por_id[item["id"]] = item
 
-    # CARENCIA DA VENCIDA (Passo 4, decidido em 2026-08-25).
-    # Vencida vai para o historico SEMPRE — isso nao muda. Mas ela tambem
-    # continua na lista viva, marcada, por alguns dias. A razao e o celular:
-    # o Cronograma so acrescenta e atualiza, nunca remove. Se a vaga sumisse do
-    # arquivo no dia do vencimento, ela ficaria pendurada no aparelho para
-    # sempre, sem nunca aparecer como vencida. Marcada, voce arquiva num toque
-    # — e 'st' e 'vida' continuam sendo so do aparelho, que era a regra a
-    # preservar.
-    carencia = (criterios.get("prazo") or {}).get("dias_de_carencia_vencida", 21)
+    # A VENCIDA SAI DA LISTA (2026-12-28). Vai so para o historico, no dia em que
+    # vence. A carencia existia porque o Cronograma 'so acrescenta e atualiza,
+    # nunca remove' — e isso deixou de ser verdade: o app troca a lista inteira a
+    # cada carga (vgCarregar) e busca no historico o que voce ja tinha marcado. O
+    # numero continua no criterio, em zero, e a regra continua aqui.
+    carencia = (criterios.get("prazo") or {}).get("dias_de_carencia_vencida", 0)
     vivos, expirados = [], []
     for i in por_id.values():
         if vencido(i):
+            i["vencida"] = True
+            i["motivo_saida"] = ("encerrada no site" if i.get("encerrada") else "prazo vencido")
             expirados.append(i)
-            if abs(i.get("dias_ate_prazo") or 0) <= carencia:
-                i["vencida"] = True
+            # Pelo prazo: o rejeitado nao tem dias contados, e 'sem numero' nao e zero.
+            if i.get("prazo") and not i.get("encerrada") and \
+                    i["prazo"] >= (hoje() - timedelta(days=carencia)).isoformat():
                 vivos.append(i)
         else:
             i["vencida"] = False
@@ -2030,8 +2340,13 @@ def executar(modo, diagnostico=False):
             len(vivos), grupos or "vazio", urgentes, len(novos),
             len(expirados), len(rejeitados), len(lidos)))
 
+    if reprocessar:
+        # A tela diz 'coletado em': reprocessar nao e coletar.
+        velho = anterior.get("_batimento") or {}
+        batimento["fontes"] = velho.get("fontes") or {}
+        batimento["avisos"].insert(0, "lista reprocessada em %s, sem coleta nova" % hoje().isoformat())
     escrever_json(arq_saida, {
-        "_gerado_em": batimento["quando"],
+        "_gerado_em": (anterior.get("_gerado_em") if reprocessar else None) or batimento["quando"],
         "_o_que_e": "Lista viva. Classificada, nao pontuada. A ordem e a da secao 6 "
                     "do agente_%s.md: urgentes primeiro, depois bloco, depois prazo." % modo.upper(),
         "_batimento": batimento,
@@ -2042,7 +2357,8 @@ def executar(modo, diagnostico=False):
                       {"quando": batimento["quando"], "itens": novos})
     # Quando cada modo rodou de verdade. E o que o agentes-semanais.yml le para
     # o disparo de reserva do GitHub nao repetir a coleta que o Supabase ja fez.
-    estado.setdefault("_coletado_em", {})[modo] = batimento["quando"]
+    if not reprocessar:
+        estado.setdefault("_coletado_em", {})[modo] = batimento["quando"]
     # Fonte de lista que ainda nao aprendeu moldura nao precisa de linha vazia.
     estado = {k: v for k, v in estado.items() if v != {}}
     escrever_json(ARQ_ESTADO, estado)
@@ -2060,6 +2376,7 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     modo = args[0] if args else "vagas"
     if modo not in ("vagas", "chamadas"):
-        print("uso: coletor.py [vagas|chamadas] [--diagnostico]", file=sys.stderr)
+        print("uso: coletor.py [vagas|chamadas] [--diagnostico|--reprocessar]", file=sys.stderr)
         sys.exit(2)
-    sys.exit(executar(modo, diagnostico="--diagnostico" in sys.argv))
+    sys.exit(executar(modo, diagnostico="--diagnostico" in sys.argv,
+                      reprocessar="--reprocessar" in sys.argv))

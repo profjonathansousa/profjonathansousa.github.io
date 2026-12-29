@@ -466,7 +466,7 @@ function revisaoDaSemana(){
     vagas = {total:vagas.total, revisar:vagas.revisar, marcadas:vagas.marcadas,
              novas: doFeed.filter(function(i){
                return i && i.visto_em && i.visto_em >= seg && i.visto_em <= dom &&
-                      i.veredicto !== "rejeitado" &&
+                      i.veredicto !== "rejeitado" && !vgVencida(i) &&
                       (typeof vgEstado === "function" ? vgEstado(i.id) === 0 : true);
              }).length};
   }catch(e){ vagas = null; }
@@ -1030,6 +1030,7 @@ function contagemDeVagas(){
   var itens = ((typeof VG_VAGAS !== "undefined" && VG_VAGAS.itens) || [])
     .concat((typeof VG_CHAMADAS !== "undefined" && VG_CHAMADAS.itens) || []);
   var novas = 0, revisar = 0, marcadas = 0;
+  itens = itens.filter(function(i){ return !vgVencida(i); });
   itens.forEach(function(i){
     var st = (typeof vgEstado === "function") ? vgEstado(i.id) : 0;
     if(i.veredicto === "rejeitado") return;
@@ -1236,8 +1237,25 @@ function prazosProximos(n){
           coletado: quando ? String(quando).slice(0,10) : ""};
 }
 
+/* VENCEU? PELA DATA DE HOJE, e nao so pela marca do arquivo (28/12/2026). O
+   arquivo e de segunda-feira: a vaga que vence na quarta continuaria na lista
+   ate a coleta seguinte, e sem rede o painel abre pelo cache, que pode ser mais
+   velho ainda. O que veio do historico ja saiu da lista, com data ou sem. */
+function vgVencida(i){
+  if(!i) return false;
+  if(i._hist || i.vencida || i.encerrada) return true;
+  return /^\d{4}-\d{2}-\d{2}$/.test(i.prazo || "") && i.prazo < ymd(now);
+}
+
+/* A VENCIDA NAO APARECE NAS LISTAS DE TRABALHO, nem em "Tudo". Ela so existe
+   onde ha uma decisao SUA: o que voce descartou, arquivou ou enviou continua no
+   filtro de sempre, e a marcada "vou me candidatar" fica la, perguntando, ate
+   voce responder. */
+var VG_FILTROS_COM_HISTORICO = ["sim", "enviadas", "nao", "arquivadas"];
+
 function vgVisivel(i){
   var st = vgEstado(i.id);
+  if(vgVencida(i) && VG_FILTROS_COM_HISTORICO.indexOf(VG_FILTRO) < 0) return false;
   /* ARQUIVAR DEIXOU DE SER SUMIR. Ate 15/10/2026 a arquivada nao aparecia em
      filtro nenhum, nem em "Tudo", e nao havia como desfazer: um toque errado
      num cartao vencido era definitivo. Ela continua fora de todos os outros
@@ -1264,12 +1282,15 @@ function vgVisivel(i){
    do historico depois que ela sai. O feed vence quando os dois a tem, porque
    e o mais novo. A ordem e a da decisao, a mais recente primeiro — e a
    pergunta que esta lista responde e "a que me candidatei por ultimo". */
-function vgEnviadas(){
+function vgEnviadas(){ return vgTriadas([VG_ST.ENV]); }
+/* A mesma busca serve aos quatro filtros de decisao: a triagem mora no banco e
+   nao depende da lista, entao a vaga que saiu dela e achada no historico. */
+function vgTriadas(estados){
   var tri = vgTriagem(), porId = {};
   (VG_HIST.itens || []).forEach(function(i){ if(i && i.id) porId[i.id] = i; });
   (VG_VAGAS.itens || []).concat(VG_CHAMADAS.itens || [])
     .forEach(function(i){ if(i && i.id) porId[i.id] = i; });
-  var ids = Object.keys(tri).filter(function(id){ return tri[id] && tri[id].st === VG_ST.ENV; });
+  var ids = Object.keys(tri).filter(function(id){ return tri[id] && estados.indexOf(tri[id].st) >= 0; });
   var achadas = ids.filter(function(id){ return porId[id]; }).map(function(id){ return porId[id]; });
   achadas.sort(function(a, b){
     var ea = tri[a.id].em || "", eb = tri[b.id].em || "";

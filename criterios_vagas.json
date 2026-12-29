@@ -289,8 +289,8 @@
       "_nota": "Prazo que nao foi lido NAO vira 'aberto para sempre'. Sai marcado, ordenado por ultimo, e nunca e dado como urgente NEM como vencido — porque nao se sabe."
     },
     "_nota_vencido": "Vencido e ROTEAMENTO para dados/vagas_historico.json, feito ANTES de qualquer filtro. Secao 5.2 do briefing: penalizar aqui derrubava o item abaixo do corte e ele sumia em vez de ser arquivado.",
-    "dias_de_carencia_vencida": 21,
-    "_nota_carencia": "Passo 4, decidido em 2026-08-25. A vencida vai para o historico SEMPRE — isso nao muda. Mas ela TAMBEM continua na lista viva, marcada 'vencida' e no fim da fila, por estes dias. A razao e o celular: o Cronograma so acrescenta e atualiza, nunca remove. Se a vaga sumisse do arquivo no dia do vencimento, ficaria pendurada no aparelho para sempre sem nunca aparecer como vencida. Marcada, voce arquiva num toque — e 'st' e 'vida' continuam sendo so do aparelho, que era a regra a preservar."
+    "dias_de_carencia_vencida": 0,
+    "_nota_carencia": "Zero desde 2026-12-28, por decisao do usuario: a vencida sai da lista no dia em que vence e fica so no historico. Eram 21 dias, porque o Cronograma nao removia item da tela. Hoje ele troca a lista inteira a cada carga, esconde pela data o que venceu entre duas coletas, e busca no historico o que voce ja marcou."
   },
 
   "porta_posdoc": {

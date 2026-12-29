@@ -85,8 +85,8 @@ export function montarAvisoVagas(vagas, lote) {
    mesma chamada de fluxo contínuo tocar o telefone toda segunda.
 
    SÓ O QUE VOCÊ AINDA NÃO TRIOU. Uma chamada que você já marcou — candidatar,
-   descartar ou arquivar — não precisa de lembrete. E nada vencido: a carência
-   de 21 dias do coletor serve para você arquivar, não para ser avisado. */
+   descartar ou arquivar — não precisa de lembrete. E nada vencido: o
+   arquivo é de segunda, e o que venceu depois dela ainda está nele. */
 export function chamadasParaAvisar(itens, triagem, hojeISO) {
   return (itens || []).filter((i) => {
     if (!i || !i.id || i.veredicto !== 'relevante') return false;

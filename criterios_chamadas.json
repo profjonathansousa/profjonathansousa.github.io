@@ -143,8 +143,8 @@
       "_nota": "Prazo nao lido nao vira 'aberto para sempre'. Marcado, ordenado por ultimo, nunca urgente nem vencido."
     },
     "_nota_vencido": "Vencido vai para dados/chamadas_historico.json ANTES de qualquer filtro. VERIFICADO 2026-08-25: a pagina de chamadas da ANPOF carrega chamadas ja expiradas (prazos de 23/07 e 30/07 visiveis em 25/08), entao esse roteamento nao e teorico.",
-    "dias_de_carencia_vencida": 14,
-    "_nota_carencia": "Passo 4. Mais curta que a das vagas (21): chamada vencida nao tem recurso — nao ha 'talvez ainda de'. Quatorze dias so para voce ver que passou e arquivar num toque."
+    "dias_de_carencia_vencida": 0,
+    "_nota_carencia": "Zero desde 2026-12-28, por decisao do usuario: a vencida sai da lista no dia em que vence e fica so no historico. Eram 14 dias, porque o Cronograma nao removia item da tela. Hoje ele troca a lista inteira a cada carga, esconde pela data o que venceu entre duas coletas, e busca no historico o que voce ja marcou."
   },
 
   "whitelist_periodicos": {

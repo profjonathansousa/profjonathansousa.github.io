@@ -2221,26 +2221,27 @@ function vgBotao(id, st, txt, cls){
    candidatura tinha saido. Agora ela pergunta, e "nao deu tempo" ja vem com o
    motivo. Arquivar continua la, para quem nao quer responder.
 
-   O QUE JA SAIU DA COLETA NAO TEM BOTAO. Ele so aparece nas Enviadas, e so por
-   estar enviado: desfeito, voltaria a "vou me candidatar" numa vaga que nao
-   esta em lista nenhuma, e sumiria da tela sem caminho de volta. */
+   O QUE JA VENCEU NUNCA VOLTA A "NAO MARCADA" (28/12/2026): a vencida nao marcada
+   nao aparece em lista nenhuma, e o cartao sumiria sem caminho de volta. Desfazer,
+   nela, leva a "vou me candidatar", que e onde ela pergunta. Por isso a
+   descartada vencida nao tem botao. */
 function vgAcoes(i, st, ehChamada){
   var id = i.id;
-  if(i._hist) return "";
+  var passou = vgVencida(i);
   var simTxt = ehChamada ? "Vou submeter" : "Vou me candidatar";
   var envTxt = ehChamada ? "Submeti" : "Me candidatei";
   if(st === VG_ST.ENV) return vgBotao(id, VG_ST.SIM, "✓ " + envTxt.toLowerCase(), "on-env");
   if(st === VG_ST.DES) return vgBotao(id, VG_ST.SIM, "desisti", "on-nao");
-  if(st === VG_ST.NAO) return vgBotao(id, VG_ST.NAO, "descartada", "on-nao");
-  if(st === VG_ST.ARQ) return vgBotao(id, VG_ST.ARQ, "Desarquivar");
-  if(st === VG_ST.SIM && i.vencida)
+  if(st === VG_ST.NAO) return passou ? "" : vgBotao(id, VG_ST.NAO, "descartada", "on-nao");
+  if(st === VG_ST.ARQ) return vgBotao(id, passou ? VG_ST.SIM : VG_ST.ARQ, "Desarquivar");
+  if(st === VG_ST.SIM && passou)
     return vgBotao(id, VG_ST.ENV, "Sim, " + envTxt.toLowerCase()) +
       '<button onclick="vgMotivo(\''+id+'\',\'prazo\','+VG_ST.DES+')">Não deu tempo</button>' +
       vgBotao(id, VG_ST.ARQ, "Arquivar");
   if(st === VG_ST.SIM)
     return vgBotao(id, VG_ST.SIM, "✓ " + simTxt.toLowerCase(), "on-sim") +
       vgBotao(id, VG_ST.ENV, envTxt) + vgBotao(id, VG_ST.DES, "Desisti");
-  if(i.vencida) return vgBotao(id, VG_ST.ARQ, "Arquivar");
+  if(passou) return vgBotao(id, VG_ST.ARQ, "Arquivar");
   return vgBotao(id, VG_ST.SIM, simTxt) + vgBotao(id, VG_ST.NAO, "Descartar");
 }
 
@@ -2250,7 +2251,7 @@ function vgAcoes(i, st, ehChamada){
    ele pode ser daqui, e a ficha e a de fora. */
 function vgIdDaFicha(id){ return "vg-" + String(id).replace(/[^A-Za-z0-9_-]/g, "-"); }
 function vgFicha(i, st){
-  if(st !== VG_ST.SIM || i.vencida || i._hist || i.tipo !== "pos-doc" || !i.pais || i.pais === "Brasil") return "";
+  if(st !== VG_ST.SIM || vgVencida(i) || i.tipo !== "pos-doc" || !i.pais || i.pais === "Brasil") return "";
   var tem = acharProj(vivos(getProjs(PAINEL_DAS_CHAMADAS)), vgIdDaFicha(i.id));
   return '<button class="ptr" onclick="vgAbrirFicha(\''+i.id+'\')">'+(tem ? "Ver a ficha" : "Abrir a ficha, com os passos")+
          '<span class="seta">\u203A</span></button>';
@@ -2286,8 +2287,8 @@ function vgCard(i){
   var r = vgTriagem()[i.id] || {}, st = r.st || 0;
   /* Prazo so alarma o que ainda esta em aberto. Uma candidatura enviada que
      venceu nao "venceu": ela saiu a tempo, e o vermelho ali seria mentira. */
-  var aberta = vgEmAberto(st);
-  var cls = "vg-card st-" + st + (i.vencida && aberta ? " vencida" : "")
+  var aberta = vgEmAberto(st), passou = vgVencida(i);
+  var cls = "vg-card st-" + st + (passou && aberta ? " vencida" : "")
             + (i.veredicto==="rejeitado" ? " rejeitado" : "");
   /* Chamada nao tem pais nem esforco: dossie de periodico nao tem geografia, e
      chamada nao se candidata — se submete. O verbo do botao muda junto. O item
@@ -2297,12 +2298,17 @@ function vgCard(i){
   if(st === VG_ST.ENV && /^\d{4}-\d{2}-\d{2}$/.test(r.quando || ""))
                                       tags.push('<span class="vg-tag enviada">'+
                                         (ehChamada?"submetida":"enviada")+' em '+vgEsc(fmtData(r.quando))+'</span>');
-  if(i.vencida && aberta)             tags.push('<span class="vg-tag venceu">venceu</span>');
+  if(passou && aberta)                tags.push('<span class="vg-tag venceu">'+(i.encerrada?"encerrada":"venceu")+'</span>');
   else if(i.urgente && aberta)        tags.push('<span class="vg-tag urgente">⚠ '+
                                         (i.dias_ate_prazo===0?"hoje":i.dias_ate_prazo+" dia"+(i.dias_ate_prazo===1?"":"s"))+'</span>');
   else if(i.prazo)                    tags.push('<span class="vg-tag prazo">'+vgEsc(i.prazo)+
                                         (i.prazo_brando?" · brando":"")+'</span>');
+  else if(i.em_fluxo)                 tags.push('<span class="vg-tag prazo">em fluxo</span>');
   else                                tags.push('<span class="vg-tag duvida">sem prazo</span>');
+  /* A outra data do PhilJobs: ate ela a candidatura e lida com prioridade. Ela
+     nao encerra a vaga, e por isso nunca e o prazo. */
+  if(i.consideracao_plena && !passou) tags.push('<span class="vg-tag" title="At\u00e9 esta data a candidatura \u00e9 lida com prioridade; a vaga continua aberta depois dela">considera\u00e7\u00e3o plena at\u00e9 '+
+                                        vgEsc(i.consideracao_plena)+'</span>');
   if(i.novo && st===VG_ST.NOVO)       tags.push('<span class="vg-tag novo">novo</span>');
   if(i.relevancia==="nicho")          tags.push('<span class="vg-tag nicho">núcleo</span>');
   if(i.relevancia==="nao confirmada") tags.push('<span class="vg-tag duvida">área não confirmada</span>');
@@ -2326,8 +2332,8 @@ function vgCard(i){
 
   var subtitulo = ehChamada ? (i.periodico || i.instituicao || "")
                             : [i.instituicao, i.uf, i.pais].filter(Boolean).join(" · ");
-  var pergunta = (st === VG_ST.SIM && i.vencida)
-    ? '<div class="vg-pergunta">O prazo passou. Você ' + (ehChamada ? "submeteu" : "se candidatou") + '?</div>' : '';
+  var pergunta = (st === VG_ST.SIM && passou)
+    ? '<div class="vg-pergunta">'+(i.encerrada ? 'A vaga foi encerrada' : 'O prazo passou')+'. Você ' + (ehChamada ? "submeteu" : "se candidatou") + '?</div>' : '';
   var acoes = vgAcoes(i, st, ehChamada);
 
   return '<div class="'+cls+'">'+
@@ -2345,35 +2351,55 @@ function vgCard(i){
    `bloco` nem `forma`, e a pergunta aqui e "a que me candidatei", nao "de que
    tipo e". Quando falta alguma, a tela diz por que. */
 function vgListaEnviadas(env){
-  var h = "", falta = env.total - env.lista.length;
+  var h = "";
   if(env.lista.length){
     h += '<div class="vg-bloco"><h3>Candidaturas e submissões<span>'+env.lista.length+'</span></h3>'+
          env.lista.map(vgCard).join("") + '</div>';
-  } else if(!falta){
+  } else if(!env.total){
     h += '<div class="vg-vazio"><b>Nenhuma enviada ainda.</b>Depois de se candidatar, toque em '+
          '“Me candidatei” no cartão: ele vem para cá e fica, mesmo depois que o prazo passar.</div>';
   }
-  if(falta){
-    h += '<div class="vg-nota">' + (VG_HIST.estado === "buscando" ? "Carregando o histórico…"
-      : falta + (falta === 1 ? " enviada não aparece" : " enviadas não aparecem") + " aqui: " +
+  return h + vgNotaFalta(env, "enviada");
+}
+/* Decisao sua que a tela nao consegue mostrar e contada, e nunca escondida. */
+function vgNotaFalta(t, nome){
+  var falta = t.total - t.lista.length;
+  if(!falta) return "";
+  return '<div class="vg-nota">' + (VG_HIST.estado === "buscando" ? "Carregando o histórico…"
+      : falta + " " + nome + (falta === 1 ? " não aparece" : "s não aparecem") + " aqui: " +
         (VG_HIST.estado === "falhou" ? "o histórico não carregou." : "a vaga já saiu da coleta e do histórico.")) +
       '</div>';
-  }
-  return h;
+}
+/* As vencidas do filtro aberto, num bloco so delas: a do historico antigo nao
+   tem `bloco` nem `forma`, e cairia fora de todos os grupos. */
+function vgBlocoVencidas(lista, titulo){
+  if(!lista.length) return "";
+  return '<div class="vg-bloco"><h3>'+titulo+'<span>'+lista.length+'</span></h3>'+
+         lista.map(vgCard).join("") + '</div>';
 }
 
 function vgRender(){
   var alvo = document.getElementById("view-vagas");
   if(!alvo) return;
   /* O historico so e buscado com o filtro aberto — ver vgCarregarHistorico. */
-  if(VG_FILTRO === "enviadas" && VG_HIST.estado === "nunca")
-    vgCarregarHistorico().then(function(m){ if(m && VG_FILTRO === "enviadas") vgRender(); });
+  var comHist = VG_FILTROS_COM_HISTORICO.indexOf(VG_FILTRO) >= 0;
+  if(comHist && VG_HIST.estado === "nunca")
+    vgCarregarHistorico().then(function(m){
+      if(m && VG_FILTROS_COM_HISTORICO.indexOf(VG_FILTRO) >= 0) vgRender(); });
   var itens = (VG_VAGAS.itens||[]).concat(VG_CHAMADAS.itens||[]);
   var env = vgEnviadas();
-  var mostrar = VG_FILTRO === "enviadas" ? env.lista : itens.filter(vgVisivel);
-  var nUrg = itens.filter(function(i){return i.urgente && !i.vencida && vgEmAberto(vgEstado(i.id));}).length;
+  var doFiltro = {sim:[VG_ST.SIM], nao:[VG_ST.NAO, VG_ST.DES], arquivadas:[VG_ST.ARQ]}[VG_FILTRO];
+  var tri = doFiltro ? vgTriadas(doFiltro) : null;
+  /* No filtro de decisao, as vivas ficam na ordem da coleta, e as vencidas vao a
+     parte. Nos outros, so as vivas. */
+  var vencidas = tri ? tri.lista.filter(vgVencida) : [];
+  var vivasNoFiltro = itens.filter(function(i){ return !vgVencida(i) && vgVisivel(i); });
+  var mostrar = VG_FILTRO === "enviadas" ? env.lista : vivasNoFiltro.concat(vencidas);
+  itens = itens.filter(function(i){ return !vgVencida(i); });
+  var nUrg = itens.filter(function(i){return i.urgente && vgEmAberto(vgEstado(i.id));}).length;
   var nNovo = itens.filter(function(i){return i.novo && vgEstado(i.id)===VG_ST.NOVO;}).length;
-  var nSim = itens.filter(function(i){return vgEstado(i.id)===VG_ST.SIM;}).length;
+  /* Pela triagem, e nao pela lista: a marcada que venceu ainda espera resposta. */
+  var nSim = vgTriadas([VG_ST.SIM]).total;
   var quando = [VG_VAGAS._gerado_em, VG_CHAMADAS._gerado_em].filter(Boolean).sort().pop() || "";
 
   var h = '<div class="vg-topo">'+
@@ -2395,19 +2421,24 @@ function vgRender(){
 
   if(VG_FILTRO === "enviadas"){
     h += vgListaEnviadas(env);
-  } else if(!itens.length){
+  } else if(!itens.length && !mostrar.length && !(tri && tri.total)){
     h += '<div class="vg-vazio"><b>Nada coletado ainda.</b>'+
          'O Actions roda toda segunda às 8h e grava <code>dados/vagas.json</code> e '+
          '<code>dados/chamadas.json</code>.<br>Este painel enche sozinho na primeira rodada.</div>';
-  } else if(!mostrar.length){
+  } else if(!mostrar.length && !(tri && tri.total)){
     h += '<div class="vg-vazio"><b>Nada neste filtro.</b>Toque em “Tudo” para ver a lista inteira.</div>';
   } else {
+    if(VG_FILTRO === "sim") h += vgBlocoVencidas(vencidas, "O prazo passou: falta responder");
     VG_ORDEM.forEach(function(g){
-      var doGrupo = mostrar.filter(function(i){return vgGrupo(i)===g;});
+      var doGrupo = vivasNoFiltro.filter(function(i){return vgGrupo(i)===g;});
       if(!doGrupo.length) return;
       h += '<div class="vg-bloco"><h3>'+VG_GRUPOS[g]+'<span>'+doGrupo.length+'</span></h3>'+
            doGrupo.map(vgCard).join("") + '</div>';
     });
+    if(tri){
+      if(VG_FILTRO !== "sim") h += vgBlocoVencidas(vencidas, "Prazo encerrado");
+      h += vgNotaFalta(tri, {sim:"marcada", nao:"descartada", arquivadas:"arquivada"}[VG_FILTRO]);
+    }
   }
   alvo.innerHTML = h;
 }

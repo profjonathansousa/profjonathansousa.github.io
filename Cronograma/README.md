@@ -3181,11 +3181,11 @@ aparelhos é uma ficha só. Nada nasce sem o toque, e desmarcar a vaga não apag
 **A vencida marcada pergunta.** "O prazo passou. Você se candidatou?" —
 *Sim*, *Não deu tempo* (desistência com o motivo, num toque) ou *Arquivar*.
 
-**As enviadas não somem com a coleta.** Passada a carência de 21 dias a vaga
-sai de `dados/vagas.json` para `dados/*_historico.json`. O filtro *Enviadas*
-lê os dois históricos — só quando é aberto, uma vez por sessão — e a
-candidatura continua lá. O cartão que já saiu da coleta não tem botão:
-desfeito, ele sumiria sem caminho de volta.
+**O que você decidiu não some com a coleta.** No dia seguinte ao prazo a vaga
+sai de `dados/vagas.json` e fica só em `dados/*_historico.json`. Os quatro filtros
+de decisão (*Vou me candidatar*, *Enviadas*, *Descartadas*, *Arquivadas*) leem os
+dois históricos, só quando um deles é aberto, uma vez por sessão. Ver "O prazo e
+a vencida", abaixo.
 
 **"Em aberto" é uma regra só** (`vgEmAberto`, em `20-regras.js`): estados 0 e
 1. É ela que decide os urgentes, o "Revisar", o indicador do Hoje e os prazos
@@ -3210,6 +3210,47 @@ corpo elege (`nicho no corpo: …`); termo de **competência** só anota o porqu
 e 240 no PhilJobs. Bater o teto vira aviso no batimento. Há também um relógio
 por fonte (`max_minutos`), e com o site lento a sondagem para por ele antes do
 timeout do job.
+
+### O prazo e a vencida (28/12/2026)
+
+**O defeito, medido.** Das vagas da ANPOF, 54 de 54 estavam sem prazo, com a data
+no texto. No PhilJobs, 102 de 132. Nas chamadas da ANPOF, 124 de 136, e no
+PhilEvents, 64 de 104.
+
+**A leitura nova soma, e não substitui.** O `campo()` com o `parse_data()` lê como
+sempre lia, e o prazo brando, o urgente, o "só com texto pronto" e o teto de prazo
+improvável continuam iguais. Depois dele entra o `fim_das_inscricoes()`, que
+preenche o prazo que faltou. Só há um caso em que ele corrige: quando a data lida
+era o começo de um período.
+
+- **Vale o fim do período de inscrição ou submissão**, nunca o começo.
+- **A palavra mais perto decide** de que a data fala. Prova, módulo, evento,
+  resultado, `registration` e a data do topo da página não são prazo.
+- **Sem ano, o topo da página diz qual é**, se o fim cair até 183 dias depois dele.
+- **Na dúvida, "sem prazo".** Duas datas de fim diferentes não se desempatam por
+  palpite. Só "prorrogado" desempata.
+
+**No PhilJobs há dois prazos.** `prazo` é só o *Hard deadline*. O *Deadline for
+full consideration* vai para `consideracao_plena`, aparece no cartão e nunca
+encerra a vaga. Sem prazo final, a vaga fica **em fluxo** (`em_fluxo`), que não é
+o mesmo que "sem prazo": em fluxo é o anúncio dizer que não há data, e sem prazo é
+o coletor não ter lido. Toda rodada revisita as vagas sem prazo final
+(`revisitar_philjobs`): a marcada `(EXPIRED)` ou retirada do site vai para o
+histórico como `encerrada`. Se nenhuma página responder, nada muda.
+
+**A vencida não aparece na lista.** A carência (21 dias nas vagas, 14 nas chamadas)
+está em zero nos critérios. Ela existia porque o app não removia itens, e hoje ele
+troca a lista inteira a cada carga. O `vgVencida()` compara com a data do dia, e por
+isso a vaga que vence na quarta some na quinta, sem esperar a coleta nem a rede.
+
+**A sua triagem não depende da lista.** Ela mora no banco, pelo id. A vencida que
+você marcou "vou me candidatar" fica nesse filtro, perguntando, até a resposta. A
+que não for achada em lugar nenhum é contada na tela. Uma vencida nunca volta a
+"não marcada", porque ali ela não apareceria: desfazer leva a "vou me candidatar".
+
+**Para refazer a lista com a leitura do dia**, sem coletar nada novo:
+`python3 scripts/coletor.py vagas --reprocessar` (e `chamadas`). Ele não anda
+cursor, não muda o "coletado em" e não conta como a coleta da semana.
 
 ### O que já foi lido não é lido de novo (16/12/2026)
 
@@ -3657,6 +3698,7 @@ arquivo na aplicação não deixa o teste medindo outra coisa.
 | 12 — Leituras por artigo e em reserva, pós-doc em dois painéis | concluída (27/12/2026) |
 | 13 — Aparelho fora da conta, rotinas criadas pelo app, aviso de metas em todos os aparelhos | concluída (27/12/2026) |
 | 14 — Contagem na tela bloqueada | concluída (28/12/2026) |
+| Vagas — fim do período, em fluxo e vencida fora da lista | concluída (28/12/2026) |
 
 ### Previsto e ainda não implementado
 

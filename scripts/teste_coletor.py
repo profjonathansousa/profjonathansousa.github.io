@@ -164,27 +164,15 @@ ordem = [i["titulo"] for i in C.ordenar(itens)]
 ok(ordem == ["URGENTE", "a-nicho", "a-sem-prazo", "c-nicho", "c-aberto", "VENCIDA"],
    "urgente > bloco > relevancia > prazo; vencida SEMPRE no fim", ordem)
 
-print("\n=== 8b. Carencia da vencida (Passo 4) ===")
-carencia = CRIT["prazo"]["dias_de_carencia_vencida"]
-def simula_carencia(dias_atras):
-    """Reproduz o roteamento de executar(): historico sempre, lista viva so
-    dentro da carencia."""
-    it = {"id": "x", "prazo": dia(-dias_atras), "dias_ate_prazo": -dias_atras}
-    vivos, expirados = [], []
-    if C.vencido(it):
-        expirados.append(it)
-        if abs(it["dias_ate_prazo"]) <= carencia:
-            it["vencida"] = True
-            vivos.append(it)
-    else:
-        vivos.append(it)
-    return len(vivos), len(expirados), it.get("vencida")
-
-v, e, marca = simula_carencia(3)
-ok(v == 1 and e == 1 and marca, "vencida ha 3 dias: fica visivel MARCADA e vai ao historico", (v, e, marca))
-v, e, marca = simula_carencia(carencia + 5)
-ok(v == 0 and e == 1, "vencida ha %d dias: so historico, some da lista" % (carencia + 5), (v, e))
-ok(CRIT["prazo"]["dias_de_carencia_vencida"] == 21, "carencia de vagas = 21 dias")
+print("\n=== 8b. A vencida sai da lista (2026-12-28; antes havia carencia de 21 e 14 dias) ===")
+ok(CRIT["prazo"]["dias_de_carencia_vencida"] == 0, "carencia de vagas = 0 dias")
+ok(_criterios("criterios_chamadas.json")["prazo"]["dias_de_carencia_vencida"] == 0, "carencia de chamadas = 0 dias")
+ok(C.vencido({"prazo": dia(-1)}) and not C.vencido({"prazo": dia(0)}),
+   "vence no dia SEGUINTE ao prazo: no proprio dia ainda da tempo")
+ok(C.vencido({"prazo": dia(-9), "descartado": True}),
+   "o rejeitado pelo filtro tambem vence, mesmo sem dias contados")
+ok(C.vencido({"prazo": "", "encerrada": True}), "encerrada no site conta como vencida")
+ok(not C.vencido({"prazo": "", "em_fluxo": True}), "e a em fluxo nunca vence por data")
 
 print("\n=== 8c. CHAMADAS: forma em vez de bloco ===")
 CH = _criterios("criterios_chamadas.json")
@@ -1059,6 +1047,152 @@ try:
 finally:
     C.RAIZ, C.DIR_DADOS, C.DIR_EVENTOS, C.ARQ_ESTADO, C.requests.Session, C.PAUSA = _orig
     import shutil; shutil.rmtree(tmp, ignore_errors=True)
+
+
+print("\n=== 33. O fim do periodo de inscricao (2026-12-28) ===")
+def fim(t): return C.fim_das_inscricoes(t)[0]
+# Os seis formatos perdidos, com o texto real em volta.
+for texto, esperado in [
+    ("Período de inscrições: de 12/02/2026 a 03/03/2026", "2026-03-03"),
+    ("Inscrições : 15/07/2025 - 27/07/2025 Taxa de Inscrição : R$ 200", "2025-07-27"),
+    ("com inscrições de 7 a 28 de outubro de 2026. Link:", "2026-10-28"),
+    ("Inscrições de 04 a 13/11/2026 Link:", "2026-11-13"),
+    ("As inscrições vão até dia 04/03/26. Mais detalhes", "2026-03-04"),
+    ("As inscrições terminam em 20/04/2026 . Link:", "2026-04-20"),
+    # Outros, dos mesmos textos.
+    ("As inscrições ocorrem entre os dias 19 de agosto e 3 de setembro de 2026 (até as 14h59)", "2026-09-03"),
+    ("As inscrições estarão abertas de 30 de novembro de 2026 a 28 de janeiro de 2027", "2027-01-28"),
+    ("seguem abertas até 13.10.2025. Há reserva", "2025-10-13"),
+    ("As inscrições podem ser realizadas até às 12h do dia 02/09/2026 .", "2026-09-02"),
+    ("De 12/01/2026 a 02/02/2026 estarão abertas as inscrições para", "2026-02-02"),
+    ("Inscrições : 23/06/3025 a 22/07/2025", "2025-07-22"),
+    ("Submissão até 31 de MAIO de 2026 | Submission until MAY, 31, 2026", "2026-05-31"),
+    ("The submission deadline is August 30, 2026, and articles", "2026-08-30"),
+    ("Please submit your abstract by 15 February 2027 using", "2027-02-15"),
+]:
+    ok(fim(texto) == esperado, "%s <- %s" % (esperado, texto[:62]), fim(texto))
+
+print("\n=== 34. O que NAO e prazo ===")
+UERJ = ("UERJ: Concurso | ANPOF 24/11/2025 UERJ De 29/09/2025 a 29/10/2025 estarão abertas as inscrições. "
+        "Inscrições: de 29/09/2025 a 29/10/2025 Realização das provas: de 24/11/2025 a 28/11/2025")
+ok(fim(UERJ) == "2025-10-29", "a data da prova nao entra, nem a do topo", fim(UERJ))
+for texto, porque in [
+    ("Realização das provas: de 16/03/2026 a 20/03/2026", "periodo de prova"),
+    ("Processo Seletivo | ANPOF 04/08/2025 Processo Seletivo PPG-Fil 2026", "data do topo da pagina"),
+    ("Prorrogação / Deadline extension - Illness | ANPOF 23/07/2025 Prorrogação", "data do topo, mesmo depois de 'deadline'"),
+    ("Módulo I : de 24/02/2027 a 20/07/2027 Módulo II: de 27/07/2027 a 16/12/2027", "calendario do curso"),
+    ("Edit this event Spinoza October 24, 2026 - October 25, 2026 Submit", "data do evento"),
+    ("Registration deadline: July 14, 2026, 5:00pm EST", "prazo de assistir, e nao de submeter"),
+    ("submissions welcome. It will take place at Mainz on 12–13 August 2027.", "lugar e dia do congresso"),
+    ("31 de janeiro de 2027 — Data-limite para submissão dos resumos 30 de março de 2027 — Data-limite", "lista com a data antes do rotulo"),
+    ("Inscrições até 10/03/2026. Inscrições até 15/04/2026.", "duas datas diferentes, sem dizer qual vale"),
+    ("Inscrições: 12/02/2026", "data solta: nao se sabe se abre ou fecha"),
+    ("Inscrições até 5 de março.", "sem ano e sem data no topo"),
+    ("Concurso | ANPOF 02/02/2026 Inscrições até 5 de janeiro.", "sem ano, a mais de seis meses do topo"),
+    ("Inscrições até 31/02/2026", "dia que nao existe"),
+]:
+    ok(fim(texto) == "", "sem prazo: %s" % porque, fim(texto))
+ok(fim("Pós-Doc | ANPOF 02/02/2026 Chamada. Estão abertas até 5 de março .") == "2026-03-05",
+   "sem ano, o topo da pagina diz qual e")
+ok(fim("Seleção | ANPOF 20/12/2026 Inscrições até 15 de janeiro") == "2027-01-15", "inclusive na virada do ano")
+ok(fim("Inscrições até 10/03/2026. Inscrições prorrogadas até 15/04/2026.") == "2026-04-15",
+   "duas datas, e uma e a prorrogacao: vale ela")
+
+print("\n=== 35. Soma, nao substitui ===")
+def comp(prazo, texto): return C.completar_prazo({"prazo": prazo}, texto)["prazo"]
+ok(comp("", "Inscrições de 04 a 13/11/2026") == "2026-11-13", "preenche o que a leitura antiga nao achou")
+ok(comp("2026-12-01", "Inscrições de 04 a 13/11/2026") == "2026-12-01", "prazo ja lido fica como estava")
+ok(comp("2026-12-01", "sem data nenhuma") == "2026-12-01", "e releitura vazia nao apaga nada")
+ok(comp("2026-02-12", "Inscrições: de 12/02/2026 a 03/03/2026") == "2026-03-03",
+   "a unica correcao: quando o que se leu era o COMECO do periodo")
+ok(C.parse_data("2026-10-01 (soft)") == ("2026-10-01", True), "o prazo brando continua lido como antes")
+
+print("\n=== 36. PhilJobs: prazo final e consideracao plena ===")
+P32573 = ("Web address to apply\n https://careers-usu.icims.com/jobs/10795\n Deadline for full consideration:\n"
+          " October 26, 2026, 12:00am MST\n (applications under review)\n Hard deadline\n"
+          " No deadline specified (applications considered on an ongoing basis)\n Contact\n")
+ok(C.prazos_philjobs(P32573) == {"prazo": "", "prazo_brando": False, "consideracao_plena": "2026-10-26",
+                                 "em_fluxo": True}, "32573: em fluxo, com a consideracao plena a parte",
+   C.prazos_philjobs(P32573))
+dd = C.prazos_philjobs("the deadline is soon\n Hard deadline\n January 2, 2027, 5:00pm PST\n Contact\n")
+ok(dd["prazo"] == "2027-01-02" and not dd["em_fluxo"], "'deadline' na prosa nao atrapalha o campo", dd)
+ok(C.prazos_philjobs("CFP: X\n Submission deadline: December 30, 2026\n") is None,
+   "pagina sem o campo (PhilEvents): vale a leitura de sempre")
+fl = {"titulo": "Assistant Professor", "aos": "Philosophy of Religion", "aoc": "", "categoria": "", "contrato": "",
+      "local": "Utah", "instituicao": "USU", "texto": "", "prazo": "", "em_fluxo": True,
+      "consideracao_plena": "2026-10-26"}
+C.classificar(fl, CRIT, "vaga")
+ok("em fluxo" in fl["marcas"] and "sem prazo" not in fl["marcas"] and not C.vencido(fl),
+   "marcada 'em fluxo', e nao vence com a consideracao plena", fl["marcas"])
+
+class _R:
+    def __init__(self, status, text=""): self.status_code, self.text = status, text
+class _SessaoPJ:
+    def __init__(self, paginas): self.paginas = paginas
+    def get(self, url, **k):
+        r = self.paginas[url]
+        if isinstance(r, Exception): raise r
+        return r
+_pausa = C.PAUSA; C.PAUSA = 0
+try:
+    def pj(n, **k): return dict({"id": "philjobs-%s" % n, "fonte": "philjobs", "url": n, "prazo": ""}, **k)
+    its = [pj("a"), pj("b"), pj("c"), pj("d"), pj("e", prazo="2027-01-01"), pj("f")]
+    bat = {"avisos": []}
+    C.revisitar_philjobs(_SessaoPJ({"a": _R(200, P32573.replace("\n", "<br>")),
+        "b": _R(200, "Prof (EXPIRED)<br>Hard deadline<br>August 24, 2026, 11:59pm MST<br>"),
+        "c": _R(302), "d": IOError("rede"), "f": _R(500)}), its, bat)
+    ok(its[0]["em_fluxo"] and not its[0].get("encerrada"), "revisita: a que segue aberta fica em fluxo", its[0])
+    ok(its[1]["encerrada"] and its[1]["prazo"] == "2026-08-24" and its[2]["encerrada"],
+       "a (EXPIRED) e a que redireciona estao encerradas", its[1:3])
+    ok(not any(i.get("encerrada") for i in (its[3], its[5])), "erro de rede e erro do site nao encerram ninguem")
+    ok("em_fluxo" not in its[4], "a que ja tem prazo final nao e revisitada")
+    class _Ler:
+        def __init__(self, t): self.t = t
+        def get(self, url, **k): r = _R(200, "<title>Prof, Uni - PhilJobs</title>" + self.t); r.url = url; return r
+    cfg_pj = {"nome": "philjobs", "base": "https://philjobs.org", "caminho": "/job/show/"}
+    aberto = P32573.replace("\n", "<br>")
+    n1 = C._ler_anuncio(_Ler(aberto), cfg_pj, 1, {"avisos": []})
+    n2 = C._ler_anuncio(_Ler("Prof (EXPIRED)<br>" + aberto), cfg_pj, 2, {"avisos": []})
+    ok(n1["em_fluxo"] and n1["consideracao_plena"] == "2026-10-26" and n1["prazo"] == "" and not C.vencido(n1),
+       "anuncio novo ja entra em fluxo", n1)
+    ok(C.vencido(n2), "e o que ja chega (EXPIRED) vai direto ao historico")
+    so = [pj("a"), pj("c")]; bat = {"avisos": []}
+    C.revisitar_philjobs(_SessaoPJ({"a": _R(302), "c": _R(302)}), so, bat)
+    ok(not any(i.get("encerrada") for i in so) and "nada mudou" in bat["avisos"][0],
+       "se NENHUMA pagina responde, a rodada nao encerra nada", bat)
+finally:
+    C.PAUSA = _pausa
+
+print("\n=== 37. De ponta a ponta: --reprocessar ===")
+tmp = tempfile.mkdtemp(prefix="coletor-teste-")
+try:
+    C.RAIZ, C.DIR_DADOS, C.DIR_EVENTOS = tmp, os.path.join(tmp, "dados"), os.path.join(tmp, "eventos")
+    C.ARQ_ESTADO, C.PAUSA = os.path.join(tmp, "estado.json"), 0
+    os.makedirs(C.DIR_DADOS); os.makedirs(C.DIR_EVENTOS)
+    crit = copy.deepcopy(CRIT); crit["fontes"] = [CFG_L]
+    json.dump(crit, open(os.path.join(tmp, "criterios_vagas.json"), "w"))
+    br = lambda d: d[8:10] + "/" + d[5:7] + "/" + d[:4]
+    def an(n, a, b): return {"id": "anpof-" + n, "fonte": "anpof", "url": "u/" + n, "prazo": "", "visto_em": "2026-08-25",
+        "titulo": "Concurso para Professor Efetivo de Filosofia " + n, "aos": "Filosofia",
+        "texto": "Concurso de Filosofia. Inscrições de %s a %s" % (br(a), br(b)) if a else "Concurso de Filosofia."}
+    json.dump({"_gerado_em": "ANTES", "_batimento": {"fontes": {"anpof": "ok"}}, "itens": [
+        an("velha", dia(-90), dia(-60)), an("ontem", dia(-9), dia(-1)), an("aberta", dia(-2), dia(20)), an("muda", "", ""),
+        dict(an("mestrado", dia(-90), dia(-60)), titulo="Processo Seletivo Mestrado em Filosofia")]},
+        open(os.path.join(C.DIR_DADOS, "vagas.json"), "w"))
+    C.requests.Session = lambda: _SessaoLista({})
+    with contextlib.redirect_stdout(io.StringIO()):
+        C.executar("vagas", reprocessar=True)
+    saida = json.load(open(os.path.join(C.DIR_DADOS, "vagas.json")))
+    hist = json.load(open(os.path.join(C.DIR_DADOS, "vagas_historico.json")))["itens"]
+    ok(sorted(i["id"] for i in saida["itens"]) == ["anpof-aberta", "anpof-muda"],
+       "na lista, so a aberta e a que nao se leu", [i["id"] for i in saida["itens"]])
+    ok(sorted(i["id"] for i in hist) == ["anpof-mestrado", "anpof-ontem", "anpof-velha"],
+       "as vencidas, todas no historico, inclusive a rejeitada pelo filtro", [i["id"] for i in hist])
+    ok(saida["_gerado_em"] == "ANTES" and "_coletado_em" not in json.load(open(C.ARQ_ESTADO)),
+       "reprocessar nao se passa por coleta: nem na tela, nem para o disparo de reserva")
+finally:
+    C.RAIZ, C.DIR_DADOS, C.DIR_EVENTOS, C.ARQ_ESTADO, C.requests.Session, C.PAUSA = _orig
+    shutil.rmtree(tmp, ignore_errors=True)
 
 print("\n" + ("=" * 62))
 print("FALHAS: %d" % len(falhas))
