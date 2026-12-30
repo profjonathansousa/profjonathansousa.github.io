@@ -4858,6 +4858,28 @@ console.log("\n=== 89. A abertura do dia, que apaga a contagem da tela bloqueada
   const C = criarAparelho("cel", srv, {toque: true}); C.__congelar(v.ms); C.__evento("visibilitychange");
   ok(abertas(C).join() === C.dateKey + "," + v.dia, "   e o celular marca o dia novo quando o app volta a tela", abertas(C));
 
+  /* 5b. DE NOVO AS 20H E AS 23H DE BRASILIA (30/12/2026): o cartao vem mesmo para quem ja abriu, e
+     e a hora da marca que diz ao banco se voce respondeu a ele. 23h e 02h UTC. */
+  const fuso = process.env.TZ; process.env.TZ = "America/Sao_Paulo";     /* o dia da marca e o do aparelho */
+  const srvH = criarServidor(), T = criarAparelho("cel", srvH, {toque: true, storage: {}}).__conectar();
+  const z = new Date(T.now.getFullYear(), T.now.getMonth(), T.now.getDate() + 2);
+  const br = (h, m) => Date.UTC(z.getFullYear(), z.getMonth(), z.getDate(), h + 3, m || 0);
+  const quando = () => { const l = srvH.linhas.filter(l => l.chave === "abriu/" + T.ymd(z))[0]; return l ? Date.parse(l.em) : 0; };
+  const abre = async (X, ms) => { X.__congelar(ms); X.__evento("visibilitychange").__evento("pointerdown");
+    /* a marca ja pediu a subida: aqui se espera ela acabar */
+    for (let i = 0; i < 50 && fila(X).length; i++) await new Promise(r => setTimeout(r, 5)); };
+  await abre(T, br(10)); const cedo = quando();
+  ok(cedo >= br(10), "5b. as 10h, a marca do dia", new Date(cedo));
+  await abre(T, br(19, 59)); ok(quando() === cedo, "   as 19h59, a mesma");
+  await abre(T, br(20)); const vinte = quando();
+  ok(vinte >= br(20), "   as 20h, a hora nova por cima", new Date(vinte));
+  await abre(T, br(22, 59)); ok(quando() === vinte, "   uma vez so ate as 23h");
+  const T2 = criarAparelho("mac", srvH).__conectar(); T2.__congelar(br(22)); await T2.SYNC.carregarEstado(); T2.__evento("pointerdown");
+  ok(abertas(T2).length === 0, "   e a do outro aparelho vale", fila(T2));
+  await abre(T, br(23)); ok(quando() >= br(23), "   as 23h, mais uma", new Date(quando()));
+  ok(srvH.linhas.filter(l => l.chave === "abriu/" + T.ymd(z)).length === 1, "   tudo na mesma linha do banco");
+  if (fuso === undefined) delete process.env.TZ; else process.env.TZ = fuso;
+
   /* 6. A TELA ESCONDIDA nao marca, nem no celular. */
   const H = criarAparelho("cel", srv, {toque: true, escondido: true});
   H.__evento("visibilitychange"); ok(fila(H).length === 0, "6. o app carregado fora da tela nao marca");

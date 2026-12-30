@@ -3446,9 +3446,9 @@ diferença entre "já avisei" e "tentei avisar". As linhas `dia:` saem com um m�
 
 ### A contagem na tela bloqueada
 
-O aviso comum some no meio dos outros. Desde 28/12/2026, no dia em que o app não foi
-aberto em aparelho nenhum, o iPhone mostra na tela bloqueada um **cartão com um relógio
-grande que conta até a meia-noite** e com os dias seguidos de uso.
+O aviso comum some no meio dos outros. Desde 28/12/2026 o iPhone mostra na tela bloqueada
+um **cartão com um relógio grande que conta até a meia-noite** e com os dias seguidos de
+uso. Desde 30/12/2026 ele vem **toda noite, mesmo que você já tenha aberto o app no dia**.
 
 | hora | o que acontece |
 |---|---|
@@ -3456,14 +3456,19 @@ grande que conta até a meia-noite** e com os dias seguidos de uso.
 | 23:00 | o relógio fica laranja e o telefone toca de novo: "Última hora!" |
 | 00:00 | o cartão some sozinho |
 
-**Abrir o Cronograma, em qualquer aparelho, apaga o cartão.** Os avisos das 12h e das
+**Abrir o Cronograma com o cartão aceso, em qualquer aparelho, o apaga.** Só ele: quem abriu
+à tarde recebe o das 20h, e quem abriu às 21h recebe o das 23h. Os avisos das 12h e das
 18h continuam iguais.
+
+**Por que mudou.** Até 29/12/2026 ele só vinha no dia em que o app não fosse aberto. Uma
+olhada à tarde, um toque sem querer ou uma abertura logo depois da meia-noite calavam a noite
+inteira, sem nada marcado. Abrir não é marcar.
 
 ```
 aplicativo aberto → marcarAbertura() (js/40-app.js) → cron_estado: dispensa  abriu/AAAA-MM-DD
                                                         └─ gatilho cron_estado_contagem → apaga o cartão
 Supabase — pg_cron, 20:00 · 23:00 (e dez minutos depois de cada uma)
-  └─ cron_interno.contagem() → não abriu hoje? → PushWard → Atividade ao Vivo no iPhone
+  └─ cron_interno.contagem() → não abriu desde as 20h (ou as 23h)? → PushWard → Atividade ao Vivo no iPhone
 ```
 
 **Por que há um app no meio.** O cartão é uma *Atividade ao Vivo*, e o iPhone não deixa um
@@ -3471,8 +3476,12 @@ site acender uma. Quem acende é o PushWard, da App Store, que recebe o pedido p
 internet. Ele recebe o nome "Cronograma", o número de dias, a frase, a hora em que o
 relógio acaba e o atalho que o toque abre. Nada do que está no Cronograma.
 
+**A marca é uma por dia, e a hora dela se renova.** A primeira abertura depois das 20h e a
+primeira depois das 23h (horas de Brasília) gravam a mesma chave de novo, com a hora nova. É
+por essa hora que o banco sabe se você respondeu ao cartão que está na tela.
+
 **Abrir não é estar aberto.** No celular a marca é feita com o app na tela. No computador,
-só no primeiro clique, tecla ou rolagem do dia: a janela esquecida aberta recarrega sozinha
+só no clique, na tecla ou na rolagem: a janela esquecida aberta recarrega sozinha
 à meia-noite, e sem essa diferença ela diria toda noite que você abriu. O widget e o
 notificador rodam o mesmo código e não marcam.
 
@@ -3718,7 +3727,7 @@ arquivo na aplicação não deixa o teste medindo outra coisa.
 | 11 — Semana de 2027, TOEFL para o fim de 2027 e esteira em fila | concluída (27/12/2026) |
 | 12 — Leituras por artigo e em reserva, pós-doc em dois painéis | concluída (27/12/2026) |
 | 13 — Aparelho fora da conta, rotinas criadas pelo app, aviso de metas em todos os aparelhos | concluída (27/12/2026) |
-| 14 — Contagem na tela bloqueada | concluída (28/12/2026) |
+| 14 — Contagem na tela bloqueada | concluída (28/12/2026); toda noite desde 30/12/2026 |
 | Vagas — fim do período, em fluxo e vencida fora da lista | concluída (28/12/2026) |
 
 ### Previsto e ainda não implementado

@@ -271,26 +271,37 @@ try{
 }catch(e){ console.error("busca da entrada falhou:", e); }
 
 /* ---- Abriu hoje (28/12/2026) ----
-   Uma marca por dia, que nao aparece em lugar nenhum: ela diz ao banco que voce ja abriu
-   o Cronograma, e e o que evita, ou apaga, a contagem regressiva da tela bloqueada do
-   iPhone (sql/cron_contagem.sql). E uma DISPENSA, como a da rotina atrasada e a do aviso
-   de metas: abrir o app dispensa o aviso daquela noite.
+   Uma marca por dia, que nao aparece em lugar nenhum: ela diz ao banco que voce abriu o
+   Cronograma, e a que horas. Serve a conta dos dias seguidos e apaga a contagem regressiva
+   da tela bloqueada do iPhone (sql/cron_contagem.sql). E uma DISPENSA, como a da rotina
+   atrasada e a do aviso de metas.
 
-   UMA VEZ POR DIA, VENHA DE ONDE VIER: a marca que chegou do outro aparelho vale aqui.
+   A MESMA MARCA, DE NOVO, AS 20H E AS 23H (30/12/2026). O cartao vem nessas duas horas
+   mesmo que voce ja tenha aberto o app, e so o apaga quem abre depois de ele aparecer. Por
+   isso a primeira abertura de cada trecho grava a hora por cima. As horas sao as de
+   Brasilia, como no banco: longe daqui o cartao vem na mesma hora.
+
+   UMA VEZ POR TRECHO, VENHA DE ONDE VIER: a marca do outro aparelho vale aqui.
 
    ABRIR NAO E ESTAR ABERTO. No celular, app na tela e voce com ele na mao. No computador
    a janela fica aberta por dias, e a virada da meia-noite recarrega a pagina sozinha: ali
    vale o primeiro clique, tecla ou rolagem do dia. Sem essa diferenca, um Mac esquecido
    ligado diria toda noite que voce abriu, e o cartao nunca apareceria. O widget e o
    notificador rodam este arquivo sem tela de toque e sem gesto, e por isso nao marcam. */
-var ABERTURA_DE = "";      /* o dia ja marcado: a rolagem chama isto dezenas de vezes */
+var ABERTURA_DE = "";      /* o trecho ja marcado: a rolagem chama isto dezenas de vezes */
+/* Quando veio o ultimo cartao desta noite, em milissegundos; 0 antes das 20h. */
+function cartaoDesde(ms){
+  var aqui = new Date(ms - 3*3600000), h = aqui.getUTCHours();     /* Brasilia e UTC-3 o ano inteiro */
+  return h < 20 ? 0 : Date.UTC(aqui.getUTCFullYear(), aqui.getUTCMonth(), aqui.getUTCDate(), (h < 23 ? 20 : 23) + 3);
+}
 function marcarAbertura(){
-  var hoje = ymd(new Date());
-  if(ABERTURA_DE === hoje) return;
+  var agora = new Date(), hoje = ymd(agora), desde = cartaoDesde(agora.getTime()), trecho = hoje + "/" + desde;
+  if(ABERTURA_DE === trecho) return;
   try{
     if(typeof SYNC === "undefined" || !SYNC.guarda()) return;
-    ABERTURA_DE = hoje;
-    if(syncCache()[SYNC.chave("dispensa", "abriu/" + hoje)]) return;
+    ABERTURA_DE = trecho;
+    var marca = syncCache()[SYNC.chave("dispensa", "abriu/" + hoje)];
+    if(marca && Date.parse(marca.em) >= desde) return;
     SYNC.salvarAlteracao("dispensa", "abriu/" + hoje, {},
                          {fato:true, expira_em: rotinaExpira(hoje, ABERTURA_VIDA_DIAS)});
     SYNC.drenarFila(true);      /* com a conta ja ligada, sobe agora; senao, o iniciar() a leva */

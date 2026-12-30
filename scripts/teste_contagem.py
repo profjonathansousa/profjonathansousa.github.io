@@ -12,7 +12,8 @@ nada no iPhone de ninguem.
 O QUE ESTE TESTE GUARDA, e o caso concreto de cada um:
   · os horarios do pg_cron, que conta em UTC, caem as 20h e as 23h daqui;
   · o relogio acaba a meia-noite de Brasilia, e nao quatro horas depois de aceso;
-  · quem ja abriu o app nao ve cartao, e quem abre com ele aceso o apaga;
+  · quem ja abriu o app de dia recebe o cartao assim mesmo, e quem abre com ele aceso o apaga;
+  · quem o apagou as 21h recebe o das 23h, e o de dez minutos depois nao insiste;
   · quem abre nos segundos em que ele esta sendo aceso tambem;
   · o cartao que o iPhone largou volta, e o que esta aceso nao e refeito;
   · um erro do PushWard aparece, e a chave nao aparece no erro;
@@ -205,7 +206,7 @@ def main():
 
 
 def rodar(pg):
-    print("\n=== 2. A noite de quem nao abriu ===")
+    print("\n=== 2. A noite inteira ===")
     limpar(pg, abriu=("2027-01-10", "2027-01-11", "2027-01-12"))
     r, ps = contagem(pg, as_("19:59:59"))
     ok(r == "fora de hora" and not ps, "antes das 20h, nada", (r, ps))
@@ -232,9 +233,14 @@ def rodar(pg):
     ok(contagem(pg, as_("00:00", "2027-01-14")) == ("fora de hora", []), "a meia-noite, nada")
 
     print("\n=== 3. Quem abriu ===")
-    limpar(pg, abriu=("2027-01-12", DIA))
-    r, ps = contagem(pg, as_("20:00"))
-    ok(r == "já abriu hoje" and metodos(ps) == "GET" and cartao(pg) is None, "quem abriu de dia nao ve cartao", (r, metodos(ps)))
+    for hora in ("00:27", "10:00", "19:59:59"):
+        limpar(pg, abriu=("2027-01-12",))
+        marcar(pg, DIA, as_(hora))
+        r, ps = contagem(pg, as_("20:00"))
+        c = cartao(pg) or {}
+        ok(metodos(ps) == "GET POST PATCH" and c.get("state") == "ongoing", "quem abriu as %s recebe o cartao das 20h" % hora, (r, metodos(ps)))
+        ok(c.get("nome") == "Cronograma · 2 dias", "   e o dia de hoje entra na conta", c)
+        ok(metodos(contagem(pg, as_("23:00"))[1]) == "GET PATCH", "   e o das 23h")
     saida = lambda: json.loads(pg.sql("select coalesce(json_agg(s order by id), '[]') from teste.saida s"))   # noqa: E731
     ok(not saida(), "e a marca feita antes das 20h nao pede nada ao PushWard", saida())
     limpar(pg)
@@ -243,8 +249,22 @@ def rodar(pg):
     ok([(s["url"], s["chave"]) for s in saida()] == [(CARTAO, "Bearer " + CHAVE)], "abrir com o cartao aceso pede para apagar", saida())
     marcar(pg, DIA, as_("21:20"), em=as_("21:14"))
     ok(len(saida()) == 1, "a marca mais velha, que o relogio do banco recusa, nao pede de novo")
+    limpar(pg)
+    contagem(pg, as_("20:00"))
+    marcar(pg, DIA, as_("20:05"))
+    r, ps = contagem(pg, as_("20:10"))
+    ok(metodos(ps) == "GET DELETE" and cartao(pg) is None, "se esse pedido se perdeu, as 20h10 o cartao sai", (r, metodos(ps)))
+    r, ps = contagem(pg, as_("20:10"))
+    ok(r == "já abriu nesta hora" and metodos(ps) == "GET", "   e, apagado, nao volta dez minutos depois", (r, metodos(ps)))
     r, ps = contagem(pg, as_("23:00"))
-    ok(metodos(ps) == "GET DELETE" and cartao(pg) is None, "se esse pedido se perdeu, as 23h o cartao sai em vez de ficar laranja", (r, metodos(ps)))
+    ok(metodos(ps) == "GET POST PATCH" and cartao(pg)["content"]["state"] == "Última hora!", "   mas as 23h vem o outro", (r, metodos(ps)))
+    n = len(saida())
+    marcar(pg, DIA, as_("23:05"), em=as_("22:50"))
+    ok(len(saida()) == n, "a abertura das 22h50 que so subiu as 23h05 nao apaga o das 23h", saida())
+    marcar(pg, DIA, as_("23:06"))
+    ok(len(saida()) == n + 1, "   e a das 23h06 apaga", saida())
+    r, ps = contagem(pg, as_("23:10"))
+    ok(metodos(ps) == "GET DELETE", "   de vez: as 23h10 ele nao volta", (r, metodos(ps)))
     # Abrir nos segundos em que ele esta sendo aceso: o apagar do gatilho chega antes do cartao.
     limpar(pg)
     pg.sql("insert into teste.demora values ('PATCH', 1.5)")

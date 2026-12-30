@@ -3,17 +3,23 @@
 -- Idempotente: pode rodar de novo sem estragar nada.
 -- Vem depois do sql/cron_estado.sql e do sql/cron_avisos.sql, de onde saem a
 -- tabela, o pg_cron, o pg_net e o schema cron_interno. E depois de o site já
--- gravar a marca de abertura (marcarAbertura(), no 40-app.js): sem ela, o cartão
--- apareceria toda noite, também para quem abriu.
+-- gravar a marca de abertura (marcarAbertura(), no 40-app.js): sem ela, abrir o app
+-- não apagaria o cartão.
 --
--- O QUE FAZ, no dia em que o Cronograma não foi aberto em aparelho nenhum:
+-- O QUE FAZ, TODA NOITE, tenha você aberto o Cronograma durante o dia ou não:
 --
 --   20h   acende um cartão na tela bloqueada do iPhone: os dias seguidos e um
 --         relógio grande que conta até a meia-noite;
 --   23h   o relógio fica laranja e o iPhone avisa de novo;
 --   00h   o cartão some sozinho.
 --
--- Abrir o Cronograma, em qualquer aparelho, apaga o cartão.
+-- Abrir o Cronograma com o cartão aceso, em qualquer aparelho, o apaga. Só ele: o que
+-- se abriu antes das 20h não cala o das 20h, e o que se abriu antes das 23h não cala o
+-- das 23h.
+--
+-- ATÉ 29/12/2026 ELE SÓ VINHA NO DIA EM QUE O APP NÃO FOI ABERTO. Uma olhada à
+-- tarde, um toque sem querer ou uma abertura logo depois da meia-noite calavam a noite
+-- inteira, sem nada marcado. Abrir não é marcar, e o cartão existe para lembrar disso.
 --
 -- POR QUE NÃO É MAIS UM AVISO DO avisos/enviar.mjs. O aviso comum some no meio
 -- dos outros. O cartão fica na tela até o app ser aberto, e isso só uma
@@ -113,6 +119,33 @@ as $$
                     and chave = 'abriu/' || to_char(p_dia, 'YYYY-MM-DD'));
 $$;
 
+-- A que horas foi a última abertura que o app contou naquele dia. Ele conta de novo a
+-- primeira depois das 20h e a primeira depois das 23h.
+create or replace function cron_interno.abertura(p_dono uuid, p_dia date)
+returns timestamptz
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $$
+  select em from public.cron_estado
+   where dono = p_dono and dominio = 'dispensa'
+     and chave = 'abriu/' || to_char(p_dia, 'YYYY-MM-DD');
+$$;
+
+-- Quando apareceu, ou devia ter aparecido, o cartão desta hora: às 20h ou às 23h. Antes
+-- das 20h, nulo. Só uma abertura daí em diante vale como resposta a ele.
+create or replace function cron_interno.cartao_desde(p_aqui timestamp)
+returns timestamptz
+language sql
+immutable
+set search_path = pg_catalog, public
+as $$
+  select case when p_aqui::time >= '23:00' then p_aqui::date + time '23:00'
+              when p_aqui::time >= '20:00' then p_aqui::date + time '20:00'
+         end at time zone 'America/Sao_Paulo';
+$$;
+
 create or replace function cron_interno.dias_seguidos(p_dono uuid, p_ate date)
 returns integer
 language plpgsql
@@ -159,13 +192,15 @@ declare
   ultima  boolean   := aqui::time >= '23:00';
   frase   text      := case when ultima then 'Última hora!' else 'Ainda dá tempo!' end;
   fim     bigint    := extract(epoch from (hoje + 1)::timestamp at time zone 'America/Sao_Paulo');
+  desde   timestamptz := cron_interno.cartao_desde(aqui);
   quem    uuid;
+  marca   timestamptz;
   dias    integer;
   cartao  jsonb;
   aceso   boolean;
   r       record;
 begin
-  if aqui::time < '20:00' then return 'fora de hora'; end if;
+  if desde is null then return 'fora de hora'; end if;
   select uid into strict quem from public.cron_dono;
 
   select * into r from cron_interno.pushward('GET', '/activities/cronograma');
@@ -175,11 +210,13 @@ begin
   cartao := case when r.codigo = 200 then r.corpo::jsonb end;
   aceso  := coalesce(cartao ->> 'state' = 'ongoing', false);
 
-  if cron_interno.abriu(quem, hoje) then
-    if not aceso then return 'já abriu hoje'; end if;
+  -- É a chamada dos dez minutos depois, e você já respondeu a este cartão.
+  marca := cron_interno.abertura(quem, hoje);
+  if marca >= desde then
+    if not aceso then return 'já abriu nesta hora'; end if;
     -- O gatilho pediu para apagar e o pedido se perdeu.
     perform cron_interno.apagar_cartao();
-    return 'já abriu hoje: cartão apagado';
+    return 'já abriu nesta hora: cartão apagado';
   end if;
 
   -- Só vale o cartão desta noite, e que tenha aparecido em algum iPhone.
@@ -189,7 +226,7 @@ begin
 
   if not aceso then
     if cartao is not null then perform cron_interno.apagar_cartao(); end if;
-    dias := cron_interno.dias_seguidos(quem, hoje - 1);
+    dias := cron_interno.dias_seguidos(quem, case when marca is null then hoje - 1 else hoje end);
     select * into r from cron_interno.pushward('POST', '/activities', jsonb_build_object(
       'slug', 'cronograma',
       'name', 'Cronograma' || case dias when 0 then '' when 1 then ' · 1 dia' else ' · ' || dias || ' dias' end,
@@ -221,7 +258,7 @@ begin
   end if;
 
   -- Você abriu o app nestes segundos: o gatilho pediu para apagar antes de o cartão existir.
-  if cron_interno.abriu(quem, hoje) then
+  if cron_interno.abertura(quem, hoje) >= desde then
     perform cron_interno.apagar_cartao();
     return 'abriu enquanto acendia: cartão apagado';
   end if;
@@ -235,8 +272,8 @@ $$;
 -- ============================================================
 -- RODA DENTRO DA GRAVAÇÃO DO APP, e daí os três cuidados: o `when` do gatilho
 -- deixa passar só a marca de abertura, o pg_net não espera a resposta, e nenhum
--- erro sai daqui. Um cartão que não apagou é um incômodo até as 23h, quando a
--- função de cima apaga; uma marca recusada quebraria a sincronia.
+-- erro sai daqui. Um cartão que não apagou é um incômodo até a meia-noite, e a chamada
+-- dos dez minutos depois ainda o apaga; uma marca recusada quebraria a sincronia.
 create or replace function cron_interno.apagar_contagem()
 returns trigger
 language plpgsql
@@ -247,8 +284,9 @@ declare
   aqui  timestamp := now() at time zone 'America/Sao_Paulo';
   chave text;
 begin
-  -- Antes das 20h não há cartão, e a marca que chegou atrasada é de outro dia.
-  if aqui::time >= '20:00' and new.chave = 'abriu/' || to_char(aqui, 'YYYY-MM-DD') then
+  -- Antes das 20h não há cartão. E a marca que chegou atrasada, de outro dia ou de antes
+  -- deste cartão, não responde a ele.
+  if new.em >= cron_interno.cartao_desde(aqui) and new.chave = 'abriu/' || to_char(aqui, 'YYYY-MM-DD') then
     select decrypted_secret into chave
       from vault.decrypted_secrets where name = 'pushward_chave' limit 1;
     if chave is not null then
@@ -279,6 +317,8 @@ create trigger cron_estado_contagem
 revoke all on function cron_interno.pushward(text, text, jsonb) from public, anon, authenticated;
 revoke all on function cron_interno.apagar_cartao()             from public, anon, authenticated;
 revoke all on function cron_interno.abriu(uuid, date)           from public, anon, authenticated;
+revoke all on function cron_interno.abertura(uuid, date)        from public, anon, authenticated;
+revoke all on function cron_interno.cartao_desde(timestamp)     from public, anon, authenticated;
 revoke all on function cron_interno.dias_seguidos(uuid, date)   from public, anon, authenticated;
 revoke all on function cron_interno.contagem(timestamptz)       from public, anon, authenticated;
 revoke all on function cron_interno.apagar_contagem()           from public, anon, authenticated;
